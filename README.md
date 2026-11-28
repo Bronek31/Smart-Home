@@ -63,6 +63,7 @@ zostają w CSV, gdyby urządzenie wróciło do łask.
 | `TODO.md` | pomysły na później i te świadomie odrzucone, wraz z powodami; terminy właściciela |
 | `ROSLINY.md` | czujniki w doniczkach i powiadomienia: plan, pomiary, reguły |
 | `ROSLINY-INSTRUKCJA.md` | czynności właściciela krok po kroku: czujniki, podpięcie telefonów, klucz do ustawień |
+| `SZKLARNIA.md` | mini szklarnia na parapecie: ustawienie lampy, rośliny, gdzie przykleić czujnik |
 | `tests/` | testy kolektora, reguł, nadawcy i aplikacji; nie trafiają na Pages, bo Pages serwuje tylko katalog główny |
 | `.githooks/pre-push` | nie przepuszcza pusha, dopóki testy nie przejdą |
 | `.github/workflows/zbieraj.yml` | zbieranie i wysyłka powiadomień; zapasowy harmonogram co godzinę o :19, właściwym zegarem jest zewnętrzny cron co godzinę (patrz „Kolektor co godzinę”) |
