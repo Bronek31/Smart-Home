@@ -21,6 +21,7 @@ czujniki Zigbee → bramka → chmura Tuya → fetch.py (GitHub Actions, co godz
    pokoje      data/*.csv, data/dzienne.csv, data/index.json, data/pogoda.json
    dom.py      data/dom/stan.json, data/dom/powiadomienia.json
    rosliny.py  data/rosliny/*.csv, data/rosliny/stan.json, data/rosliny/powiadomienia.json
+   szklarnia.py  data/szklarnia/*.csv, data/szklarnia/stan.json
                                             ↓  commit na main (zapisz.sh)
             index.html (GitHub Pages)            wyslij.py → Web Push → Android, iPhone
 ```
@@ -45,9 +46,10 @@ zostają w CSV, gdyby urządzenie wróciło do łask.
 
 | Plik | Do czego |
 |---|---|
-| `fetch.py` | kolektor: pobiera logi z Tuya, pogodę i smog z Open-Meteo, przelicza agregaty, woła tor roślin i reguły domu |
+| `fetch.py` | kolektor: pobiera logi z Tuya, pogodę i smog z Open-Meteo, przelicza agregaty, woła tor roślin, tor szklarni i reguły domu |
 | `dom.py` | reguły domu bez sieci i plików: przewietrz, przed snem, zamknij okno, czujniki w pokojach — stan dla strony i plan powiadomień |
 | `rosliny.py` | obliczenia dla doniczek bez sieci i plików: przerzedzanie, światło dobowe i jego ocena, podlania, progi, werdykt, plan powiadomień |
+| `szklarnia.py` | obliczenia dla mini szklarni bez sieci i plików: konfiguracja, przerzedzanie, uwagi (za zimno, za gorąco, szyby parują, bateria, cisza), zakresy doby |
 | `telefony.py` | ustawienia każdego telefonu (które reguły, cisza nocna) i kolejka odłożonych na koniec jego ciszy — wspólne dla `dom.py` i `rosliny.py` |
 | `wyslij.py` | nadawca Web Push: z obu plików powiadomień wysyła tylko wpisy tego przebiegu, każdemu telefonowi tylko jego; sekrety `VAPID_KLUCZ_PRYWATNY`, `PUSH_ANDROID`, `PUSH_IPHONE` |
 | `requirements-powiadomienia.txt` | biblioteki nadawcy (pywebpush), instalowane tylko w kroku wysyłki |
@@ -57,17 +59,18 @@ zostają w CSV, gdyby urządzenie wróciło do łask.
 | `zapisz.sh` | pobiera odczyty i zapisuje je na gałąź, przeżywając wyścig dwóch przebiegów |
 | `artefakty.json` | znane artefakty: przedziały, w których czujnik mierzył coś innego niż pokój. Ręczna lista |
 | `rosliny.json` | czujniki w doniczkach: identyfikator, roślina, gatunek, kody pól Tuya, odczyt „sucho” i data wbicia. Ręczna lista |
+| `szklarnia.json` | mini szklarnia: identyfikator czujnika (osobny tor — nie w `TUYA_DEVICE_IDS` ani w `rosliny.json`), pokój do podpisu, data posadzenia, godziny lampy z czasomierza, kody pól Tuya. Ręczny plik |
 | `manifest.json`, `sw.js`, `ikona*` | instalacja na ekranie głównym telefonu, tryb offline, powiadomienia (push, kliknięcie, licznik na ikonie) |
 | `.nojekyll` | pusty plik, który mówi Pages: serwuj repozytorium jak jest, bez Jekylla |
 | `KONTEKST.md` | notatka przekazania: dlaczego jest tak, jak jest, i na co uważać przy dalszej pracy |
 | `TODO.md` | pomysły na później i te świadomie odrzucone, wraz z powodami; terminy właściciela |
 | `ROSLINY.md` | czujniki w doniczkach i powiadomienia: plan, pomiary, reguły |
 | `ROSLINY-INSTRUKCJA.md` | czynności właściciela krok po kroku: czujniki, podpięcie telefonów, klucz do ustawień |
-| `SZKLARNIA.md` | mini szklarnia na parapecie: ustawienie lampy, rośliny, gdzie przykleić czujnik |
+| `SZKLARNIA.md` | mini szklarnia na parapecie: ustawienie lampy, rośliny, gdzie przykleić czujnik, czujnik w aplikacji |
 | `tests/` | testy kolektora, reguł, nadawcy i aplikacji; nie trafiają na Pages, bo Pages serwuje tylko katalog główny |
 | `.githooks/pre-push` | nie przepuszcza pusha, dopóki testy nie przejdą |
 | `.github/workflows/zbieraj.yml` | zbieranie i wysyłka powiadomień; zapasowy harmonogram co godzinę o :19, właściwym zegarem jest zewnętrzny cron co godzinę (patrz „Kolektor co godzinę”) |
-| `.github/workflows/watchdog.yml` | co 6 godzin sprawdza, czy kolektor żyje i czy czujniki (także w doniczkach) nie wołają o rękę |
+| `.github/workflows/watchdog.yml` | co 6 godzin sprawdza, czy kolektor żyje i czy czujniki (także w doniczkach i w szklarni) nie wołają o rękę |
 | `.github/workflows/powiadomienie-testowe.yml` | jedno powiadomienie „Powiadomienia działają” na każdy podpięty telefon. Na żądanie i po zmianie swojego pliku na `main` |
 | `.github/workflows/odkryj.yml` | wypisuje urządzenia w Tuya i ich pola, a dla nowych także bieżące wartości i liczbę wpisów z ostatniej godziny (ok. 20 zapytań). Na żądanie i sam po każdej zmianie swojego pliku na `main` |
 | `.github/workflows/testy.yml` | testy przy każdej zmianie kodu i raz na dobę na żywych danych |
@@ -80,6 +83,8 @@ zostają w CSV, gdyby urządzenie wróciło do łask.
 | `data/rosliny/RRRR-MM.csv` | odczyty czujników w doniczkach, przerzedzone (zmiany plus jeden wiersz na godzinę). Osobno od pokoi |
 | `data/rosliny/stan.json` | to, co pokazuje zakładka „Rośliny”: ostatnie odczyty, szereg godzinowy z 30 dni, światło dobowe i jego ocena, podlania, werdykty, alarmy dla watchdoga; do tego kursory i skale toru roślin |
 | `data/rosliny/powiadomienia.json` | powiadomienia o roślinach: historia z 60 dni, stan reguł, kolejki odłożonych każdego telefonu |
+| `data/szklarnia/RRRR-MM.csv` | odczyty czujnika szklarni, przerzedzone (zmiana o więcej niż 0,2 °C / 1% plus jeden wiersz na godzinę). Osobno od pokoi i doniczek |
+| `data/szklarnia/stan.json` | karta i strona szklarni na zakładce „Rośliny”: ostatnie odczyty, zakresy doby, szereg z 72 godz., uwagi, godziny lampy; alarmy dla watchdoga (cisza od 6 godz., bateria ≤ 20%); kursor i skale toru |
 
 ---
 

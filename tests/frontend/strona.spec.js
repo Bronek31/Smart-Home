@@ -972,6 +972,95 @@ test.describe('licznik na ikonie (D10)', () => {
   });
 });
 
+test.describe('szklarnia (28.11)', () => {
+  /* Godzina warszawska wpisana na sztywno (28.11.2026, CET = UTC+1): lampa świeci według harmonogramu 9:00–21:00,
+     więc test nie może zależeć od pory uruchomienia. */
+  const oGodzinie = (h) => Date.UTC(2026, 10, 28, h - 1, 30);
+  async function otworzSz(page, opcje = {}, hash = '#rosliny', h = 10) {
+    const teraz = oGodzinie(h);
+    await page.clock.install({ time: teraz });
+    return otworz(page, { teraz, szklarnia: {}, ...opcje }, { hash });
+  }
+  const karta = (page) => page.locator('#v-rosliny .rk.sz');
+
+  test('karta za roślinami: Kuchnia, odczyt, dzień od posadzenia i lampa według harmonogramu (10:30 świeci)', async ({ page }) => {
+    const { bledy } = await otworzSz(page);
+    await expect(page.locator('#v-rosliny .lista-r .rk').last()).toHaveClass(/\bsz\b/);
+    await expect(karta(page)).toContainText('Szklarnia');
+    await expect(karta(page).locator('.rk-p')).toHaveText('Kuchnia · parapet');
+    await expect(karta(page).locator('.rk-g')).toContainText(/21,5\s°C · 45%/);
+    await expect(karta(page).locator('.rk-g')).toContainText('dzień 3');
+    await expect(karta(page).locator('.rk-s')).toHaveText('Lampa świeci do 21:00');
+    await expect(karta(page).locator('.rk-s')).not.toHaveClass(/uw/);
+    await expect(karta(page).locator('svg rect[fill="#fbfbf6"]')).toHaveCount(1);   // świecąca lampa na rysunku
+    expect(bledy).toEqual([]);
+  });
+
+  test('22:30: lampa zgaszona — w linii stanu i na rysunku', async ({ page }) => {
+    const { bledy } = await otworzSz(page, {}, '#rosliny', 22);
+    await expect(karta(page).locator('.rk-s')).toHaveText('Lampa zapali się o 9:00');
+    await expect(karta(page).locator('svg rect[fill="#c9ccce"]')).toHaveCount(1);
+    expect(bledy).toEqual([]);
+  });
+
+  test('strona #szklarnia: rysunek, kafelki z dobą, lampa, czujnik; wstecz do Roślin; ostatnia w sekwencji', async ({ page }) => {
+    const { bledy } = await otworzSz(page);
+    await karta(page).click();
+    await expect(page).toHaveURL(/#szklarnia$/);
+    const s = page.locator('.strona:not(.sasiad)');
+    await expect(s.locator('h1')).toHaveText('Szklarnia');
+    await expect(s.locator('.podtytul')).toHaveText('Kuchnia · parapet · dzień 3 od posadzenia');
+    await expect(s.locator('.sz-scena svg')).toHaveCount(1);
+    const t = await tekstStrony(page);
+    expect(t).toMatch(/Temperatura\s+21,5/);
+    expect(t).toContain('doba 20,1–23,4°');
+    expect(t).toContain('doba 44–62%');
+    expect(t).toMatch(/Świeci\s+9:00–21:00/);
+    expect(t).toMatch(/Bateria\s+100%/);
+    expect(t).toContain('Zamiast ją opuszczać, podłóż coś pod czarne doniczki.');
+    await expect(page.locator('#wstecz')).toContainText('Rośliny');
+    await expect(page.locator('#licznik')).toHaveText(`${ROSLINY.length + 1}/${ROSLINY.length + 1}`);
+    await expect(page.locator('#nast')).toHaveAttribute('aria-disabled', 'true');
+    expect(bledy).toEqual([]);
+  });
+
+  test('pilna uwaga z kolektora: linia stanu karty i lista na górze strony', async ({ page }) => {
+    const tekst = 'Od godziny poniżej 15 °C (14,0 °C). Zamknij przednią szybę i sprawdź, czy okno nad nią nie jest uchylone.';
+    const { bledy } = await otworzSz(page, { szklarnia: { uwagi: [{ rodzaj: 'zimno', pilne: true, tekst }] } });
+    await expect(karta(page).locator('.rk-s')).toHaveText('Za zimno');
+    await expect(karta(page).locator('.rk-s')).toHaveClass(/uw/);
+    await karta(page).click();
+    await expect(page.locator('.strona:not(.sasiad) .powody')).toContainText(tekst);
+    expect(bledy).toEqual([]);
+  });
+
+  test('cisza czujnika liczona od zbiórki, nawet gdy stan.json sam jej nie zgłosił (D5)', async ({ page }) => {
+    const ts = iso(oGodzinie(10) - 5 * GODZ);
+    const { bledy } = await otworzSz(page, { szklarnia: { ostatnie: { temp: { v: 21, ts }, wilg: { v: 50, ts } } } });
+    await expect(karta(page).locator('.rk-s')).toHaveText('Czujnik milczy');
+    await karta(page).click();
+    await expect(page.locator('.strona:not(.sasiad) .powody')).toContainText('Ostatni odczyt 5');
+    expect(bledy).toEqual([]);
+  });
+
+  test('strażnik: szklarnia nie trafia na Dom ani do Historii (jak doniczki, D15)', async ({ page }) => {
+    const { bledy } = await otworzSz(page, {}, '#dom');
+    expect(await page.locator('#v-dom').innerText()).not.toContain('Szklarnia');
+    await page.click('[data-tab="historia"]');
+    expect(await page.locator('#v-historia').innerText()).not.toContain('Szklarnia');
+    expect(bledy).toEqual([]);
+  });
+
+  test('strażnik: bez pliku szklarni nie ma karty; zepsuty plik też nie psuje roślin', async ({ page }) => {
+    const { bledy } = await otworz(page, {}, { hash: '#rosliny' });
+    await expect(page.locator('#v-rosliny .rk')).toHaveCount(ROSLINY.length);
+    await expect(karta(page)).toHaveCount(0);
+    await podmien(page, { szklarnia: 'zly' }, '#rosliny');
+    await expect(page.locator('#v-rosliny .rk')).toHaveCount(ROSLINY.length);
+    expect(bledy).toEqual([]);
+  });
+});
+
 test.describe('wejście z powiadomienia', () => {
   async function zostawCel(page, cel, ts) {
     await page.evaluate(async ({ cel, ts }) => {

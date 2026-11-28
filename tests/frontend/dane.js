@@ -69,6 +69,9 @@ const kodyCzujnika = () => ({
  *   stareRosliny    stan.json roślin bez pól z kontraktu 2.3 (sprzed zmiany kolektora)
  *   nazwy           {id: nazwa} — inna nazwa czujnika w Tuya (np. skrót „WC”)
  *   powDom, powRosliny  zawartość plików powiadomień (null → brak pliku)
+ *   szklarnia       brak → brak data/szklarnia/stan.json (jak przed 28.11); obiekt → pola stanu szklarni scalane
+ *                   z domyślnymi (21,5 °C, 45%, bateria 100%, odczyt 20 min przed zbiórką, lampa 9:00–21:00, pokój
+ *                   Kuchnia), np. {uwagi: [...]}; 'zly' → zepsuty JSON; szklarniaGora — pola wierzchu (blad, updated)
  */
 function zbuduj(o = {}) {
   const teraz = o.teraz || Date.now();
@@ -182,6 +185,9 @@ function zbuduj(o = {}) {
     }
   }
   if (o.rosliny !== null) pliki['data/rosliny/stan.json'] = JSON.stringify(stanRoslin(teraz, o), null, 1);
+  if (o.szklarnia !== undefined) {
+    pliki['data/szklarnia/stan.json'] = o.szklarnia === 'zly' ? '{"updated": ' : JSON.stringify(stanSzklarni(koniec, o), null, 1);
+  }
   if (o.powDom) pliki['data/dom/powiadomienia.json'] = JSON.stringify(o.powDom);
   if (o.powRosliny) pliki['data/rosliny/powiadomienia.json'] = JSON.stringify(o.powRosliny);
   return pliki;
@@ -262,6 +268,16 @@ function stanRoslin(teraz, o) {
     return Object.assign(wpis, zm);
   }).filter((r) => (o.bezRoslin || []).indexOf(r.nazwa) < 0);
   return { updated: iso(teraz - 60e3), blad: null, alerty: [], rosliny, urzadzenia: {}, ...(o.roslinyGora || {}) };
+}
+
+/* data/szklarnia/stan.json (szklarnia.py, od 28.11) */
+function stanSzklarni(koniec, o) {
+  const ts = iso(koniec - 20 * 60e3);
+  const s = { nazwa: 'Szklarnia', czujnik: 'szk', pokoj: 'kuchnia', od: iso(koniec - 2 * DOBA), lampa: { od: '09:00', do: '21:00' },
+    ostatnie: { temp: { v: 21.5, ts }, wilg: { v: 45, ts }, bateria: { v: 100, ts } },
+    doba: { temp: [20.1, 23.4], wilg: [44, 62] }, szereg: { od: iso(koniec - 72 * GODZ), krok_min: 60, temp: [], wilg: [] }, uwagi: [],
+    ...o.szklarnia };
+  return { updated: iso(koniec - 60e3), blad: null, alerty: [], szklarnia: s, urzadzenia: {}, ...(o.szklarniaGora || {}) };
 }
 
 /** Podstawia pliki pod żądania po ścieżce (data/** i pokoje.json). Zwraca obiekt `pliki` — test może podmienić

@@ -695,6 +695,7 @@ class TorRoslin(PrzebiegKolektora):
                 mock.patch.object(fetch, "fetch_weather", return_value=None), \
                 mock.patch.object(sys, "argv", ["fetch.py"]), \
                 mock.patch.object(fetch, "ROSLINY_PLIK", self.katalog / "rosliny.json", create=True), \
+                mock.patch.object(fetch, "SZKLARNIA_PLIK", self.katalog / "szklarnia.json", create=True), \
                 redirect_stdout(wyjscie):
             self.kod = fetch.main()
         return wyjscie.getvalue()

@@ -165,17 +165,21 @@ jobs:
       # tor roślin w kolektorze i zostawia w data/rosliny/stan.json — osobno od index.json,
       # bo warunek właściciela jest taki, że doniczki nie mieszają się z mieszkaniem.
       # Treść to cisza czujnika, bateria albo błąd toru (np. literówka w rosliny.json),
-      # nigdy „podlej" — to idzie powiadomieniem na telefon, nie mailem.
+      # nigdy „podlej" — to idzie powiadomieniem na telefon, nie mailem. Szklarnia (od 28.11)
+      # ma własny tor i data/szklarnia/stan.json, ale alarmy tego samego rodzaju (cisza,
+      # bateria, błąd toru), więc trafia do tego samego zgłoszenia.
       - name: Wypisz, co wymaga ręki przy roślinach
         id: rosliny
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os, pathlib
-          plik = pathlib.Path("data/rosliny/stan.json")
-          try:
-              alerty = json.loads(plik.read_text(encoding="utf-8")).get("alerty") or [] if plik.exists() else []
-          except Exception as blad:
-              alerty = [f"**Rośliny** — nie da się odczytać data/rosliny/stan.json ({blad})"]
+          alerty = []
+          for nazwa, plik in (("Rośliny", pathlib.Path("data/rosliny/stan.json")),
+                              ("Szklarnia", pathlib.Path("data/szklarnia/stan.json"))):
+              try:
+                  alerty += json.loads(plik.read_text(encoding="utf-8")).get("alerty") or [] if plik.exists() else []
+              except Exception as blad:
+                  alerty.append(f"**{nazwa}** — nie da się odczytać {plik} ({blad})")
           pathlib.Path(os.environ["RUNNER_TEMP"], "rosliny.md").write_text(
               "\n".join(f"- {a}" for a in alerty) + "\n", encoding="utf-8")
           print(f"sa={'tak' if alerty else 'nie'}")
@@ -188,7 +192,7 @@ jobs:
         run: |
           gh label create rosliny --color 2E7D32 --description "Czujnik w doniczce wymaga uwagi" 2>/dev/null || true
           {
-            echo "Czujniki w doniczkach — do sprawdzenia:"
+            echo "Czujniki w doniczkach i w szklarni — do sprawdzenia:"
             echo
             cat "$RUNNER_TEMP/rosliny.md"
             echo
@@ -212,4 +216,4 @@ jobs:
             echo "Przy roślinach czysto, nie ma czego zamykać."
             exit 0
           fi
-          gh issue close "$NUMER" --comment "Czujniki w doniczkach raportują, baterie w porządku, tor roślin bez błędów."
+          gh issue close "$NUMER" --comment "Czujniki w doniczkach i w szklarni raportują, baterie w porządku, tory bez błędów."
