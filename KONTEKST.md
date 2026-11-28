@@ -41,6 +41,27 @@ do Actions.
 
 ---
 
+## 28.11 — mini szklarnia na parapecie
+
+Właściciel postawił IKEA ÅKERBÄR (45 × 22 × 35 cm, w środku ok. 42 × 19 cm i ok. 31 cm pod
+płaskim dachem), posadził rośliny, podłączył lampę i sparował czujnik w Smart Life.
+Czynności i ustawienia: `SZKLARNIA.md`. Plan sprzętu i kodu powstał w sesji 17–24.11.
+
+- **Lampa:** mr-light 6500 K, 30 cm, 9 W, na kablu z czasomierzem (3/6/12 h od chwili
+  naciśnięcia, cykl dobowy). Ustawienie: 12 h, naciśnięcie o 10:00 → 10:00–22:00. 12 h to
+  maksimum kabla, więc lampa ma wisieć 10–15 cm nad roślinami (producent: 10–30 cm, wyżej
+  16–18 h). Gniazdka Zigbee nie ma, więc lampy nie da się sterować ani sprawdzać z systemu.
+- **Rośliny:** bazylia, melisa, cebula, szalotka, kwiatki jadalne (gatunek do uzupełnienia),
+  pomidor. Pomidor dojdzie do lampy w kilka tygodni i trzeba go będzie przenieść.
+- **Czujnik:** temperatura i wilgotność powietrza, Zigbee, model do potwierdzenia. **Kolektor
+  go nie zbiera**, bo `TUYA_DEVICE_IDS` w `zbieraj.yml` jest ustawione (`fetch.py`,
+  `wanted`). Dopiero przy pustej liście kolektor wziąłby wszystko z konta i uznał czujnik
+  za pokój. Przy podpinaniu szklarnia ma być osobnym typem, nie pokojem: przy 90–100%
+  wilgotności reguły pokoi (przewietrz, pleśń) dawałyby fałszywe alarmy.
+- **Miejsce w pokoju:** do uzupełnienia.
+
+---
+
 ## 28.11 — azalia przeniesiona do sypialni
 
 Właściciel przeniósł azalię z kuchni na parapet sypialni (okno na południe) i przysłał dwa
