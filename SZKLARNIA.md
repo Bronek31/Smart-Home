@@ -4,10 +4,15 @@ Mini szklarnia IKEA ÅKERBÄR na parapecie: lampa, rośliny i czujnik. Tu są cz
 dlaczego tak, mówi sekcja „28.11 — mini szklarnia” w `KONTEKST.md`.
 
 **Stan na 28.11:** posadzone, lampa podłączona, czujnik sparowany w Smart Life z bramką
-Zigbee. Do aplikacji czujnik jeszcze nie trafia (patrz „Czujnik”).
+Zigbee i widoczny w Tuya. Do aplikacji jeszcze nie trafia (patrz „Czujnik”).
+
+**Gdzie stoi:** na parapecie nad kaloryferem, skośną szybą do pokoju; z lewej słoik,
+z prawej storczyk. Lampa jest przykręcona pod płaskim dachem z tyłu, kabel schodzi tylnym
+prawym rogiem. Doniczki: trzy białe osłonki, w nich sześć czarnych doniczek (z lewej
+i w środku po dwie duże, z prawej dwie małe).
 
 **Do uzupełnienia:** w którym pokoju stoi szklarnia, jakie to kwiatki jadalne (nazwa
-z torebki), model czujnika.
+z torebki), co rośnie w której doniczce.
 
 ---
 
@@ -24,17 +29,22 @@ o tej samej porze. Tryb zostaje w pamięci.
 
 1. Wybierz tryb **12 h** — najdłuższy, jaki ma kabel. 3 h i 6 h to za mało: producent
    lampy zaleca co najmniej 8–12 h na dobę.
-2. Naciśnij przycisk **o 10:00**. Lampa będzie świecić **codziennie 10:00–22:00**.
-   - Dlaczego 10:00: w grudniu dzień trwa mniej więcej od 7:30 do 15:30, więc rano parapet
-     ma światło z okna, a lampa przedłuża dzień do 22:00. Razem ok. 14,5 godziny jasności.
-   - Jeśli lampa przeszkadza wieczorem (np. w sypialni), naciśnij o 9:00 — będzie świecić
-     9:00–21:00.
+2. Tryb ustaw **o 9:00** (wybór właściciela; start 29.11). Lampa będzie świecić
+   **codziennie 9:00–21:00**. Wieczorem przed startem lampę wyłączyć — tryb ustawiony
+   wieczorem świeciłby przez noc.
+   - Dlaczego rano, a nie od świtu: w grudniu dzień trwa mniej więcej od 7:30 do 15:30,
+     więc lampa przedłuża go do 21:00. Razem ok. 13,5 godziny jasności. Start o 10:00
+     dałby 14,5 h, ale lampa świeciłaby do 22:00.
 3. Po zaniku prądu albo wyjęciu wtyczki sprawdź, czy lampa świeci o właściwych porach.
    Producent nie pisze, czy zegar przeżywa odłączenie. Jeśli godziny się przesunęły,
-   naciśnij przycisk jeszcze raz o 10:00.
+   ustaw tryb jeszcze raz o 9:00.
 
 ### Wysokość
 
+- **Na zdjęciu z 28.11** lampa wisi na stałe pod dachem, ok. 20 cm nad ziemią w doniczkach.
+  Zamiast opuszczać lampę, łatwiej podnieść doniczki: podłożyć coś pod czarne doniczki
+  w osłonkach, a gdy rośliny urosną, wyjąć. Lampa jest z tyłu, więc przednie doniczki
+  dostają mniej światła — co kilka dni zamieniaj rzędy i obracaj doniczki.
 - **Do wschodów:** wysokość nie ma znaczenia. Szyba zamknięta, ziemię spryskiwać, żeby
   nie przeschła. Lampa świeci od pierwszego dnia — melisa kiełkuje na świetle, a lampa
   lekko ogrzewa szklarnię.
@@ -83,13 +93,25 @@ na podstawkach. Nie pryskać czujnika.
 
 ## Czujnik
 
-Sparowany 28.11 w Smart Life z bramką Zigbee. **W aplikacji się nie pojawi:** kolektor
-zbiera tylko urządzenia z listy `TUYA_DEVICE_IDS` w `.github/workflows/zbieraj.yml`,
-a nowego czujnika na niej nie ma.
+Sparowany 28.11 w Smart Life z bramką Zigbee jako „szklarnia”. **W aplikacji się nie
+pojawi:** kolektor zbiera tylko urządzenia z listy `TUYA_DEVICE_IDS` w
+`.github/workflows/zbieraj.yml`, a nowego czujnika na niej nie ma.
+
+**Co widzi Tuya** (przebieg „Pokaż urządzenia w Tuya”, 28.11 19:37 UTC):
+
+| | |
+|---|---|
+| identyfikator | `bfbb623d82db387c16tzrt` |
+| produkt | Zigbee温湿度传感器 (`k3qngb7u`), kategoria `wsdcg` — **inny** niż czujniki pokojowe (`9yapgbuv`) |
+| temperatura | `va_temperature`, dziesiąte części °C (215 = 21,5 °C) |
+| wilgotność | `va_humidity`, **0–1000, dziesiąte części %** (450 = 45,0%) — pokojowe mają 0–100 |
+| bateria | `battery_percentage`, 0–100% — pokojowe mają `battery_state` low/middle/high |
+| wpisy | 16 w godzinę tuż po sparowaniu (ok. 384 na dobę); pokojowe wysyłają przy zmianie o 0,5 °C albo co godzinę |
 
 ### Gdzie przykleić
 
-- **Boczna (krótsza) ściana, od środka**, na wysokości roślin — ok. 10–15 cm od dna.
+- **Prawa ściana, od środka, z przodu, 3–5 cm nad brzegiem doniczek** — obok małych
+  doniczek jest tam wolne miejsce w osłonce, a kabel lampy biegnie tylnym rogiem.
   Mierzy wtedy powietrze tam, gdzie rosną liście.
 - **Wyświetlaczem na zewnątrz**, żeby odczyt było widać przez szybę.
 - **Nie** pod lampą ani blisko niej — grzeje i zawyża temperaturę.
@@ -103,12 +125,11 @@ co jakiś czas sprawdź, czy trzyma.
 
 ### Podpięcie do aplikacji — następne kroki
 
-0. **Sprawdź:** czujnik sparowany na **swoim** koncie Smart Life i w tym samym domu co
+0. **Zrobione 28.11:** czujnik sparowany na **swoim** koncie Smart Life i w tym samym domu co
    reszta czujników — tylko to konto jest połączone z projektem Tuya (`ROSLINY-INSTRUKCJA.md`,
    krok 3). Ustawień trybu DP w panelu Tuya nie ruszać: jeśli czujnik to ten sam produkt co
    pokojowe, zmiana trybu zmieniłaby kody czujników pokojowych.
-1. **Właściciel:** GitHub → Actions → „Pokaż urządzenia w Tuya” → Run workflow. Wypisze
-   identyfikator i pola czujnika (Claude nie może uruchamiać przebiegów).
+1. **Zrobione 28.11:** przebieg „Pokaż urządzenia w Tuya” — wynik w tabeli wyżej.
 2. **Claude:** szklarnia jako osobny typ, nie pokój — inaczej przy wysokiej wilgotności
    szłyby powiadomienia „przewietrz” i ostrzeżenia o pleśni jak dla pokoju. Własne reguły
    i kafel w aplikacji — do ustalenia przed pisaniem kodu.
