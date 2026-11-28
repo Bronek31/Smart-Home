@@ -43,6 +43,31 @@ do Actions.
 
 ## 28.11 — mini szklarnia na parapecie
 
+**W aplikacji od 28.11 wieczorem:** karta „Szklarnia” na końcu zakładki Rośliny i strona `#szklarnia`
+(ostatnia w sekwencji roślin). Właściciel zatwierdził rysunek z podglądu i kazał wdrożyć na main.
+
+- **Osobny tor kolektora**, nie pokój i nie doniczka: `szklarnia.json` → `zbierz_szklarnie()` w `fetch.py`
+  → `data/szklarnia/` → `szklarnia.stan_szklarni()`. W zamkniętej szklarni 90–100% wilgotności to norma
+  przy kiełkowaniu; jako pokój dostałaby „przewietrz”, granicę wilgotności, wliczanie do średniej
+  mieszkania i alarmy watchdoga przez całą zimę — ten sam powód, dla którego doniczki mają własny tor (D15).
+- **Tor pokoi pomija czujnik szklarni** także przy pustym `TUYA_DEVICE_IDS` i także wpisany tam przez
+  pomyłkę. Wyjątek jak przy roślinach: identyfikator pokoju z historią w manifeście wpisany do
+  `szklarnia.json` zostaje pokojem, a tor szklarni zgłasza błąd (test to wyłapał: pokój znikał).
+- **Uwagi** (`szklarnia.py`): za zimno < 15 °C i za gorąco > 32 °C od godziny (chwilowy skok to nie
+  uwaga), szyby parują ≥ 95% od 6 godz. (rada na po wschodach), bateria ≤ 20%, cisza od 3 godz. na
+  ekranie / od 6 godz. do watchdoga (D5). Do watchdoga idą tylko cisza i bateria — temperatura to rada
+  na karcie. Strona liczy ciszę jeszcze raz od zbiórki, bo stan.json zatrzymanego toru jej nie powie.
+  Przy „za gorąco” rada to uchylić szybę, nie przykręcać kaloryfera (kuchnia ma swoją wilgoć).
+- **Lampa na karcie to harmonogram, nie pomiar** — „Lampa świeci do 21:00” / „zapali się o 9:00”
+  z `lampa` w `szklarnia.json`, czas warszawski. Pomiaru nie ma (kabel z czasomierzem, bez gniazdka
+  z pomiarem prądu).
+- **Rysunek** (`RysunekSzklarni` w `index.html`): kod jak rysunki roślin, na podstawie zdjęć z 28.11.
+  Rośliny stoją stałe (`ETAPY_STALE`) — właściciel: „na razie niech będą tam zawsze jakieś roślinki”;
+  rysunek nie udaje wzrostu z kalendarza. Który gatunek w której doniczce — „nie ma znaczenia”.
+- **Watchdog**: alarmy szklarni idą do tego samego zgłoszenia co doniczki (etykieta `rosliny`).
+- **Koszt**: +1 zapytanie Tuya na przebieg (logi; specyfikacja raz, potem skale w stan.json).
+- **Powiadomień na telefon szklarnia nie wysyła** — na razie tylko karta i watchdog.
+
 Właściciel postawił IKEA ÅKERBÄR (45 × 22 × 35 cm, w środku ok. 42 × 19 cm i ok. 31 cm pod
 płaskim dachem), posadził rośliny, podłączył lampę i sparował czujnik w Smart Life.
 Czynności i ustawienia: `SZKLARNIA.md`. Plan sprzętu i kodu powstał w sesji 17–24.11.
@@ -55,12 +80,12 @@ Czynności i ustawienia: `SZKLARNIA.md`. Plan sprzętu i kodu powstał w sesji 1
   pomidor. Pomidor dojdzie do lampy w kilka tygodni i trzeba go będzie przenieść.
 - **Czujnik:** `bfbb623d82db387c16tzrt` („szklarnia”), produkt `k3qngb7u` — inny niż pokojowe
   `9yapgbuv`: `va_humidity` w skali 0–1000 (scale=1), bateria jako `battery_percentage`
-  zamiast `battery_state`, tuż po sparowaniu 16 wpisów na godzinę. Reguła baterii (D6, low/
-  middle/high) i próg wpisów trzeba będzie do tego dopasować. **Kolektor go nie zbiera**, bo `TUYA_DEVICE_IDS` w `zbieraj.yml` jest ustawione (`fetch.py`,
+  zamiast `battery_state`, tuż po sparowaniu 16 wpisów na godzinę. Tor szklarni czyta skale ze
+  specyfikacji i ma własny próg baterii w procentach. Do wdrożenia toru **kolektor go nie zbierał**, bo `TUYA_DEVICE_IDS` w `zbieraj.yml` jest ustawione (`fetch.py`,
   `wanted`). Dopiero przy pustej liście kolektor wziąłby wszystko z konta i uznał czujnik
   za pokój. Przy podpinaniu szklarnia ma być osobnym typem, nie pokojem: przy 90–100%
   wilgotności reguły pokoi (przewietrz, pleśń) dawałyby fałszywe alarmy.
-- **Miejsce w pokoju:** do uzupełnienia.
+- **Miejsce:** parapet w kuchni (okno na północ), nad kaloryferem.
 
 ---
 

@@ -4,15 +4,14 @@ Mini szklarnia IKEA ÅKERBÄR na parapecie: lampa, rośliny i czujnik. Tu są cz
 dlaczego tak, mówi sekcja „28.11 — mini szklarnia” w `KONTEKST.md`.
 
 **Stan na 28.11:** posadzone, lampa podłączona, czujnik sparowany w Smart Life z bramką
-Zigbee i widoczny w Tuya. Do aplikacji jeszcze nie trafia (patrz „Czujnik”).
+Zigbee. W aplikacji: karta „Szklarnia” na końcu zakładki Rośliny i strona szklarni.
 
-**Gdzie stoi:** na parapecie nad kaloryferem, skośną szybą do pokoju; z lewej słoik,
+**Gdzie stoi:** w kuchni, na parapecie nad kaloryferem, skośną szybą do pokoju; z lewej słoik,
 z prawej storczyk. Lampa jest przykręcona pod płaskim dachem z tyłu, kabel schodzi tylnym
 prawym rogiem. Doniczki: trzy białe osłonki, w nich sześć czarnych doniczek (z lewej
 i w środku po dwie duże, z prawej dwie małe).
 
-**Do uzupełnienia:** w którym pokoju stoi szklarnia, jakie to kwiatki jadalne (nazwa
-z torebki), co rośnie w której doniczce.
+Który gatunek w której doniczce i jakie to kwiatki — według właściciela bez znaczenia.
 
 ---
 
@@ -93,9 +92,14 @@ na podstawkach. Nie pryskać czujnika.
 
 ## Czujnik
 
-Sparowany 28.11 w Smart Life z bramką Zigbee jako „szklarnia”. **W aplikacji się nie
-pojawi:** kolektor zbiera tylko urządzenia z listy `TUYA_DEVICE_IDS` w
-`.github/workflows/zbieraj.yml`, a nowego czujnika na niej nie ma.
+Sparowany 28.11 w Smart Life z bramką Zigbee jako „szklarnia”. Kolektor zbiera go **osobnym
+torem** z `szklarnia.json` — nie dopisuj go do `TUYA_DEVICE_IDS` ani do `rosliny.json`, bo stałby
+się pokojem z alarmami wilgotności (w zamkniętej szklarni 90–100% to norma).
+
+**W aplikacji:** zakładka Rośliny → karta „Szklarnia” (temperatura, wilgotność, czy lampa świeci
+według harmonogramu, dzień od posadzenia) → strona z uwagami: za zimno (< 15 °C od godziny),
+za gorąco (> 32 °C od godziny), szyby parują (≥ 95% od 6 godzin), słaba bateria (≤ 20%), czujnik
+milczy (od 3 godzin). Cisza od 6 godzin i słaba bateria trafiają też do zgłoszenia watchdoga.
 
 **Co widzi Tuya** (przebieg „Pokaż urządzenia w Tuya”, 28.11 19:37 UTC):
 
@@ -123,13 +127,12 @@ pojawi:** kolektor zbiera tylko urządzenia z listy `TUYA_DEVICE_IDS` w
 i odczekaj godzinę, zanim zawiesisz czujnik. W wilgotnej szklarni klej może słabnąć —
 co jakiś czas sprawdź, czy trzyma.
 
-### Podpięcie do aplikacji — następne kroki
+### Podpięcie do aplikacji — zrobione 28.11
 
 0. **Zrobione 28.11:** czujnik sparowany na **swoim** koncie Smart Life i w tym samym domu co
    reszta czujników — tylko to konto jest połączone z projektem Tuya (`ROSLINY-INSTRUKCJA.md`,
    krok 3). Ustawień trybu DP w panelu Tuya nie ruszać: jeśli czujnik to ten sam produkt co
    pokojowe, zmiana trybu zmieniłaby kody czujników pokojowych.
 1. **Zrobione 28.11:** przebieg „Pokaż urządzenia w Tuya” — wynik w tabeli wyżej.
-2. **Claude:** szklarnia jako osobny typ, nie pokój — inaczej przy wysokiej wilgotności
-   szłyby powiadomienia „przewietrz” i ostrzeżenia o pleśni jak dla pokoju. Własne reguły
-   i kafel w aplikacji — do ustalenia przed pisaniem kodu.
+2. **Zrobione 28.11:** osobny tor kolektora (`szklarnia.json`, `szklarnia.py`), karta i strona
+   w aplikacji, alarmy w watchdogu. Zmiana godzin lampy: popraw `lampa` w `szklarnia.json`.

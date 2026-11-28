@@ -1,0 +1,11 @@
+{
+  "opis": "Mini szklarnia na parapecie (IKEA ÅKERBÄR) — osobny tor kolektora, nie pokój i nie doniczka. czujnik: identyfikator z „Pokaż urządzenia w Tuya” (NIE dopisywać do TUYA_DEVICE_IDS ani do rosliny.json). pokoj: identyfikator czujnika pokojowego, tylko do podpisu na karcie. od: kiedy posadzone, data ISO z godziną i strefą. lampa: godziny świecenia z czasomierza (kabel mr-light, tryb 12 h ustawiony o 9:00) — strona pokazuje według nich, czy lampa świeci; to harmonogram, nie pomiar. kody: pola chmury tego produktu (k3qngb7u) — wilgotność ma scale=1 (0–1000), bateria w procentach. Szczegóły: SZKLARNIA.md.",
+  "szklarnia": {
+    "czujnik": "bfbb623d82db387c16tzrt",
+    "nazwa": "Szklarnia",
+    "pokoj": "bf5741c97c96fa85b1d7do",
+    "od": "2026-11-28T18:00:00+01:00",
+    "lampa": {"od": "09:00", "do": "21:00"},
+    "kody": {"temp": "va_temperature", "wilg": "va_humidity", "bateria": "battery_percentage"}
+  }
+}

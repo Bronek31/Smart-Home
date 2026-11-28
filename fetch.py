@@ -59,6 +59,12 @@ STAN_ROSLIN = KATALOG_ROSLIN / "stan.json"
 # Decyzje o powiadomieniach (etap 4). Publiczne jak całe data/ — bez adresów subskrypcji;
 # wysyła je osobny krok zbieraj.yml (wyslij.py) z opublikowanego commita.
 POWIADOMIENIA_ROSLIN = KATALOG_ROSLIN / "powiadomienia.json"
+# Mini szklarnia na parapecie (SZKLARNIA.md): czujnik powietrza, ale nie pokój — w zamkniętej
+# szklarni 90–100% wilgotności to norma, a reguły pokoi dawałyby same fałszywe alarmy.
+# Osobny tor jak rośliny: ręczny plik obok fetch.py i własny katalog w data/.
+SZKLARNIA_PLIK = Path(__file__).resolve().parent / "szklarnia.json"
+KATALOG_SZKLARNI = DATA_DIR / "szklarnia"
+STAN_SZKLARNI = KATALOG_SZKLARNI / "stan.json"
 # Reguły domu (dom.py): stan pokoi, który strona tylko wyświetla, i decyzje o powiadomieniach
 # w tym samym formacie co rośliny. Plan pokoi (slug, odmiany do zdań) leży obok fetch.py,
 # jak rosliny.json — to ręczna konfiguracja, nie odczyt.
@@ -105,6 +111,12 @@ POCZATEK_ROSLIN_MS = 24 * 3600 * 1000
 # commitem pokoi (timeout-minutes w zbieraj.yml), a `except Exception` na wolność nie
 # pomaga.
 LIMIT_ROSLIN_S = 300
+# Szklarnia: jeden czujnik, 16 wpisów na godzinę tuż po sparowaniu (28.11) — godzinny
+# przebieg mieści się w jednej stronie. Pierwszy przebieg bierze od „od” z szklarnia.json
+# (najdalej 7 dni, tyle trzyma Tuya). Limit krótszy niż roślin, bo czujnik jest jeden.
+ZAKLADKA_SZKLARNI_MS = 3600 * 1000
+BUDZET_SZKLARNI = 12
+LIMIT_SZKLARNI_S = 120
 # Reguły domu liczą się z plików już na dysku, bez sieci: stan_domu() na 336 godzinach
 # prawdziwych danych (27.09–11.10) to średnio 4–5 ms, najwyżej 23 ms (dwa pomiary).
 # Limit chroni zapis odczytów przed pętlą bez końca, a nie przed wolnym API.
@@ -1548,6 +1560,133 @@ def zapisz_powiadomienia(plik: Path, nowe: dict, poprzednie: dict | None, przebi
         print(f"Powiadomienie{dopisek}: {w.get('tytul')} — {w.get('tresc')}", flush=True)
 
 
+def identyfikator_szklarni() -> set[str]:
+    """Czujnik z szklarnia.json — tor pokoi ma go pomijać zawsze, także przy pustym
+    TUYA_DEVICE_IDS, kiedy kolektor bierze całe konto (kategoria wsdcg jak u pokoi, więc
+    tylko ta lista go odróżnia). Zepsuty plik to pusty zbiór, jak przy roślinach."""
+    try:
+        s = json.loads(SZKLARNIA_PLIK.read_text(encoding="utf-8")).get("szklarnia")
+        return {str(s["czujnik"])} if isinstance(s, dict) and s.get("czujnik") else set()
+    except Exception:
+        return set()
+
+
+def _zapisz_stan_szklarni(stan: dict) -> None:
+    KATALOG_SZKLARNI.mkdir(parents=True, exist_ok=True)
+    tymczasowy = STAN_SZKLARNI.with_suffix(".json.tmp")
+    tymczasowy.write_text(json.dumps(stan, ensure_ascii=False, separators=(",", ":"),
+                                     allow_nan=False) + "\n", encoding="utf-8")
+    os.replace(tymczasowy, STAN_SZKLARNI)
+
+
+def _poprzedni_stan_szklarni() -> dict:
+    try:
+        stan = json.loads(STAN_SZKLARNI.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return stan if isinstance(stan, dict) else {}
+
+
+def blad_toru_szklarni(opis: str) -> None:
+    """Jak blad_toru_roslin(): kursor i ostatni stan zostają, dochodzi `blad` i alert."""
+    _zapisz_stan_szklarni({**_poprzedni_stan_szklarni(), "blad": opis,
+                           "alerty": [f"**Szklarnia** — błąd toru: {opis}"]})
+
+
+def zbierz_szklarnie(client: Tuya, start_ms: int, end_ms: int, pokoje: set[str] = frozenset()) -> None:
+    """Tor szklarni: logi czujnika z szklarnia.json → data/szklarnia/RRRR-MM.csv → stan.json.
+
+    Wzorem toru roślin: main() woła go z limitem czasu i w try/except, więc żaden błąd tu
+    nie zatrzymuje zapisu pokoi; skale pól i kursor siedzą w stan.json. `pokoje` to
+    identyfikatory pokoi — taki w polu „czujnik” to pomyłka, nie szklarnia.
+    """
+    import rosliny
+    import szklarnia
+
+    if not SZKLARNIA_PLIK.exists():
+        return
+    poprzedni = _poprzedni_stan_szklarni()
+    konf = szklarnia.wczytaj_konfiguracje(SZKLARNIA_PLIK.read_text(encoding="utf-8"))
+    if not konf:
+        _zapisz_stan_szklarni({"updated": iso(end_ms), "blad": None, "alerty": [],
+                               "szklarnia": None, "urzadzenia": {}})
+        return
+    dev, kody, nazwa = konf["czujnik"], konf["kody"], konf["nazwa"]
+    if dev in pokoje:
+        raise ValueError(f"{dev} to czujnik pokojowy, nie szklarnia — popraw „czujnik” w szklarnia.json")
+    przed_wszystkie = poprzedni.get("urzadzenia") if isinstance(poprzedni.get("urzadzenia"), dict) else {}
+    przed = przed_wszystkie.get(dev) if isinstance(przed_wszystkie.get(dev), dict) else {}
+    bledy = []
+    skale = przed.get("skale") if przed.get("kody") == kody else None
+    if not isinstance(skale, dict):
+        spec = specyfikacja(client, dev)
+        if not spec:
+            raise ValueError("Tuya odmówiła podania specyfikacji czujnika — to zwykle chwilowe, "
+                             "spróbuje przy następnym przebiegu")
+        pola = {item.get("code"): _wartosci(item)
+                for item in (spec.get("status") or []) if isinstance(item, dict)}
+        brak = [kod for kod in kody.values() if kod not in pola]
+        if brak:
+            raise ValueError(f"Tuya nie zna pól {', '.join(brak)} — sprawdź „Pokaż urządzenia w Tuya”")
+        skale = {kod: int(pola[kod].get("scale", 0) or 0) for kod in kody.values()}
+    kursor = min(rosliny._ms(przed.get("pobrane_do")) or 0, end_ms) or None
+    od_konf = rosliny._ms(konf["od"]) if konf.get("od") else None
+    od_kiedy = (max(start_ms, kursor - ZAKLADKA_SZKLARNI_MS) if kursor
+                else max(start_ms, od_konf or end_ms - 24 * 3600 * 1000))
+    urzadzenia = {dev: {"kody": kody, "skale": skale, **({"pobrane_do": iso(kursor)} if kursor else {})}}
+    zebrane = []
+    try:
+        logi, domkniete = pobierz_przyrostowo(client, dev, od_kiedy, end_ms,
+                                              pewne_do=kursor, budzet=BUDZET_SZKLARNI)
+    except (TuyaError, requests.RequestException) as err:
+        bledy.append(f"nie udało się pobrać odczytów — {err}")
+        print(f"Szklarnia: pominięta — {err}", flush=True)
+    else:
+        nowy = max(x for x in (kursor, domkniete, 0) if x is not None)
+        if nowy:
+            urzadzenia[dev]["pobrane_do"] = iso(nowy)
+        rodzaj_kodu = {kod: r for r, kod in kody.items()}
+        for e in logi:
+            kod = e.get("code")
+            if kod not in rodzaj_kodu or e.get("event_time") is None:
+                continue
+            wartosc = _wartosc_rosliny("liczba", e.get("value"), skale.get(kod, 0))
+            if wartosc is not None:
+                zebrane.append({"ts": iso(int(e["event_time"])), "device_id": dev, "code": kod, "value": wartosc})
+        print(f"Szklarnia: {len(logi)} wpisów od {iso(od_kiedy)}", flush=True)
+
+    KATALOG_SZKLARNI.mkdir(parents=True, exist_ok=True)
+    dopisane = merge(zebrane, KATALOG_SZKLARNI)
+    # kursor od razu, jak w torze roślin: błąd niżej nie może kazać ciągnąć tych samych logów
+    _zapisz_stan_szklarni({**poprzedni, "urzadzenia": urzadzenia})
+
+    od_miesiaca = datetime.fromtimestamp((end_ms - 4 * 24 * 3600 * 1000) / 1000,
+                                         timezone.utc).strftime("%Y-%m")
+    martwa = szklarnia.martwa_strefa(konf)
+    przerzedzone, wiersze = 0, []
+    for plik in sorted(KATALOG_SZKLARNI.glob("[0-9]*.csv")):
+        if plik.stem < od_miesiaca:
+            continue
+        miesiac = load_month(plik.stem, KATALOG_SZKLARNI)
+        zwiniete = rosliny.zwin(miesiac, martwa_strefa=martwa)
+        if len(zwiniete) != len(miesiac):
+            przerzedzone += len(miesiac) - len(zwiniete)
+            save_month(plik.stem, zwiniete, KATALOG_SZKLARNI)
+        wiersze.extend(w for w in zwiniete if w["device_id"] == dev)
+
+    stan = szklarnia.stan_szklarni(konf, wiersze, end_ms)
+    alerty = [f"**{nazwa}** — {u}" for u in stan.pop("do_zgloszenia")]
+    alerty += [f"**{nazwa}** — {b}" for b in bledy]
+    _zapisz_stan_szklarni({
+        "updated": iso(end_ms),
+        "blad": "; ".join(bledy) or None,
+        "alerty": alerty,
+        "szklarnia": stan,
+        "urzadzenia": urzadzenia,
+    })
+    print(f"Szklarnia: dopisano {dopisane} odczytów, przerzedzono {przerzedzone}.", flush=True)
+
+
 def _wczytaj_json(plik: Path) -> dict | None:
     """Słownik z pliku albo None (brak pliku, zły JSON, nie słownik)."""
     try:
@@ -1685,7 +1824,8 @@ def _odkryj_urzadzenie(client: Tuya, dev: dict, nowe: bool, teraz_ms: int) -> bo
     spec = specyfikacja(client, dev["id"])
     codes = describe_codes(client, dev["id"], spec)
     roslina = dev.get("category") == "zwjcy"
-    marker = "czujnik w doniczce" if roslina else ("czujnik klimatu" if codes else "inne urządzenie")
+    marker = ("czujnik w doniczce" if roslina else "szklarnia, osobny tor" if dev["id"] in identyfikator_szklarni()
+              else "czujnik klimatu" if codes else "inne urządzenie")
     produkt = str(dev.get("product_name") or "")
     if dev.get("product_id"):
         produkt = f"{produkt} ({dev['product_id']})".strip()
@@ -1734,6 +1874,9 @@ def odkryj(client: Tuya, all_devices: list[dict], region: str) -> int:
     if rosliny:
         print(f"Czujniki w doniczkach ({', '.join(rosliny)}) idą osobnym torem — NIE dopisuj ich")
         print("do TUYA_DEVICE_IDS: kolektor wziąłby glebę za wilgotność powietrza (patrz ROSLINY.md).")
+    if identyfikator_szklarni() & {d["id"] for d in all_devices}:
+        print("Czujnik szklarni idzie osobnym torem (szklarnia.json) — też NIE do TUYA_DEVICE_IDS:")
+        print("stałby się pokojem z alarmami wilgotności (patrz SZKLARNIA.md).")
     print("Żeby zbierać nowy czujnik klimatu, dopisz jego identyfikator do TUYA_DEVICE_IDS")
     print("w .github/workflows/zbieraj.yml.")
     print(f"\nZapytań do Tuya: {client.zapytan}.")
@@ -1776,6 +1919,15 @@ def main() -> int:
         print(f"Pomijam w torze pokoi czujniki w doniczkach: "
               f"{', '.join(d.get('name') or d['id'] for d in w_doniczkach)}.", flush=True)
         all_devices = [d for d in all_devices if d not in w_doniczkach]
+    # Szklarnia też nie jest pokojem — nawet wpisana do TUYA_DEVICE_IDS przez pomyłkę (dawne
+    # --discover tak radziło). Pokój z historią w manifeście wpisany w szklarnia.json przez
+    # pomyłkę zostaje pokojem, jak przy roślinach; tor szklarni zgłosi błąd konfiguracji.
+    szklarnia_id = identyfikator_szklarni() - pokoje_z_manifestu()
+    w_szklarni = [d for d in all_devices if d["id"] in szklarnia_id]
+    if w_szklarni:
+        print(f"Pomijam w torze pokoi czujnik szklarni: "
+              f"{', '.join(d.get('name') or d['id'] for d in w_szklarni)}.", flush=True)
+        all_devices = [d for d in all_devices if d not in w_szklarni]
 
     end_ms = int(time.time() * 1000)
     start_ms = int((datetime.now(timezone.utc) - timedelta(days=args.days)).timestamp() * 1000)
@@ -1947,6 +2099,14 @@ def main() -> int:
         print(f"Rośliny: błąd toru — {type(err).__name__}: {err}", flush=True)
         try:
             blad_toru_roslin(f"{type(err).__name__}: {err}")
+        except Exception:
+            pass
+    try:
+        z_limitem_czasu(LIMIT_SZKLARNI_S, zbierz_szklarnie, client, start_ms, end_ms, set(manifest_devices))
+    except (Exception, PrzekroczonyCzas) as err:  # jak tor roślin: pokoje są już zapisane
+        print(f"Szklarnia: błąd toru — {type(err).__name__}: {err}", flush=True)
+        try:
+            blad_toru_szklarni(f"{type(err).__name__}: {err}")
         except Exception:
             pass
     print(f"\nDopisano {added} nowych odczytów ({len(collected) - added} już było).")

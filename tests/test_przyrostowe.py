@@ -160,6 +160,8 @@ class PrzebiegKolektora(unittest.TestCase):
             mock.patch.object(sys, "argv", ["fetch.py"]),
             # bez prawdziwego rosliny.json: tor roślin rusza tylko w testach, które go piszą
             mock.patch.object(fetch, "ROSLINY_PLIK", self.katalog / "rosliny.json", create=True),
+            # tak samo szklarnia: prawdziwy szklarnia.json leży obok fetch.py
+            mock.patch.object(fetch, "SZKLARNIA_PLIK", self.katalog / "szklarnia.json", create=True),
         ]
         # create=True: na wersji sprzed zmiany tych stałych nie ma, a test ma wtedy
         # polec na zachowaniu, nie na AttributeError przy łatce

@@ -382,6 +382,11 @@ html.powiekszony .pager,html.powiekszony .w-svg,html.powiekszony .rytm svg,html.
    zostają wyraźne, bo to one prowadzą do rośliny */
 .rk.stare .rk-rys,.rk.stare .rk-s,.rk.stare .rk-g{opacity:.55}
 .rd-stare{opacity:.55}
+/* szklarnia (od 28.11): rysunek poziomy, więc w kolumnie 88 px niższy niż rośliny */
+.rk-rys.sz{display:grid;place-items:center}
+.rk-rys.sz>svg{width:88px;height:63px}
+.sz-scena{margin-top:16px;padding:8px 12px;border-radius:var(--r-k);background:var(--panel);border:1px solid var(--edge)}
+.sz-scena svg{display:block;width:100%;max-width:440px;height:auto;margin:0 auto}
 .podtytul.stan-r{display:flex;align-items:center;gap:8px}
 .podtytul.stan-r.uw{color:var(--warn-t)}
 .podtytul.stan-r.pilne{color:var(--bad-t)}
@@ -1535,9 +1540,242 @@ html.powiekszony .pager,html.powiekszony .w-svg,html.powiekszony .rytm svg,html.
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
+/* Rysunek szklarni (IKEA ÅKERBÄR na parapecie w kuchni) w stylu rysunków roślin wyżej.
+   Na podstawie zdjęć z 28.11: biała rama, skośna przednia szyba, płaski dach z lampą LED
+   przykręconą z tyłu, trzy białe osłonki z sześcioma czarnymi doniczkami (z lewej i w środku
+   po dwie duże, z prawej dwie małe), metalowa taca. Światło z lewej góry, jak przy roślinach.
+
+   szklarnia({etapy, lampa, male}) → <svg viewBox="0 22 240 172">
+     etapy: {nazwa_rosliny: 0..1} — 0 goła ziemia, <0.15 kiełki, 1 dorosła; bez `etapy` ETAPY_STALE.
+       Właściciel 28.11: „na razie niech będą tam zawsze jakieś roślinki” — rysunek nie udaje
+       wzrostu z kalendarza (czujnik nie mierzy roślin), więc stoją stałe, w połowie drogi;
+     lampa: true — świeci (poświata pod dachem), false — zgaszona;
+     male: true — bez drobiazgów (grudki ziemi, żyłki), do karty na liście. */
+(function (global) {
+  'use strict';
+  let licznik = 0;
+  const f = (n) => (Math.round(n * 10) / 10).toString();
+  const rad = (d) => (d * Math.PI) / 180;
+  function los(ziarno) {
+    let s = ziarno >>> 0;
+    return function () {
+      s = (s + 0x6D2B79F5) >>> 0;
+      let t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  /* liść: od nasady (x,y) w kierunku kąta (0 = w prawo, -90 = w górę) */
+  function lisc(x, y, dl, szer, kat, kol, jasny, zylka) {
+    const a = rad(kat), tx = x + dl * Math.cos(a), ty = y + dl * Math.sin(a);
+    const nx = -Math.sin(a), ny = Math.cos(a), mx = x + (tx - x) * 0.5, my = y + (ty - y) * 0.5;
+    const c1x = mx + nx * szer, c1y = my + ny * szer, c2x = mx - nx * szer, c2y = my - ny * szer;
+    // jaśniejsza połówka od strony światła (lewa góra)
+    const swiatloC1 = (c1x + c1y) < (c2x + c2y);
+    const [jx, jy] = swiatloC1 ? [c1x, c1y] : [c2x, c2y];
+    let s = `<path d="M${f(x)} ${f(y)} Q${f(c1x)} ${f(c1y)} ${f(tx)} ${f(ty)} Q${f(c2x)} ${f(c2y)} ${f(x)} ${f(y)}Z" fill="${kol}"/>`;
+    s += `<path d="M${f(x)} ${f(y)} Q${f(jx)} ${f(jy)} ${f(tx)} ${f(ty)}Z" fill="${jasny}" opacity=".55"/>`;
+    if (zylka) s += `<path d="M${f(x)} ${f(y)} L${f(x + (tx - x) * 0.8)} ${f(y + (ty - y) * 0.8)}" stroke="${zylka}" stroke-width=".6" opacity=".6"/>`;
+    return s;
+  }
+  function lodyga(x, y, x2, y2, gr, kol, wygiecie) {
+    const cx = (x + x2) / 2 + (wygiecie || 0), cy = (y + y2) / 2;
+    return `<path d="M${f(x)} ${f(y)} Q${f(cx)} ${f(cy)} ${f(x2)} ${f(y2)}" fill="none" stroke="${kol}" stroke-width="${gr}" stroke-linecap="round"/>`;
+  }
+  function kielek(x, y, s, r, kol) {
+    const h = 3 + 40 * s, p = (r() - 0.5) * 2;
+    return lodyga(x, y, x + p, y - h, 1, '#7fae4e', p) +
+      lisc(x + p, y - h, 3.2 + 12 * s, 1.6 + 4 * s, -150, kol || '#8cc657', '#c5e88f') +
+      lisc(x + p, y - h, 3.2 + 12 * s, 1.6 + 4 * s, -30, kol || '#8cc657', '#c5e88f');
+  }
+
+  /* ---------- Rośliny ---------- */
+  const ROSLINY = {
+    bazylia(x, y, s, r, m) {
+      if (s < 0.15) return kielek(x, y, s, r);
+      const h = 10 + 34 * s, n = 2 + Math.round(3 * s);
+      let o = lodyga(x, y, x, y - h, 1.6, '#5f8f3a', 0);
+      for (let i = 0; i < n; i++) {
+        const yy = y - h * (i + 1) / (n + 0.3), sk = 1 - i / (n + 2), dl = (7 + 8 * s) * sk;
+        o += lisc(x, yy, dl, dl * 0.45, -160 + i * 6, '#4f9a3a', '#93d36c', m ? null : '#2f6b24');
+        o += lisc(x, yy, dl, dl * 0.45, -20 - i * 6, '#4f9a3a', '#93d36c', m ? null : '#2f6b24');
+      }
+      o += lisc(x, y - h, 5 + 3 * s, 2.6, -115, '#5ba845', '#a3dc7b') + lisc(x, y - h, 5 + 3 * s, 2.6, -65, '#5ba845', '#a3dc7b');
+      return o;
+    },
+    melisa(x, y, s, r, m) {
+      if (s < 0.15) return kielek(x, y, s, r, '#9ccc65');
+      let o = '';
+      const k = 3 + Math.round(5 * s);
+      for (let i = 0; i < k; i++) {
+        const kat = -165 + (130 * (i + 0.5)) / k + (r() - 0.5) * 10, dl = 5 + 14 * s * (0.6 + 0.4 * r());
+        const a = rad(kat), ex = x + dl * Math.cos(a), ey = y + dl * Math.sin(a) - 3 * s;
+        o += lodyga(x, y, ex, ey, 0.9, '#6e9a3e', 0);
+        const ld = 4.5 + 5 * s;
+        o += lisc(ex, ey, ld, ld * 0.62, kat, '#7aab45', '#c0e185', m ? null : '#557d2c');
+      }
+      return o;
+    },
+    cebula(x, y, s, r) {
+      let o = `<ellipse cx="${f(x)}" cy="${f(y - 1.2)}" rx="4" ry="2.6" fill="#d8b47c"/><ellipse cx="${f(x - 1.2)}" cy="${f(y - 2)}" rx="1.6" ry="1" fill="#f1d9a8"/>`;
+      const k = 3 + Math.round(3 * s), dl = 5 + 48 * s;
+      for (let i = 0; i < k; i++) {
+        const p = (i - (k - 1) / 2) * 2.2, lean = p * (0.5 + r() * 0.6), l = dl * (0.75 + 0.25 * r());
+        o += `<path d="M${f(x + p * 0.4)} ${f(y - 3)} Q${f(x + p * 0.6)} ${f(y - l * 0.6)} ${f(x + p + lean)} ${f(y - l)}" fill="none" stroke="#5f9468" stroke-width="2.3" stroke-linecap="round"/>`;
+        o += `<path d="M${f(x + p * 0.4 - 0.5)} ${f(y - 4)} Q${f(x + p * 0.6 - 0.5)} ${f(y - l * 0.6)} ${f(x + p + lean - 0.5)} ${f(y - l + 1)}" fill="none" stroke="#a6d3a2" stroke-width=".7" stroke-linecap="round" opacity=".8"/>`;
+      }
+      return o;
+    },
+    szalotka(x, y, s, r) {
+      let o = `<ellipse cx="${f(x - 2.2)}" cy="${f(y - 1)}" rx="2.6" ry="2" fill="#a86a4a"/><ellipse cx="${f(x + 2.4)}" cy="${f(y - 1)}" rx="2.4" ry="1.9" fill="#b8795a"/>`;
+      const k = 4 + Math.round(3 * s), dl = 4 + 40 * s;
+      for (let i = 0; i < k; i++) {
+        const p = (i - (k - 1) / 2) * 1.7, lean = p * (0.6 + r() * 0.7), l = dl * (0.7 + 0.3 * r());
+        o += `<path d="M${f(x + p * 0.5)} ${f(y - 2)} Q${f(x + p * 0.7)} ${f(y - l * 0.6)} ${f(x + p + lean)} ${f(y - l)}" fill="none" stroke="#4f8758" stroke-width="1.7" stroke-linecap="round"/>`;
+      }
+      return o;
+    },
+    kwiatki(x, y, s, r, m) {
+      if (s < 0.15) return kielek(x, y, s, r);
+      let o = '';
+      const k = 3 + Math.round(4 * s);
+      for (let i = 0; i < k; i++) {
+        const kat = -160 + (140 * (i + 0.5)) / k, dl = 6 + 14 * s * (0.6 + 0.4 * r());
+        const a = rad(kat), ex = x + dl * Math.cos(a), ey = y + dl * Math.sin(a) - 4 * s, rr = 2.6 + 3.4 * s;
+        o += lodyga(x, y, ex, ey, 0.9, '#6a9c45', 0);
+        o += `<circle cx="${f(ex)}" cy="${f(ey)}" r="${f(rr)}" fill="#5f9e4a"/><circle cx="${f(ex - rr * 0.25)}" cy="${f(ey - rr * 0.25)}" r="${f(rr * 0.6)}" fill="#9bd07a" opacity=".55"/>`;
+        if (!m) o += `<circle cx="${f(ex)}" cy="${f(ey)}" r=".5" fill="#3d6e2c"/>`;
+      }
+      if (s >= 0.8) {
+        const kol = ['#f08a3c', '#f2c94c', '#9b7fd1'];
+        for (let i = 0; i < 3; i++) {
+          const fx = x - 9 + i * 9 + (r() - 0.5) * 3, fy = y - 18 - 8 * r();
+          o += lodyga(x, y, fx, fy, 0.8, '#6a9c45', 0);
+          for (let p = 0; p < 5; p++) {
+            const a = rad(p * 72 - 90);
+            o += `<circle cx="${f(fx + 2.6 * Math.cos(a))}" cy="${f(fy + 2.6 * Math.sin(a))}" r="2" fill="${kol[i]}"/>`;
+          }
+          o += `<circle cx="${f(fx)}" cy="${f(fy)}" r="1.2" fill="#5a3a1a"/>`;
+        }
+      }
+      return o;
+    },
+    pomidor(x, y, s, r, m) {
+      if (s < 0.15) return kielek(x, y, s, r, '#7fb24f');
+      const h = 12 + 56 * s, n = 2 + Math.round(4 * s);
+      let o = lodyga(x, y, x + 1, y - h, 1.9, '#5d8f3c', 2);
+      for (let i = 0; i < n; i++) {
+        const yy = y - h * (i + 0.7) / (n + 0.2), str = i % 2 ? 1 : -1, dl = (9 + 12 * s) * (1 - i / (n + 3));
+        const kat = str > 0 ? -25 - i * 5 : -155 + i * 5, a = rad(kat);
+        const ex = x + dl * Math.cos(a), ey = yy + dl * Math.sin(a);
+        o += lodyga(x, yy, ex, ey, 0.9, '#5d8f3c', 0);
+        for (let j = 1; j <= 3; j++) {
+          const t = j / 3, px = x + (ex - x) * t, py = yy + (ey - yy) * t, ll = 3 + 3 * s;
+          o += lisc(px, py, ll, ll * 0.45, kat - 55 * str, '#3f7d36', '#73b05d', m ? null : '#2a5a22');
+          if (j < 3) o += lisc(px, py, ll, ll * 0.45, kat + 55 * str, '#3f7d36', '#73b05d');
+        }
+        o += lisc(ex, ey, 4 + 2 * s, 2, kat, '#3f7d36', '#73b05d');
+      }
+      return o;
+    },
+  };
+
+  /* Doniczki: x-środek, rząd (0 tył, 1 przód), szerokość, roślina. Właściciel: który gatunek
+     w której doniczce „nie ma znaczenia” — bazylia i pomidor pod środkiem lampy, cebule z prawej,
+     jak radzi SZKLARNIA.md. Z lewej i w środku po dwie duże doniczki, z prawej dwie małe. */
+  const UKLAD = [
+    { x: 67, rz: 0, w: 38, r: 'melisa' }, { x: 129, rz: 0, w: 38, r: 'pomidor' }, { x: 191, rz: 0, w: 22, r: 'cebula' },
+    { x: 51, rz: 1, w: 40, r: 'kwiatki' }, { x: 112, rz: 1, w: 40, r: 'bazylia' }, { x: 178, rz: 1, w: 24, r: 'szalotka' },
+  ];
+
+  const ETAPY_STALE = { bazylia: 0.45, melisa: 0.4, cebula: 0.75, szalotka: 0.7, kwiatki: 0.85, pomidor: 0.5 };
+
+  function szklarnia(opt) {
+    opt = opt || {};
+    const id = 'sz' + (++licznik), m = !!opt.male, et = opt.etapy || ETAPY_STALE, lampa = opt.lampa !== false;
+    const RAMA = '#e6e2db', RAMA_C = '#b9b2a6', RAMA_J = '#f7f5f1', SZKLO = '#dcebf2';
+    // kadr bez pustego pasa nad dachem i pod cieniem: na karcie liczy się każdy piksel wysokości
+    let s = `<svg viewBox="0 22 240 172" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Szklarnia">`;
+    s += `<defs>` +
+      `<linearGradient id="${id}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1c2" stop-opacity="${lampa ? 0.42 : 0}"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="${lampa ? 0.06 : 0}"/></linearGradient>` +
+      `<linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3a48"/><stop offset="1" stop-color="#1d2832"/></linearGradient>` +
+      `</defs>`;
+    // cień na parapecie
+    s += `<ellipse cx="122" cy="185" rx="106" ry="6" fill="#000" opacity=".28"/>`;
+    // wnętrze (widać przez szkło): ciemne okno za szklarnią
+    s += `<rect x="30" y="34" width="180" height="138" fill="url(#${id}w)" opacity=".9"/>`;
+    // poświata lampy
+    s += `<path d="M62 52 L178 52 L208 126 L32 126 Z" fill="url(#${id}p)"/>`;
+    // lampa pod dachem, z tyłu
+    s += `<rect x="58" y="44" width="124" height="7" rx="3" fill="${lampa ? '#fbfbf6' : '#c9ccce'}"/>`;
+    s += `<rect x="54" y="43" width="8" height="9" rx="2" fill="${RAMA}"/><rect x="178" y="43" width="8" height="9" rx="2" fill="${RAMA}"/>`;
+    if (lampa) {
+      for (let i = 0; i < 22; i++) s += `<circle cx="${f(64 + i * 5.4)}" cy="49" r="1" fill="#fffef0"/>`;
+      s += `<rect x="58" y="47" width="124" height="5" rx="2.5" fill="#fff8d8" opacity=".9"/>`;
+    }
+    // kabel tylnym prawym rogiem
+    s += `<path d="M186 48 Q198 50 199 62 L200 160" fill="none" stroke="#f2f0ec" stroke-width="1.6"/>`;
+    // osłonki: tył (wyżej), potem przód
+    const OSL = [[30, 87], [93, 149], [155, 210]];
+    const rr = los(28112026);
+    const rysujRzad = (rz) => {
+      let o = '';
+      UKLAD.filter((d) => d.rz === rz).forEach((d) => {
+        const yr = rz ? 119 : 112, gl = rz ? 6 : 5, x0 = d.x - d.w / 2;
+        // czarna doniczka i ziemia (widziane lekko z góry, jak na zdjęciu)
+        o += `<rect x="${f(x0)}" y="${yr}" width="${d.w}" height="${rz ? 15 : 12}" rx="1.5" fill="#1c1e21"/>`;
+        o += `<rect x="${f(x0 + 2)}" y="${yr + 1.5}" width="${d.w - 4}" height="${gl}" rx="1" fill="#5b3e2b"/>`;
+        o += `<rect x="${f(x0 + 2)}" y="${yr + 1.5}" width="${d.w - 4}" height="1.4" rx=".7" fill="#7a553b" opacity=".6"/>`;
+        if (!m) for (let g = 0; g < 9; g++) o += `<circle cx="${f(x0 + 4 + rr() * (d.w - 8))}" cy="${f(yr + 2.5 + rr() * (gl - 1.5))}" r=".7" fill="${rr() < 0.5 ? '#7a553b' : '#3e2a1d'}"/>`;
+        const e = et[d.r] || 0;
+        if (e > 0) o += ROSLINY[d.r](d.x, yr + 1.5 + gl * 0.6, Math.min(1, e), los(d.x * 31 + rz), m);
+      });
+      return o;
+    };
+    // tylny rząd odrobinę przygaszony — jest dalej od patrzącego
+    s += `<g opacity=".82">${rysujRzad(0)}</g>`;
+    s += rysujRzad(1);
+    // białe osłonki z przodu (za dolną szybą)
+    OSL.forEach(([a, b]) => {
+      s += `<rect x="${a}" y="133" width="${b - a}" height="37" rx="2.5" fill="#f3f1ec"/>`;
+      s += `<rect x="${b - 7}" y="133" width="7" height="37" rx="2" fill="#d6d1c7"/>`;
+      s += `<rect x="${a}" y="133" width="${b - a}" height="2.5" fill="#ffffff"/>`;
+    });
+    // szkło: lekki odcień i odblaski od lewej góry
+    s += `<rect x="28" y="44" width="184" height="128" fill="${SZKLO}" opacity=".07"/>`;
+    s += `<path d="M40 48 L58 48 L34 112 L34 70 Z" fill="#ffffff" opacity=".16"/>`;
+    s += `<path d="M98 48 L106 48 L94 80 L90 80 Z" fill="#ffffff" opacity=".1"/>`;
+    s += `<path d="M36 140 L46 140 L40 166 L36 166 Z" fill="#ffffff" opacity=".12"/>`;
+    // rama
+    s += `<rect x="24" y="30" width="192" height="8" rx="2" fill="${RAMA}"/><rect x="24" y="30" width="192" height="2" rx="1" fill="${RAMA_J}"/>`;
+    s += `<rect x="24" y="36" width="192" height="3" fill="${RAMA_C}" opacity=".5"/>`;
+    // pionowe słupki: boki i dwa środkowe (trzy szyby jak na zdjęciu)
+    [[24, 6], [88, 4], [150, 4], [210, 6]].forEach(([x, w]) => {
+      s += `<rect x="${x}" y="36" width="${w}" height="138" fill="${RAMA}"/><rect x="${x + w - 1.5}" y="36" width="1.5" height="138" fill="${RAMA_C}"/>`;
+    });
+    // listwa zawiasu z uchwytem i dolna rama
+    s += `<rect x="24" y="126" width="192" height="8" rx="1.5" fill="${RAMA}"/><rect x="24" y="126" width="192" height="1.8" fill="${RAMA_J}"/><rect x="24" y="132.5" width="192" height="1.5" fill="${RAMA_C}"/>`;
+    s += `<path d="M107 129.5 L109 132 L131 132 L133 129.5" fill="none" stroke="${RAMA_C}" stroke-width="1.2" stroke-linejoin="round" transform="translate(0 .8)"/>`;
+    s += `<path d="M107 129.5 L109 132 L131 132 L133 129.5" fill="none" stroke="#fbfaf7" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s += `<rect x="24" y="168" width="192" height="6" rx="1.5" fill="${RAMA}"/>`;
+    // metalowa taca
+    s += `<rect x="20" y="174" width="200" height="7" rx="2" fill="#d4cfc6"/><rect x="20" y="174" width="200" height="1.6" fill="#ece9e3"/><rect x="20" y="179.5" width="200" height="1.5" fill="#a9a296"/>`;
+    s += `</svg>`;
+    return s;
+  }
+
+  const api = { szklarnia, UKLAD, ETAPY_STALE };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else global.RysunekSzklarni = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
 (function () {
 'use strict';
 const R = window.RysunkiRoslin;
+const RS = window.RysunekSzklarni;
 /* D: dane w kształcie migawki prototypu, zbudowane z plików data/ (zbudujDane niżej); null do pierwszego wczytania.
    TERAZ: chwila, dla której rysujemy. Liczona od nowa przy każdym przerysowaniu, bo aplikacja z ekranu telefonu
    bywa otwarta godzinami, a „12 min temu” i „dziś” muszą się zgadzać z zegarem. */
@@ -1895,6 +2133,44 @@ const komfortDzis = (p) => (D && D.komfort_dzis || []).find((x) => x.id === p.id
 const RADA_PILNE = 'Wyjmij czujnik, wyjmij plastikową doniczkę z osłonki i zanurz ją w letniej wodzie, aż przestaną lecieć bąbelki (15–30 min). Odsącz, wylej wodę z osłonki i wbij czujnik w to samo miejsce.';
 const roslinyTeraz = () => (D ? D.rosliny : []);
 const roslinaWg = (s) => roslinyTeraz().find((r) => r.slug === s);
+
+/* ---------- szklarnia (od 28.11, SZKLARNIA.md): osobny tor kolektora, nie pokój i nie roślina ----------
+   Strona ma adres #szklarnia i leży w sekwencji roślin (za ostatnią), bo to ich zakładka. */
+const SZ_SLUG = 'szklarnia';
+const szklarniaTeraz = () => (D ? D.szklarnia : null);
+const jestSzklarnia = (s) => s === SZ_SLUG && !!szklarniaTeraz();
+const godzinaLampy = (t) => { const a = t.split(':'); return (+a[0]) + ':' + a[1]; };
+/* Czy lampa świeci według harmonogramu czasomierza (czas warszawski). To nie pomiar — lampa wisi na kablu
+   z czasomierzem, bez gniazdka z pomiarem prądu — więc strona mówi „według harmonogramu”. */
+function lampaSwieci(l, ms) {
+  if (!l) return null;
+  const n = lok(ms), m = n.h * 60 + n.min, min = (t) => { const a = t.split(':'); return a[0] * 60 + +a[1]; };
+  const a = min(l.od), b = min(l.do);
+  return a < b ? m >= a && m < b : m >= a || m < b;
+}
+const IK_SZKLARNI = { zimno: 'termometr', goraco: 'termometr', wilgotno: 'krople', bateria: 'bateria', czujnik: 'czujnik' };
+const NAGLOWEK_SZKLARNI = { zimno: 'Za zimno', goraco: 'Za gorąco', wilgotno: 'Szyby parują', bateria: 'Słaba bateria', czujnik: 'Czujnik milczy' };
+/* Uwagi liczy kolektor (szklarnia.py); ciszę czujnika liczymy też tutaj, od zbiórki, jak przy pokojach (D5) —
+   stan.json toru, który przestał się liczyć, sam jej nie powie. */
+function uwagiSzklarni() {
+  const s = szklarniaTeraz();
+  if (!s) return [];
+  const u = s.uwagi.slice(), ref = D.zbiorka_ms != null ? D.zbiorka_ms : TERAZ;
+  if (!u.some((x) => x.rodzaj === 'czujnik') && (s.odczyt_ms == null || ref - s.odczyt_ms >= CISZA_EKRANU)) {
+    u.unshift({ rodzaj: 'czujnik', pilne: false, tekst: s.odczyt_ms == null ? 'Czujnik jeszcze nic nie przysłał.' :
+      `Ostatni odczyt ${temu(s.odczyt_ms)}. Sprawdź baterię i czy bramka ma zasięg.` });
+  }
+  return u;
+}
+/* linia stanu na karcie: pilna uwaga, cisza albo bateria; inaczej harmonogram lampy (parujące szyby to rada, nie stan) */
+function stanSzklarni(s, u) {
+  const x = u.find((q) => q.pilne) || u.find((q) => q.rodzaj === 'czujnik' || q.rodzaj === 'bateria');
+  if (x) return { tekst: NAGLOWEK_SZKLARNI[x.rodzaj] || 'Do sprawdzenia', kolor: x.pilne ? tok('--warn') : 'var(--faint)', uw: true };
+  const sw = lampaSwieci(s.lampa, TERAZ);
+  return { tekst: sw == null ? 'W dobrej formie' : sw ? `Lampa świeci do ${godzinaLampy(s.lampa.do)}` : `Lampa zapali się o ${godzinaLampy(s.lampa.od)}`,
+    kolor: R.POZIOMY[5].kolor, uw: false };
+}
+const dzienSzklarni = (s) => (s.od_ms == null ? null : Math.round((dnia(lok(TERAZ).klucz) - dnia(lok(s.od_ms).klucz)) / 864e5) + 1);
 const SROGOSC = { 1: 0, 2: 1, 0: 2, 3: 3, 4: 4, 5: 5 };
 function ocenione() {
   return roslinyTeraz().map((r, i) => ({ r, o: R.ocen(r), i }));
@@ -2620,20 +2896,73 @@ function sprzed(ms) {
   const g = Math.max(1, Math.round((TERAZ - ms) / GODZ));
   return g < 48 ? g + NB + 'godz.' : Math.floor(g / 24) + NB + 'dni';
 }
+function kartaSzklarni() {
+  const s = szklarniaTeraz();
+  if (!s) return '';
+  const u = uwagiSzklarni(), st = stanSzklarni(s, u), d = dzienSzklarni(s), cz = s.odczyt_ms == null;
+  const wart = s.temp != null ? `<b>${liczba(s.temp)}${NB}°C</b>${s.wilg != null ? ' · ' + liczba(s.wilg, 0) + '%' : ''}` : 'bez odczytu';
+  const etyk = s.nazwa + (s.pokoj ? ', ' + s.pokoj : '') + ': ' + st.tekst + (s.temp != null ? '. ' + liczba(s.temp) + ' stopni' : '') +
+    (s.wilg != null ? ', wilgotność ' + liczba(s.wilg, 0) + '%' : '');
+  return `<button class="rk sz${cz ? ' wyl' : ''}" type="button" data-idz="${SZ_SLUG}" aria-label="${esc(etyk)}">` +
+    `<span class="rk-rys sz">${RS.szklarnia({ lampa: lampaSwieci(s.lampa, TERAZ) !== false, male: true })}</span>` +
+    `<span class="rk-t"><span class="rk-n">${esc(s.nazwa)}</span><span class="rk-p">${esc((s.pokoj ? s.pokoj + ' · ' : '') + 'parapet')}</span>` +
+    `<span class="rk-s${st.uw ? ' uw' : ''}" style="--k:${st.kolor}">${esc(st.tekst)}</span>` +
+    `<span class="rk-g"><span class="rk-g-w"><span>${wart}</span><span>${d != null ? 'dzień ' + d : ''}</span></span></span></span>` +
+    `${ik('chev-r', 'm rk-chev')}</button>`;
+}
+function htmlSzklarnia() {
+  const s = szklarniaTeraz(), u = uwagiSzklarni(), d = dzienSzklarni(s), sw = lampaSwieci(s.lampa, TERAZ);
+  const wr = (ikona, n, w, maly) => `<div class="wiersz"><span class="wiersz-ik">${ik(ikona, 'm')}</span><span class="wiersz-n">${n}</span><span class="wiersz-w t">${w}${maly ? `<small>${maly}</small>` : ''}</span></div>`;
+  let h = `<h1 class="duzy" tabindex="-1">${esc(s.nazwa)}</h1>`;
+  h += `<p class="podtytul">${esc([s.pokoj, 'parapet', d != null ? 'dzień ' + d + ' od posadzenia' : null].filter(Boolean).join(' · '))}</p>`;
+  h += `<div class="sz-scena">${RS.szklarnia({ lampa: sw !== false })}</div>`;
+  if (s.blad) h += `<section class="status"><p class="status-g">${ik('czujnik')}Kolektor ma kłopot ze szklarnią</p><p>${esc(s.blad)}</p></section>`;
+  if (u.length) {
+    h += `<ul class="powody">${u.map((x) => `<li class="powod${x.pilne ? '' : ' info'}" style="--k:${x.pilne ? tok('--warn') : 'var(--faint)'}">` +
+      `<span class="powod-ik">${ik(IK_SZKLARNI[x.rodzaj] || 'lisc', 'm')}</span><p>${esc(x.tekst)}</p></li>`).join('')}</ul>`;
+  }
+  const OK = tok('--ok'), WARN = tok('--warn'), t = s.temp, w = s.wilg, dt = s.doba.temp, dw = s.doba.wilg, cz = s.odczyt_ms == null;
+  h += sekcja('Teraz', '<div class="wsk-siatka">' +
+    kafelek({ min: 10, max: 35, wart: t, tryb: 'kropka', kolor: t == null || (t >= 15 && t <= 32) ? OK : WARN, pasmo: [18, 28], tekst: liczba(t), jedn: '°',
+      et: 'Temperatura', pod: dt ? `doba ${liczba(dt[0])}–${liczba(dt[1])}°` : 'lubi 18–28°', wyl: cz }) +
+    kafelek({ min: 0, max: 100, wart: w, tryb: 'kropka', kolor: OK, tekst: liczba(w, 0), jedn: '%', et: 'Wilgotność',
+      pod: dw ? `doba ${liczba(dw[0], 0)}–${liczba(dw[1], 0)}%` : 'do wschodów nawet 100%', wyl: cz }) +
+    '</div>');
+  if (s.lampa) {
+    h += sekcja('Lampa', '<div class="lista">' +
+      wr('slonce', 'Świeci', `${godzinaLampy(s.lampa.od)}–${godzinaLampy(s.lampa.do)}`, 'czasomierz') +
+      wr('zegar', 'Teraz', sw ? 'świeci' : 'zgaszona', 'według harmonogramu') + '</div>');
+  }
+  const DBAJ = [
+    s.lampa ? `Lampa świeci ${godzinaLampy(s.lampa.od)}–${godzinaLampy(s.lampa.do)} z czasomierza. Po zaniku prądu sprawdź, czy godziny się nie przesunęły.` : null,
+    'Do wschodów szyba zamknięta, a ziemię spryskuj. Gdy wzejdą, uchylaj przednią szybę na podpórce.',
+    'Lampa ma być 10–15 cm nad roślinami. Zamiast ją opuszczać, podłóż coś pod czarne doniczki.',
+    'Co kilka dni zamień przedni rząd z tylnym — lampa wisi z tyłu.',
+    'Woda nie może stać na metalowej tacy. Czujnika nie spryskuj.',
+  ].filter(Boolean);
+  h += sekcja('Jak dbać', `<ul class="dbaj">${DBAJ.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`);
+  h += sekcja('Czujnik', '<div class="lista">' +
+    wr('bateria', 'Bateria', s.bateria != null ? liczba(s.bateria, 0) + '%' : '–') +
+    wr('zegar', 'Ostatni odczyt', godz(s.odczyt_ms), temu(s.odczyt_ms)) +
+    (s.od_ms != null ? wr('kalendarz', 'Posadzone', dzien(s.od_ms)) : '') + '</div>');
+  return h;
+}
 function liniaRoslin() {
   if (!D || (!D.rosliny_blad && !D.rosliny_stare)) return '';
   const kiedyT = D.rosliny_stare ? 'stan sprzed ' + sprzed(D.rosliny_ms) : D.rosliny_ms != null ? 'dane z ' + kiedy(D.rosliny_ms) : '';
   const t = (D.rosliny_blad ? 'Kolektor zgłosił błąd przy roślinach: ' + D.rosliny_blad : 'Kolektor nie odświeżył roślin') + (kiedyT ? ' · ' + kiedyT : '');
   return `<p class="spoznienie dlugi" data-blad-roslin>${ik(D.rosliny_blad ? 'uwaga' : 'zbiorka', 's')}<span>${esc(t)}</span></p>`;
 }
+/* szklarnia ma własny tor, więc jej karta zostaje także wtedy, gdy stan roślin się nie policzył */
+const listaSzklarni = () => { const k = kartaSzklarni(); return k ? `<div class="lista-r">${k}</div>` : ''; };
 function rysujRosliny() {
   const el = $('#v-rosliny');
   if (D && D.blad_roslin && D.blad_roslin !== 'siec' && D.rosliny_blad) {
     // pusta lista (albo stan bez listy) razem z błędem: kolektor nie policzył roślin, a nie „brak roślin w konfiguracji”
-    el.innerHTML = '<h1 class="duzy">Rośliny</h1>' + htmlBledu({ tytul: 'Kolektor nie policzył stanu roślin', akapity: [D.rosliny_blad] });
+    el.innerHTML = '<h1 class="duzy">Rośliny</h1>' + htmlBledu({ tytul: 'Kolektor nie policzył stanu roślin', akapity: [D.rosliny_blad] }) + listaSzklarni();
     return;
   }
-  if (!D || D.blad_roslin) { el.innerHTML = '<h1 class="duzy">Rośliny</h1>' + htmlBledu(D ? BLEDY_ROSLIN[D.blad_roslin] : null); return; }
+  if (!D || D.blad_roslin) { el.innerHTML = '<h1 class="duzy">Rośliny</h1>' + htmlBledu(D ? BLEDY_ROSLIN[D.blad_roslin] : null) + listaSzklarni(); return; }
   const lista = ocenione(), n = najgorsza();
   let h = '<h1 class="duzy">Rośliny</h1>';
   // stary stan: zamiast werdyktu (który byłby sprzed godzin) sama linia o stanie; przy błędzie bez „w dobrej formie”,
@@ -2646,7 +2975,7 @@ function rysujRosliny() {
     } else if (!D.rosliny_blad) h += `<p class="podtytul">${lista.length === 1 ? 'W dobrej formie' : `${ILE_ROSLIN[lista.length] || 'Wszystkie'} w dobrej formie`}</p>`;
     h += liniaRoslin();
   }
-  h += `<div class="lista-r">${lista.map((x) => kartaRosliny(x.r, x.o)).join('')}</div>`;
+  h += `<div class="lista-r">${lista.map((x) => kartaRosliny(x.r, x.o)).join('')}${kartaSzklarni()}</div>`;
   el.innerHTML = h;
 }
 
@@ -3471,17 +3800,17 @@ function cel(hash) {
   }
   if (TAB_IDS.indexOf(h) >= 0) return { widok: h };
   if (pokojWg(h)) return { widok: 'pokoj', slug: h };
-  if (roslinaWg(h)) return { widok: 'roslina', slug: h };
+  if (roslinaWg(h) || jestSzklarnia(h)) return { widok: 'roslina', slug: h };
   return { widok: 'dom' };
 }
 const rodzic = (w) => (w === 'pokoj' ? 'dom' : w === 'roslina' ? 'rosliny' : w);
 function sekwencja() {
-  const pokoje = wnetrza().map((p) => p.slug), rosliny = roslinyTeraz().map((r) => r.slug);
+  const pokoje = wnetrza().map((p) => p.slug), rosliny = roslinyTeraz().map((r) => r.slug).concat(szklarniaTeraz() ? [SZ_SLUG] : []);
   if (stan.widok === 'pokoj' && pokoje.indexOf(stan.slug) >= 0) return pokoje;
   if (stan.widok === 'roslina' && rosliny.indexOf(stan.slug) >= 0) return rosliny;
   return null;
 }
-const nazwaStrony = (s) => { const p = pokojWg(s), r = p ? null : roslinaWg(s); return p ? p.nazwa : r ? r.nazwa : ''; };
+const nazwaStrony = (s) => { const p = pokojWg(s), r = p ? null : roslinaWg(s); return p ? p.nazwa : r ? r.nazwa : jestSzklarnia(s) ? D.szklarnia.nazwa : ''; };
 function rysujZakladki() {
   const ak = rodzic(stan.widok), n = najgorsza();
   const zle = n && n.o.poziom <= 3;
@@ -3525,14 +3854,14 @@ function nowaStrona(slug, klasa) {
   el.className = 'strona' + (klasa ? ' ' + klasa : '');
   el.setAttribute('data-slug', slug);
   const p = pokojWg(slug);
-  el.innerHTML = p ? (p.zewnatrz ? htmlDwor() : htmlPokoj(slug)) : htmlRoslina(slug);
+  el.innerHTML = p ? (p.zewnatrz ? htmlDwor() : htmlPokoj(slug)) : jestSzklarnia(slug) ? htmlSzklarnia() : htmlRoslina(slug);
   return el;
 }
 function zamontujStrone(el) {
   const slug = el.getAttribute('data-slug'), p = pokojWg(slug);
   if (p && p.zewnatrz) zamontujDwor(el);
   else if (p) zamontujPokoj(el, slug);
-  else zamontujRoslina(el, slug);
+  else if (!jestSzklarnia(slug)) zamontujRoslina(el, slug);
 }
 function rysujWidok() {
   TERAZ = Date.now();
@@ -4183,7 +4512,7 @@ function zbudujDane(z, teraz) {
   const m = z.manifest && typeof z.manifest === 'object' ? z.manifest : null;
   const D2 = { chwila_ms: teraz, strefa: TZ, zbiorka_ms: m ? czasIso(m.updated) : null, pokoje: [], dobowe_30_dni: {}, zakresy_7_dni: {},
     seria_koniec_ms: null, pogoda: null, wietrzenie: { rada: RADA_WIETRZENIA, jak: '' }, komfort_dzis: [], przerwa_ms: null,
-    dom: null, dom_ms: null, rosliny: [], rosliny_ms: null, rosliny_blad: null, rosliny_stare: false, blad: null, blad_roslin: null,
+    dom: null, dom_ms: null, rosliny: [], rosliny_ms: null, rosliny_blad: null, rosliny_stare: false, blad: null, blad_roslin: null, szklarnia: null,
     powiadomienia: { lista: [], tryb_dom: null, tryb_rosliny: null } };
   const konf = z.pokoje && z.pokoje.pokoje && typeof z.pokoje.pokoje === 'object' ? z.pokoje.pokoje : {};
   const zajete = {};
@@ -4384,6 +4713,23 @@ function zbudujDane(z, teraz) {
     });
   }
 
+  // ---- szklarnia z data/szklarnia/stan.json (uwagi i zakresy doby liczy szklarnia.py; lampa to harmonogram z czasomierza) ----
+  const SZ = z.szklarnia && typeof z.szklarnia === 'object' ? z.szklarnia : null, sz = SZ && SZ.szklarnia && typeof SZ.szklarnia === 'object' ? SZ.szklarnia : null;
+  if (sz && typeof sz.nazwa === 'string') {
+    const o = sz.ostatnie || {}, v = (k) => (o[k] && jestLiczba(o[k].v) ? o[k].v : null), ts = (k) => (o[k] ? czasIso(o[k].ts) : null);
+    const zakres = (a) => (Array.isArray(a) && a.length === 2 && a.every(jestLiczba) ? a : null);
+    const czasy = ['temp', 'wilg'].map(ts).filter((x) => x != null), l = sz.lampa, GG = /^([01]\d|2[0-3]):[0-5]\d$/;
+    D2.szklarnia = {
+      nazwa: sz.nazwa, pokoj: (konf[sz.pokoj] && konf[sz.pokoj].nazwa) || (urz[sz.pokoj] && urz[sz.pokoj].name) || '',
+      od_ms: czasIso(sz.od), lampa: l && GG.test(l.od) && GG.test(l.do) ? { od: l.od, do: l.do } : null,
+      temp: v('temp'), wilg: v('wilg'), bateria: v('bateria'), odczyt_ms: czasy.length ? Math.max.apply(null, czasy) : null,
+      doba: { temp: zakres(sz.doba && sz.doba.temp), wilg: zakres(sz.doba && sz.doba.wilg) },
+      uwagi: (Array.isArray(sz.uwagi) ? sz.uwagi : []).filter((u) => u && typeof u.tekst === 'string' && typeof u.rodzaj === 'string')
+        .map((u) => ({ rodzaj: u.rodzaj, tekst: u.tekst, pilne: u.pilne === true })),
+      blad: typeof SZ.blad === 'string' && SZ.blad.trim() ? SZ.blad.trim() : null, stan_ms: czasIso(SZ.updated),
+    };
+  }
+
   // ---- „Ostatnie” powiadomienia: z obu plików, tylko wysłane naprawdę i do co najmniej jednego telefonu ----
   const wpisy = [];
   [z.powDom, z.powRosliny].forEach((p) => {
@@ -4450,10 +4796,11 @@ async function wczytajPliki(swieze, manifest, poprzednie) {
     opcja('data/dom/powiadomienia.json', 'powDom'),
     opcja('data/rosliny/powiadomienia.json', 'powRosliny'),
     opcja('pokoje.json', 'pokoje'),
+    opcja('data/szklarnia/stan.json', 'szklarnia'),
   ]);
   const wiersze = [].concat.apply([], w[0].filter((a) => a)).sort((x, y) => x.t - y.t);
   // niepełny komplet (miesiąc z błędem przy pierwszym wczytaniu): następne odświeżenie pobiera dane mimo tej samej zbiórki
-  return { manifest: m, wiersze, dzienne: w[1], pogoda: w[2], dom: w[3], rosliny: w[4], powDom: w[5], powRosliny: w[6], pokoje: w[7],
+  return { manifest: m, wiersze, dzienne: w[1], pogoda: w[2], dom: w[3], rosliny: w[4], powDom: w[5], powRosliny: w[6], pokoje: w[7], szklarnia: w[8],
     niepelne: w[0].some((a) => !a) };
 }
 
@@ -4464,7 +4811,7 @@ async function wczytajPliki(swieze, manifest, poprzednie) {
 function licznikSpraw() {
   if (!D) return 0;
   return wnetrza().filter((p) => oknoOtwarte(p) || wietrzenie(p) || milczy(p)).length +
-    roslinyTeraz().filter((r) => R.ocen(r).poziom <= 3).length;
+    roslinyTeraz().filter((r) => R.ocen(r).poziom <= 3).length + (uwagiSzklarni().some((u) => u.pilne) ? 1 : 0);
 }
 function ustawLicznik() {
   try {
@@ -4497,7 +4844,7 @@ function przerysujPoDanych() {
     return;
   }
   const w = stan.widok;
-  if ((w === 'pokoj' && !pokojWg(stan.slug)) || (w === 'roslina' && !roslinaWg(stan.slug))) {
+  if ((w === 'pokoj' && !pokojWg(stan.slug)) || (w === 'roslina' && !roslinaWg(stan.slug) && !jestSzklarnia(stan.slug))) {
     const r = rodzic(w);
     try { history.replaceState(null, '', '#' + r); } catch (e) { /* plik lokalny */ }
     pokaz({ widok: r }, null);
