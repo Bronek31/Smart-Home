@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T07:01:28Z",
+ "updated": "2026-11-29T08:01:32Z",
  "pokoje": {
   "bfd6f4f87fea9d866dvpve": {
    "przewietrz": null,
@@ -33,7 +33,7 @@
    "noc": {
     "noc": "2026-11-29",
     "t_min": -7.4,
-    "granica": 52.4,
+    "granica": 52.3,
     "zwykle": 51.0,
     "ostrz": true
    },
