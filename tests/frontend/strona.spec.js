@@ -1081,6 +1081,36 @@ test.describe('szklarnia (28.11)', () => {
     expect(bledy).toEqual([]);
   });
 
+  test('Wzeszło: PATCH zmiennej SZKLARNIA (404 → POST), dopisek do zbiórki, po zbiórce znika', async ({ page }) => {
+    const ZMS = 'https://api.github.com/repos/Bronek31/Smart-Home/actions/variables';
+    const zap = [];
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    await page.route('https://api.github.com/**', async (r) => {
+      const req = r.request();
+      if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      zap.push({ metoda: req.method(), url: req.url(), cialo: req.postData() });
+      // PATCH na zmienną, której jeszcze nie ma → 404, wtedy POST ją zakłada
+      return r.fulfill({ status: req.method() === 'POST' ? 201 : 404, headers: cors, contentType: 'application/json', body: '{}' });
+    });
+    await page.addInitScript(() => localStorage.setItem('sh.klucz', JSON.stringify('github_pat_test')));
+    const { bledy } = await otworzSz(page, {}, '#szklarnia');
+    const p = page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]');
+    await expect(p).toBeEnabled();
+    await p.click();
+    await expect(page.locator('#toast')).toContainText('wzeszło');
+    const patch = zap.find((z) => z.metoda === 'PATCH'), post = zap.find((z) => z.metoda === 'POST');
+    expect(patch.url).toBe(`${ZMS}/SZKLARNIA`);
+    expect(post.url).toBe(ZMS);
+    expect(JSON.parse(post.cialo)).toEqual({ name: 'SZKLARNIA', value: '{"wzeszlo":"2026-11-28"}' });
+    await expect(page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]')).toHaveAttribute('aria-checked', 'true');
+    expect(await tekstStrony(page)).toContain('zadziała od następnej zbiórki');
+    await podmien(page, { teraz: oGodzinie(10), szklarnia: { etap: 'siewki', wzeszlo: '2026-11-28',
+      progi: { zimno: 16, goraco: 30, sucho: 35, wilgotno: 90 } } }, '#szklarnia');
+    await expect(page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]')).toHaveAttribute('aria-checked', 'true');
+    expect(await tekstStrony(page)).not.toContain('zadziała od następnej zbiórki');
+    expect(bledy).toEqual([]);
+  });
+
   test('uwaga „za sucho” z kolektora: linia stanu karty', async ({ page }) => {
     const tekst = 'Wilgotność 37%, od 3 godzin poniżej 40%. Spryskaj wierzch ziemi; do wschodów przykryj doniczki folią.';
     const { bledy } = await otworzSz(page, { szklarnia: { uwagi: [{ rodzaj: 'sucho', pilne: true, tekst }] } });

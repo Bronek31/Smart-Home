@@ -2998,10 +2998,15 @@ function htmlSzklarnia() {
    kluczem co ustawienia telefonów; kolektor czyta ją przy następnej zbiórce i zmienia progi wilgotności. Ekran pokazuje
    etap, którego kolektor naprawdę użył (stan.json), a świeżo zapisany, jeszcze nieuwzględniony — z dopiskiem. */
 const ZMIENNA_SZKLARNI = 'SZKLARNIA';
+/* Zapis czeka najwyżej do zbiórki, która go uwzględni (co godzinę) — potem decyduje stan.json, także gdy drugi
+   telefon przełączył z powrotem. Inaczej ten telefon pokazywałby swój stary wybór bez końca. */
+const ETAP_CZEKA_MS = 2 * GODZ;
 function etapZapisany() {
   const z = pam.get('szklarniaEtap', null), s = szklarniaTeraz();
-  if (!z || !s || typeof z.siewki !== 'boolean') return null;
-  return (s.etap === 'siewki') === z.siewki ? null : z.siewki;
+  if (!z || !s) return null;
+  if (typeof z.siewki !== 'boolean' || !jestLiczba(z.ms) || (s.etap === 'siewki') === z.siewki
+      || Date.now() - z.ms > ETAP_CZEKA_MS) { pam.usun('szklarniaEtap'); return null; }
+  return z.siewki;
 }
 function sekcjaEtapu(s) {
   const zap = etapZapisany(), siewki = zap != null ? zap : s.etap === 'siewki', bezKlucza = !kluczDostepu();
@@ -3022,7 +3027,7 @@ async function przelaczEtap() {
   let r = await api('PATCH', '/' + ZMIENNA_SZKLARNI, cialo);
   if (r.status === 404) r = await api('POST', '', cialo);
   if (r.status === 204 || r.status === 201 || r.status === 200) {
-    pam.set('szklarniaEtap', { siewki, ms: TERAZ });
+    pam.set('szklarniaEtap', { siewki, ms: Date.now() });
     toast(siewki ? 'Zapisano · wzeszło' : 'Zapisano · jeszcze nie wzeszło');
   } else {
     if (r.status === 401) { pam.usun('klucz'); stan.bladKlucza = bladApi(401); }
