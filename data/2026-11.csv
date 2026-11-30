@@ -11574,3 +11574,15 @@ ts,device_id,code,value
 2026-11-30T00:36:56Z,bf43cf664d6644420axva3,va_humidity,39
 2026-11-30T00:36:56Z,bf43cf664d6644420axva3,va_temperature,19.9
 2026-11-30T00:36:57Z,bf43cf664d6644420axva3,battery_state,middle
+2026-11-30T01:04:15Z,bf7e2a70935af7de78mjqt,battery_state,middle
+2026-11-30T01:04:15Z,bf7e2a70935af7de78mjqt,va_humidity,46
+2026-11-30T01:04:15Z,bf7e2a70935af7de78mjqt,va_temperature,20.4
+2026-11-30T01:17:02Z,bfd6f4f87fea9d866dvpve,battery_state,middle
+2026-11-30T01:17:02Z,bfd6f4f87fea9d866dvpve,va_humidity,46
+2026-11-30T01:17:02Z,bfd6f4f87fea9d866dvpve,va_temperature,18.6
+2026-11-30T01:26:32Z,bf5741c97c96fa85b1d7do,battery_state,middle
+2026-11-30T01:26:32Z,bf5741c97c96fa85b1d7do,va_humidity,42
+2026-11-30T01:26:32Z,bf5741c97c96fa85b1d7do,va_temperature,19.9
+2026-11-30T01:36:23Z,bf43cf664d6644420axva3,battery_state,middle
+2026-11-30T01:36:23Z,bf43cf664d6644420axva3,va_humidity,39
+2026-11-30T01:36:23Z,bf43cf664d6644420axva3,va_temperature,19.9
