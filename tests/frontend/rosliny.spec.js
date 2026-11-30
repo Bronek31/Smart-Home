@@ -325,7 +325,7 @@ test.describe('Ten telefon: subskrypcja Web Push', () => {
     const { bledy: bledy3 } = await otworzPowiadomienia(trzecia, { atrapy: { bezApi: true } });
     await expect(stanTelefonu(trzecia)).toHaveAttribute('data-stan', 'brak-wsparcia');
     // reszta zakładki działa: ustawienia telefonów i lista „Ostatnie"
-    await expect(trzecia.locator('[data-ust]')).toHaveCount(8);
+    await expect(trzecia.locator('[data-ust]')).toHaveCount(9);
     await expect(trzecia.locator('#pw-ostatnie')).toBeVisible();
     expect(bledy).toEqual([]);
     expect(bledy2).toEqual([]);
@@ -457,7 +457,7 @@ test.describe('Ten telefon: subskrypcja Web Push', () => {
     expect(kolejnosc).toEqual(['h1', 'ten-telefon', 'polacz']);
     expect(await page.locator('#v-powiadomienia details').count()).toBe(0);
     // przełączniki ustawień nie biorą przycisków tej grupy za swoje
-    await expect(page.locator('[data-ust]')).toHaveCount(8);
+    await expect(page.locator('[data-ust]')).toHaveCount(9);
     expect(bledy).toEqual([]);
   });
 

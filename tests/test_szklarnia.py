@@ -110,24 +110,78 @@ class TestStan(unittest.TestCase):
 
     def test_zimno_dopiero_po_godzinie(self):
         krotko = self.stan(wiersze(TERAZ - 5 * GODZ, TERAZ - 60_000, GODZ // 4,
-                                   lambda t: 14.0 if t > TERAZ - GODZ // 2 else 20.0))
+                                   lambda t: 15.0 if t > TERAZ - GODZ // 2 else 20.0))
         self.assertNotIn("zimno", self.rodzaje(krotko), "chwilowy spadek to nie zimno")
         dlugo = self.stan(wiersze(TERAZ - 5 * GODZ, TERAZ - 60_000, GODZ // 4,
-                                  lambda t: 14.0 if t > TERAZ - 2 * GODZ else 20.0))
+                                  lambda t: 15.0 if t > TERAZ - 2 * GODZ else 20.0))
         self.assertIn("zimno", self.rodzaje(dlugo))
-        self.assertIn("14,0 °C", dlugo["uwagi"][0]["tekst"])
+        self.assertIn("15,0 °C", dlugo["uwagi"][0]["tekst"])
+        self.assertIn("16 °C", dlugo["uwagi"][0]["tekst"])
+
+    def test_stala_temperatura_bez_odczytu_w_oknie_to_dalej_zimno(self):
+        """Czujnik wysyła tylko przy zmianie, a przerzedzenie zostawia stałą wartość co 90 min
+        (28–30.11): godzina bez odczytu to wartość trzymana, nie „nie wiadomo”."""
+        w = [r for r in wiersze(TERAZ - 5 * GODZ, TERAZ - 60_000, GODZ // 4, 15.0)
+             if rosliny._ms(r["ts"]) <= TERAZ - 80 * 60_000]
+        self.assertIn("zimno", self.rodzaje(self.stan(w)))
 
     def test_goraco(self):
-        st = self.stan(wiersze(TERAZ - 5 * GODZ, TERAZ - 60_000, GODZ // 4, 33.5))
+        st = self.stan(wiersze(TERAZ - 5 * GODZ, TERAZ - 60_000, GODZ // 4, 31.0))
         self.assertEqual(self.rodzaje(st), ["goraco"])
         self.assertEqual(st["do_zgloszenia"], [], "temperatura to rada na karcie, nie awaria")
+        self.assertEqual(self.rodzaje(self.stan(wiersze(TERAZ - 5 * GODZ, TERAZ - 60_000, GODZ // 4, 29.5))), [])
 
-    def test_paruje_po_szesciu_godzinach(self):
+    def test_paruje_przed_wschodami_to_informacja(self):
         st = self.stan(wiersze(TERAZ - 7 * GODZ, TERAZ - 60_000, GODZ // 4, 22.0, 97.0))
-        self.assertIn("wilgotno", self.rodzaje(st))
+        self.assertEqual(self.rodzaje(st), ["paruje"])
+        self.assertFalse(st["uwagi"][0]["pilne"])
+        self.assertEqual(st["etap"], "kielkowanie")
         krotko = self.stan(wiersze(TERAZ - 7 * GODZ, TERAZ - 60_000, GODZ // 4, 22.0,
                                    lambda t: 97.0 if t > TERAZ - 3 * GODZ else 70.0))
-        self.assertNotIn("wilgotno", self.rodzaje(krotko))
+        self.assertNotIn("paruje", self.rodzaje(krotko))
+
+    def test_po_wschodach_za_wilgotno_zamiast_paruje(self):
+        st = self.s.stan_szklarni(konf(), wiersze(TERAZ - 7 * GODZ, TERAZ - 60_000, GODZ // 4, 22.0, 92.0),
+                                  TERAZ, wzeszlo="2026-12-05")
+        self.assertEqual(self.rodzaje(st), ["wilgotno"])
+        self.assertTrue(st["uwagi"][0]["pilne"])
+        self.assertEqual(st["etap"], "siewki")
+        self.assertEqual(st["progi"]["wilgotno"], 90.0)
+        przed = self.stan(wiersze(TERAZ - 7 * GODZ, TERAZ - 60_000, GODZ // 4, 22.0, 92.0))
+        self.assertEqual(self.rodzaje(przed), [], "przed wschodami 92% jest dobre")
+        self.assertNotIn("wilgotno", przed["progi"])
+
+    def test_za_sucho_zalezy_od_etapu(self):
+        w = wiersze(TERAZ - 5 * GODZ, TERAZ - 60_000, GODZ // 4, 21.0, 38.0)
+        st = self.stan(w)
+        self.assertEqual(self.rodzaje(st), ["sucho"])
+        self.assertIn("folią", st["uwagi"][0]["tekst"])
+        self.assertEqual(st["progi"]["sucho"], 40.0)
+        po = self.s.stan_szklarni(konf(), w, TERAZ, wzeszlo="2026-12-05")
+        self.assertEqual(self.rodzaje(po), [], "po wschodach próg 35%")
+        krotko = self.stan(wiersze(TERAZ - 5 * GODZ, TERAZ - 60_000, GODZ // 4, 21.0,
+                                   lambda t: 38.0 if t > TERAZ - 2 * GODZ else 50.0))
+        self.assertEqual(self.rodzaje(krotko), [], "dopiero po 3 godzinach")
+
+    def test_prawdziwe_odczyty_28_30_11_bez_uwag(self):
+        """Pierwsze dwie doby szklarni (noc ~19 °C, dzień 20,5–22 °C, wilgotność 44–74%)
+        nie dają żadnej uwagi w żadnym przebiegu godzinowym."""
+        with (REPO / "data" / "szklarnia" / "2026-11.csv").open(encoding="utf-8") as f:
+            prawdziwe = [r for r in csv.DictReader(f) if r["ts"] <= "2026-11-30T15:00:00Z"]
+        dev = prawdziwe[0]["device_id"]
+        k = konf(czujnik=dev)
+        t = rosliny._ms("2026-11-28T21:19:00Z")
+        while t <= rosliny._ms("2026-11-30T15:19:00Z"):
+            st = self.s.stan_szklarni(k, prawdziwe, t)
+            self.assertEqual(self.rodzaje(st), [], rosliny.iso(t))
+            t += GODZ
+
+    def test_wzeszlo_ze_zmiennej(self):
+        self.assertEqual(self.s.wzeszlo_z_env('{"wzeszlo": "2026-12-05"}'), "2026-12-05")
+        for zle in (None, "", "{zepsuty", "[]", '{"wzeszlo": true}', '{"wzeszlo": "5.12.2026"}',
+                    '{"wzeszlo": "2026-13-01"}', '{"wzeszlo": null}'):
+            with self.subTest(zle=zle):
+                self.assertIsNone(self.s.wzeszlo_z_env(zle))
 
     def test_slaba_bateria_do_watchdoga(self):
         st = self.stan(wiersze(TERAZ - 3 * GODZ, TERAZ - 60_000, GODZ // 4, 21.0, bateria=15))
@@ -147,6 +201,113 @@ class TestStan(unittest.TestCase):
         self.assertEqual(self.rodzaje(st), ["czujnik"])
         self.assertEqual(st["ostatnie"], {})
         self.assertEqual(st["do_zgloszenia"], [], "nowy czujnik bez odczytów to jeszcze nie awaria")
+
+
+class TestPowiadomienia(unittest.TestCase):
+    """Plan powiadomień szklarni (szklarnia.zaplanuj_powiadomienia) — wzorem planera domu."""
+
+    def setUp(self):
+        import szklarnia
+        import telefony
+        from zoneinfo import ZoneInfo
+        self.s, self.T = szklarnia, telefony
+        self.strefa = ZoneInfo("Europe/Warsaw")
+        self.plik = None
+
+    def chwila(self, godz: int, minuta: int = 19, dzien: int = 2) -> int:
+        from datetime import datetime
+        return int(datetime(2026, 12, dzien, godz, minuta, tzinfo=self.strefa).timestamp() * 1000)
+
+    def stan(self, *rodzaje, temp=21.0, wilg=50.0, wzeszlo=False) -> dict:
+        progi = {"zimno": 16.0, "goraco": 30.0, "sucho": 35.0 if wzeszlo else 40.0}
+        if wzeszlo:
+            progi["wilgotno"] = 90.0
+        return {"progi": progi, "ostatnie": {"temp": {"v": temp}, "wilg": {"v": wilg}},
+                "uwagi": [{"rodzaj": r, "pilne": True, "tekst": f"tekst {r}"} for r in rodzaje]}
+
+    def przebieg(self, stan, teraz, tryb="wlaczone", ustawienia=None, nr="1-1") -> list[dict]:
+        self.plik = json.loads(json.dumps(self.s.zaplanuj_powiadomienia(
+            stan, self.plik, teraz, self.strefa, tryb, nr, ustawienia)))
+        return [w for w in self.plik["historia"] if w["przebieg"] == nr]
+
+    def test_jedna_wysylka_na_epizod_z_trescia_karty(self):
+        nowe = self.przebieg(self.stan("zimno", temp=15.2), self.chwila(10))
+        self.assertEqual(len(nowe), 1)
+        w = nowe[0]
+        self.assertEqual((w["tytul"], w["tresc"], w["tag"], w["url"]),
+                         ("Szklarnia: za zimno", "tekst zimno", "szklarnia-zimno", "#szklarnia"))
+        self.assertEqual(w["telefony"], ["android", "iphone"])
+        self.assertIs(w["na_sucho"], False)
+        self.assertEqual(self.przebieg(self.stan("zimno", temp=15.0), self.chwila(11), nr="2-1"), [])
+
+    def test_koniec_epizodu_dopiero_z_zapasem(self):
+        self.przebieg(self.stan("sucho", wilg=38.0), self.chwila(10))
+        # uwaga zgasła (41%), ale to jeszcze nie koniec — 41 < 40 + 5
+        self.przebieg(self.stan(wilg=41.0), self.chwila(11), nr="2-1")
+        self.assertEqual(self.przebieg(self.stan("sucho", wilg=39.0), self.chwila(14), nr="3-1"), [])
+        # podlanie: 60% kończy epizod, następne przesuszenie to nowe powiadomienie
+        self.przebieg(self.stan(wilg=60.0), self.chwila(15), nr="4-1")
+        self.assertNotIn("sucho", self.plik["stan_regul"])
+        self.assertEqual(len(self.przebieg(self.stan("sucho", wilg=38.0), self.chwila(19), nr="5-1")), 1)
+
+    def test_najwyzej_dwa_na_dobe(self):
+        n = 0
+        for i, godz in enumerate((9, 11, 13, 15, 17)):
+            n += len(self.przebieg(self.stan("goraco", temp=31.0), self.chwila(godz), nr=f"{i}a"))
+            self.przebieg(self.stan(temp=25.0), self.chwila(godz, 49), nr=f"{i}b")
+        self.assertEqual(n, 2)
+
+    def test_wspolna_noc_czeka_do_rana(self):
+        """Domyślna cisza 21–8 na obu telefonach: zimna noc wychodzi rano, jeśli trwa — a jeśli
+        minęła, nie wychodzi wcale."""
+        self.assertEqual(self.przebieg(self.stan("zimno", temp=15.0), self.chwila(3)), [])
+        rano = self.przebieg(self.stan("zimno", temp=15.5), self.chwila(8), nr="2-1")
+        self.assertEqual([w["rodzaj"] for w in rano], ["zimno"])
+        self.plik = None
+        self.przebieg(self.stan("zimno", temp=15.0), self.chwila(3))
+        self.assertEqual(self.przebieg(self.stan(temp=18.0), self.chwila(8), nr="2-1"), [])
+
+    def test_telefon_w_ciszy_dostaje_rano_jesli_trwa(self):
+        ust = {"android": {**self.T.DOMYSLNE, "od": 21, "do": 8}, "iphone": {**self.T.DOMYSLNE, "cisza": False}}
+        nowe = self.przebieg(self.stan("sucho", wilg=37.0), self.chwila(23, dzien=1), ustawienia=ust)
+        self.assertEqual(nowe[0]["telefony"], ["iphone"])
+        self.assertEqual(self.plik["telefony"]["android"]["odlozone"][0]["obiekt"], "sucho")
+        rano = self.przebieg(self.stan("sucho", wilg=38.0), self.chwila(8), ustawienia=ust, nr="2-1")
+        self.assertEqual([(w["telefony"], w.get("odlozone")) for w in rano], [(["android"], True)])
+        self.assertEqual(self.plik["telefony"]["android"]["odlozone"], [])
+        # ten sam scenariusz, ale rano już wilgotno — nic nie wychodzi
+        self.plik = None
+        self.przebieg(self.stan("sucho", wilg=37.0), self.chwila(23, dzien=1), ustawienia=ust)
+        self.assertEqual(self.przebieg(self.stan(wilg=55.0), self.chwila(8), ustawienia=ust, nr="2-1"), [])
+
+    def test_przelacznik_szklarnia(self):
+        ust = {"android": {**self.T.DOMYSLNE, "szklarnia": False}, "iphone": dict(self.T.DOMYSLNE)}
+        nowe = self.przebieg(self.stan("goraco", temp=31.0), self.chwila(12), ustawienia=ust)
+        self.assertEqual(nowe[0]["telefony"], ["iphone"])
+
+    def test_na_sucho(self):
+        nowe = self.przebieg(self.stan("zimno", temp=15.0), self.chwila(12), tryb="na-sucho")
+        self.assertIs(nowe[0]["na_sucho"], True)
+        self.assertEqual(self.plik["tryb"], "na-sucho")
+        self.assertTrue(self.plik["stan_regul"]["zimno"]["na_sucho"])
+        # po włączeniu trwający epizod idzie naprawdę
+        self.assertEqual(len(self.przebieg(self.stan("zimno", temp=15.0), self.chwila(13), nr="2-1")), 1)
+
+    def test_czujnik_milczy_epizody_stoja(self):
+        self.przebieg(self.stan("zimno", temp=15.0), self.chwila(10))
+        cisza = self.stan("czujnik")
+        self.przebieg(cisza, self.chwila(14), nr="2-1")
+        self.assertIn("zimno", self.plik["stan_regul"])
+        self.assertEqual(self.przebieg(self.stan("zimno", temp=15.0), self.chwila(15), nr="3-1"), [])
+
+    def test_paruje_i_bateria_nie_ida_na_telefon(self):
+        self.assertEqual(self.przebieg(self.stan("paruje", "bateria"), self.chwila(12)), [])
+
+    def test_bez_zmian_ten_sam_plik(self):
+        self.przebieg(self.stan("zimno", temp=15.0), self.chwila(10))
+        przed = json.dumps(self.plik, sort_keys=True)
+        self.przebieg(self.stan("zimno", temp=15.0), self.chwila(11), nr="2-1")
+        self.assertEqual(json.dumps(self.plik, sort_keys=True), przed)
 
 
 class TorSzklarni(PrzebiegKolektora):
@@ -278,6 +439,20 @@ class TestTorSzklarni(TorSzklarni):
         self.assertEqual(self.kod, 0)
         self.assertIn("pokojowy", self.stan()["blad"] or "")
         self.assertEqual(self.csv_pokoi(), {"salon"})
+
+    def test_etap_ze_zmiennej_i_plik_powiadomien(self):
+        """Zmienna SZKLARNIA (przełącznik „Wzeszło”) zmienia etap i progi w stan.json, a tor
+        zapisuje data/szklarnia/powiadomienia.json (bez POWIADOMIENIA — na sucho)."""
+        self.napisz()
+        with mock.patch.dict(os.environ, {"SZKLARNIA": '{"wzeszlo": "2026-12-05"}'}):
+            self.przebieg_z(self.atrapa(), "salon")
+        s = self.stan()["szklarnia"]
+        self.assertEqual((s["etap"], s["wzeszlo"]), ("siewki", "2026-12-05"))
+        self.assertEqual(s["progi"], {"zimno": 16.0, "goraco": 30.0, "sucho": 35.0, "wilgotno": 90.0})
+        self.assertEqual(len(s["szereg"]["temp"]), 7 * 24 + 1, "wykres 7 dni")
+        plan = json.loads((self.KATALOG / "powiadomienia.json").read_text(encoding="utf-8"))
+        self.assertEqual(plan["tryb"], "na-sucho")
+        self.assertEqual(plan["historia"], [], "21,5 °C i 45% to nic do wysłania")
 
 
 if __name__ == "__main__":

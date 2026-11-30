@@ -902,11 +902,12 @@ class TestKilkaPlikow(Baza):
 
     def test_najgorszy_przebieg_obu_planerow_miesci_sie_w_limicie(self):
         """MAKS_WPISOW to realna górna granica, a nie zgadywanie: prawdziwe planery
-        (rosliny.py, dom.py) w pierwszym przebiegu po ciszy Androida dają mu 13 wpisów —
-        7 roślin (świeże podlej, czujnik i przestaw jednej rośliny, odłożone podlej, czujnik
-        i przestaw drugiej, odłożone podsumowanie) i 6 domu (świeże przewietrz, przed snem,
-        okno, czujniki, odłożone przewietrz i czujniki). Dawny limit 10 obcinał trzy z nich
-        i zakładał zgłoszenie „Reguły" (przegląd, B5).
+        (rosliny.py, dom.py, szklarnia.py) w pierwszym przebiegu po ciszy Androida dają mu
+        15 wpisów — 7 roślin (świeże podlej, czujnik i przestaw jednej rośliny, odłożone podlej,
+        czujnik i przestaw drugiej, odłożone podsumowanie), 6 domu (świeże przewietrz, przed
+        snem, okno, czujniki, odłożone przewietrz i czujniki) i 2 szklarni (odłożone „za
+        zimno”, świeże „za sucho”). Dawny limit 10 obcinał trzy z nich i zakładał zgłoszenie
+        „Reguły" (przegląd, B5).
 
         Android: cisza 14–12 (koniec ciszy w oknie „przed snem" 12–14), podsumowanie
         włączone; iPhone bez ciszy, więc reguły idą świeżo także w ciszy Androida.
@@ -916,6 +917,7 @@ class TestKilkaPlikow(Baza):
 
         import dom
         import rosliny
+        import szklarnia
         import telefony
         strefa = ZoneInfo("Europe/Warsaw")
         ust = {"android": {**telefony.DOMYSLNE, "od": 14, "do": 12, "podsumowanie": True},
@@ -956,6 +958,10 @@ class TestKilkaPlikow(Baza):
         plik_r = {"tryb": "wlaczone", "wlaczone_od": "2026-10-01T00:00:00Z", "historia": [], "stan_regul": {},
                   "podsumowanie_ostatnie": None}
         plik_d = {"tryb": "wlaczone", "wlaczone_od": "2026-10-01T00:00:00Z", "historia": [], "stan_regul": {}}
+        plik_s = {"tryb": "wlaczone", "wlaczone_od": "2026-10-01T00:00:00Z", "historia": [], "stan_regul": {}}
+        # szklarnia: o 11:01 „za zimno” świeżo do iPhone'a i do kolejki Androida, o 12:01 dalej
+        # zimno (odłożone do Androida) i do tego „za sucho” świeżo do obu
+        szklarnie = {9: [], 10: [], 11: ["zimno"], 12: ["zimno", "sucho"]}
         for godz, ((fikus, skrzydlokwiat), pokoje) in przebiegi.items():
             stany = [roslina("Fikus", "fikus", *fikus), roslina("Skrzydłokwiat", "skrzydlokwiat", *skrzydlokwiat)]
             nr = "123-1" if godz == 12 else f"{godz}-1"
@@ -965,20 +971,28 @@ class TestKilkaPlikow(Baza):
                                               for d in ("lazienka", "kuchnia", "salon", "sypialnia")}}
             plik_d = json.loads(json.dumps(dom.zaplanuj_powiadomienia(
                 stan, plik_d, chwila(godz), strefa, "wlaczone", nr, ust)))
+            stan_s = {"progi": {"zimno": 16.0, "goraco": 30.0, "sucho": 40.0},
+                      "ostatnie": {"temp": {"v": 14.0}, "wilg": {"v": 35.0}},
+                      "uwagi": [{"rodzaj": r, "pilne": True, "tekst": r} for r in szklarnie[godz]]}
+            plik_s = json.loads(json.dumps(szklarnia.zaplanuj_powiadomienia(
+                stan_s, plik_s, chwila(godz), strefa, "wlaczone", nr, ust)))
         self.plik.write_text(json.dumps(plik_r, ensure_ascii=False), encoding="utf-8")
         self.plik_dom.write_text(json.dumps(plik_d, ensure_ascii=False), encoding="utf-8")
-        android = [(w["regula"], bool(w.get("odlozone"))) for p in (plik_r, plik_d) for w in p["historia"]
+        plik_szklarni = self.katalog / "szklarnia" / "powiadomienia.json"
+        plik_szklarni.parent.mkdir()
+        plik_szklarni.write_text(json.dumps(plik_s, ensure_ascii=False), encoding="utf-8")
+        android = [(w["regula"], bool(w.get("odlozone"))) for p in (plik_r, plik_d, plik_s) for w in p["historia"]
                    if w["przebieg"] == "123-1" and "android" in w["telefony"]]
         self.assertEqual(sorted(android), sorted([
             ("podlej", False), ("czujnik", False), ("przestaw", False),
             ("podlej", True), ("czujnik", True), ("przestaw", True), ("podsumowanie", True),
             ("przewietrz", False), ("przed-snem", False), ("okno", False), ("czujniki", False),
-            ("przewietrz", True), ("czujniki", True)]))
+            ("przewietrz", True), ("czujniki", True), ("szklarnia", True), ("szklarnia", False)]))
         self.assertEqual(len(android), wyslij.MAKS_WPISOW, "limit = najgorszy przypadek, nie mniej i nie więcej")
 
-        kod, log, atrapa = self.uruchom(*self.oba())
+        kod, log, atrapa = self.uruchom(*self.oba("--plik", str(plik_szklarni)))
         self.assertEqual(kod, 0, log)
-        self.assertEqual(sum(a == ANDROID for a, _ in self.wyslane(atrapa)), 13)
+        self.assertEqual(sum(a == ANDROID for a, _ in self.wyslane(atrapa)), 15)
         self.assertNotIn("Reguły", self.gh.tresci())
         self.assertNotIn("issue create", self.gh.polecenia())
 

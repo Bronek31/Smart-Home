@@ -5,7 +5,7 @@ Każdy telefon ma własną zmienną repozytorium (POWIADOMIENIA_ANDROID, POWIADO
 z JSON-em, który zapisuje aplikacja (zakładka „Powiadomienia") kluczem z jednym
 uprawnieniem: Variables, odczyt i zapis. Kolektor dostaje obie zmienne przez `env:`
 kroku „Pobierz…" i tu zamienia je na słowniki, z których planery (rosliny.py, dom.py)
-biorą trzy rzeczy:
+biorą trzy rzeczy (także szklarnia.py):
 
 - które reguły ten telefon chce dostawać,
 - kiedy ma ciszę nocną,
@@ -36,8 +36,8 @@ ZMIENNE = {"android": "POWIADOMIENIA_ANDROID", "iphone": "POWIADOMIENIA_IPHONE"}
 # zły JSON albo zła wartość pojedynczego pola dają te wartości — nigdy wyjątek ani „nic nie
 # wysyłaj". Podsumowanie tygodnia jest domyślnie wyłączone: tak wygląda zatwierdzony ekran.
 DOMYSLNE = {"przewietrz": True, "okno": True, "czujniki": True, "podlej": True, "przestaw": True,
-            "czujnik": True, "podsumowanie": False, "cisza": True, "od": 21, "do": 8}
-KLUCZE_REGUL = ("przewietrz", "okno", "czujniki", "podlej", "przestaw", "czujnik", "podsumowanie")
+            "czujnik": True, "szklarnia": True, "podsumowanie": False, "cisza": True, "od": 21, "do": 8}
+KLUCZE_REGUL = ("przewietrz", "okno", "czujniki", "podlej", "przestaw", "czujnik", "szklarnia", "podsumowanie")
 
 # „Przewietrz przed snem" wychodzi w ostatnich 2 godz. przed ciszą danego telefonu — rano
 # byłoby bezużyteczne, więc nigdy się go nie odkłada. Okno zawsze kończy się przed północą:
