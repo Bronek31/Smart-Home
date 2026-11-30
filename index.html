@@ -2148,8 +2148,12 @@ function lampaSwieci(l, ms) {
   const a = min(l.od), b = min(l.do);
   return a < b ? m >= a && m < b : m >= a || m < b;
 }
-const IK_SZKLARNI = { zimno: 'termometr', goraco: 'termometr', wilgotno: 'krople', bateria: 'bateria', czujnik: 'czujnik' };
-const NAGLOWEK_SZKLARNI = { zimno: 'Za zimno', goraco: 'Za gorąco', wilgotno: 'Szyby parują', bateria: 'Słaba bateria', czujnik: 'Czujnik milczy' };
+const IK_SZKLARNI = { zimno: 'termometr', goraco: 'termometr', sucho: 'kropla', wilgotno: 'krople', paruje: 'krople', bateria: 'bateria', czujnik: 'czujnik' };
+const NAGLOWEK_SZKLARNI = { zimno: 'Za zimno', goraco: 'Za gorąco', sucho: 'Za sucho', wilgotno: 'Za wilgotno', paruje: 'Szyby parują', bateria: 'Słaba bateria', czujnik: 'Czujnik milczy' };
+/* Progi z stan.json (szklarnia.py) — ta sama liczba na kafelku, w uwadze i w powiadomieniu (D1). Zapas na stan.json
+   sprzed 30.11, który progów jeszcze nie niósł. */
+const PROGI_SZKLARNI = { zimno: 16, goraco: 30, sucho: 40 };
+const progiSzklarni = (s) => Object.assign({}, PROGI_SZKLARNI, s.progi || {});
 /* Uwagi liczy kolektor (szklarnia.py); ciszę czujnika liczymy też tutaj, od zbiórki, jak przy pokojach (D5) —
    stan.json toru, który przestał się liczyć, sam jej nie powie. */
 function uwagiSzklarni() {
@@ -2679,6 +2683,7 @@ function zamontujPokoj(el, slug) {
   montuj($('[data-rytm]', el), (host) => mapaRytmu(host, slug));
 }
 function rysujWykresStrony(host, slug) {
+  if (jestSzklarnia(slug)) { rysujWykresSzklarni(host); return; }
   const karta = host.closest('.wyk-karta'), nag = $('.wyk-w', karta), kk = $('.wyk-k', karta), leg = $('.leg', karta);
   const p = pokojWg(slug), m = stan.wyk.miara, jedn = m === 'temp' ? '°' : '%', dz = m === 'temp' ? 1 : 0;
   const zGranica = m === 'wilg' && !p.zewnatrz;
@@ -2729,6 +2734,44 @@ function rysujWykresStrony(host, slug) {
     leg.innerHTML = legGranicy;
     leg.hidden = !legGranicy;
   }
+  wykres(host, o);
+  o.przy(null);
+}
+function kartaWykresuSzklarni() {
+  const z = stan.wyk.zakres === 'doba' ? 'doba' : '7dni';
+  return `<section class="karta wyk-karta" aria-label="Wykres"><div class="seg seg-pelny seg-lekki" role="group" aria-label="Zakres czasu" data-bez-gestu>` +
+    segBtn('wyk.zakres', 'doba', 'Doba', z) + segBtn('wyk.zakres', '7dni', '7 dni', z) +
+    `</div><div class="wyk-nagl"><span class="wyk-w"></span><span class="wyk-k"></span></div><div class="wyk-host" data-wyk-strony data-bez-gestu></div><div class="leg" hidden></div></section>`;
+}
+/* Seria godzinowa z stan.json szklarni (7 dni). Pas w tle to zakres bez uwag: od „za zimno” do „za gorąco”,
+   a dla wilgotności od „za sucho” do „za wilgotno” (przed wschodami bez górnej granicy — wysoka jest dobra). */
+function rysujWykresSzklarni(host) {
+  const karta = host.closest('.wyk-karta'), nag = $('.wyk-w', karta), kk = $('.wyk-k', karta), leg = $('.leg', karta);
+  const s = szklarniaTeraz(), m = stan.wyk.miara, jedn = m === 'temp' ? '°' : '%', dz = m === 'temp' ? 1 : 0, pr = progiSzklarni(s);
+  const doba = stan.wyk.zakres === 'doba', sr = s.seria, kolor = tok('--ok');
+  const wst = (v) => (v == null ? '–' : L(v, dz) + (m === 'temp' ? '°' : '<span class="u">%</span>'));
+  if (!sr || !sr[m] || !sr[m].length) { host.innerHTML = '<p class="wyk-pusty" style="height:192px">Brak danych</p>'; return; }
+  const T = czasySerii(sr), n = doba ? 25 : T.length;
+  let a = Math.max(0, T.length - n);
+  while (a < T.length - 2 && sr.temp[a] == null && sr.wilg[a] == null) a++;
+  const t = T.slice(a), v = sr[m].slice(a);
+  const ostV = s[m], k = t.length - 1;
+  if (s.odczyt_ms != null && jestLiczba(ostV) && k >= 0 && s.odczyt_ms > t[k] - GODZ) {
+    if (s.odczyt_ms > t[k]) { t.push(s.odczyt_ms); v.push(ostV); } else { t[k] = s.odczyt_ms; v[k] = ostV; }
+  }
+  const pasmo = m === 'temp' ? { od: pr.zimno, do: pr.goraco } : { od: pr.sucho, do: pr.wilgotno != null ? pr.wilgotno : 100 };
+  const o = { od: t[0], do: t[t.length - 1], os: doba ? 'doba' : '7dni', wys: 192, pasmo,
+    serie: [{ nazwa: s.nazwa, kolor, t, v, glowna: true, obszar: true }],
+    minRozp: m === 'temp' ? 4 : 20, jedn, dz,
+    opis: `${s.nazwa}: ${m === 'temp' ? 'temperatura' : 'wilgotność'}, ${doba ? 'ostatnie 24 godziny' : 'ostatnie 7 dni'}`,
+    przy(i) {
+      const q = i == null ? v.length - 1 : i;
+      nag.innerHTML = wst(v[q]);
+      kk.textContent = i == null ? 'teraz' : kiedy(t[q]);
+    } };
+  leg.innerHTML = `<span><i class="l-pole-pod"></i>${m === 'temp' ? `${liczba(pr.zimno, 0)}–${liczba(pr.goraco, 0)}°: bez uwag` :
+    pr.wilgotno != null ? `${liczba(pr.sucho, 0)}–${liczba(pr.wilgotno, 0)}%: bez uwag` : `od ${liczba(pr.sucho, 0)}%: bez uwag`}</span>`;
+  leg.hidden = false;
   wykres(host, o);
   o.przy(null);
 }
@@ -2922,12 +2965,15 @@ function htmlSzklarnia() {
       `<span class="powod-ik">${ik(IK_SZKLARNI[x.rodzaj] || 'lisc', 'm')}</span><p>${esc(x.tekst)}</p></li>`).join('')}</ul>`;
   }
   const OK = tok('--ok'), WARN = tok('--warn'), t = s.temp, w = s.wilg, dt = s.doba.temp, dw = s.doba.wilg, cz = s.odczyt_ms == null;
+  const pr = progiSzklarni(s), siewki = s.etap === 'siewki', wGora = pr.wilgotno != null ? pr.wilgotno : 100;
   h += sekcja('Teraz', '<div class="wsk-siatka">' +
-    kafelek({ min: 10, max: 35, wart: t, tryb: 'kropka', kolor: t == null || (t >= 15 && t <= 32) ? OK : WARN, pasmo: [18, 28], tekst: liczba(t), jedn: '°',
-      et: 'Temperatura', pod: dt ? `doba ${liczba(dt[0])}–${liczba(dt[1])}°` : 'lubi 18–28°', wyl: cz }) +
-    kafelek({ min: 0, max: 100, wart: w, tryb: 'kropka', kolor: OK, tekst: liczba(w, 0), jedn: '%', et: 'Wilgotność',
-      pod: dw ? `doba ${liczba(dw[0], 0)}–${liczba(dw[1], 0)}%` : 'do wschodów nawet 100%', wyl: cz }) +
+    kafelek({ min: 10, max: 35, wart: t, tryb: 'kropka', kolor: t == null || (t >= pr.zimno && t <= pr.goraco) ? OK : WARN, pasmo: [pr.zimno, pr.goraco], tekst: liczba(t), jedn: '°',
+      et: 'Temperatura', pod: dt ? `doba ${liczba(dt[0])}–${liczba(dt[1])}°` : `bez uwag ${liczba(pr.zimno, 0)}–${liczba(pr.goraco, 0)}°`, wyl: cz }) +
+    kafelek({ min: 0, max: 100, wart: w, tryb: 'kropka', kolor: w == null || (w >= pr.sucho && w < wGora) ? OK : WARN, pasmo: [pr.sucho, wGora], tekst: liczba(w, 0), jedn: '%', et: 'Wilgotność',
+      pod: dw ? `doba ${liczba(dw[0], 0)}–${liczba(dw[1], 0)}%` : siewki ? `bez uwag ${liczba(pr.sucho, 0)}–${liczba(wGora, 0)}%` : 'do wschodów nawet 100%', wyl: cz }) +
     '</div>');
+  h += segMiary() + kartaWykresuSzklarni();
+  h += sekcjaEtapu(s);
   if (s.lampa) {
     h += sekcja('Lampa', '<div class="lista">' +
       wr('slonce', 'Świeci', `${godzinaLampy(s.lampa.od)}–${godzinaLampy(s.lampa.do)}`, 'czasomierz') +
@@ -2935,7 +2981,8 @@ function htmlSzklarnia() {
   }
   const DBAJ = [
     s.lampa ? `Lampa świeci ${godzinaLampy(s.lampa.od)}–${godzinaLampy(s.lampa.do)} z czasomierza. Po zaniku prądu sprawdź, czy godziny się nie przesunęły.` : null,
-    'Do wschodów szyba zamknięta, a ziemię spryskuj. Gdy wzejdą, uchylaj przednią szybę na podpórce.',
+    siewki ? 'Przednią szybę uchylaj na podpórce — siewki nie lubią zaduchu. Ziemię spryskuj wokół siewek, nie liście.'
+      : 'Do wschodów szyba zamknięta, a ziemię spryskuj. Szklarnia jest nieszczelna, więc doniczki najlepiej przykryć folią — zdejmij ją, gdy wzejdą.',
     'Lampa ma być 10–15 cm nad roślinami. Zamiast ją opuszczać, podłóż coś pod czarne doniczki.',
     'Co kilka dni zamień przedni rząd z tylnym — lampa wisi z tyłu.',
     'Woda nie może stać na metalowej tacy. Czujnika nie spryskuj.',
@@ -2946,6 +2993,42 @@ function htmlSzklarnia() {
     wr('zegar', 'Ostatni odczyt', godz(s.odczyt_ms), temu(s.odczyt_ms)) +
     (s.od_ms != null ? wr('kalendarz', 'Posadzone', dzien(s.od_ms)) : '') + '</div>');
   return h;
+}
+/* Etap szklarni: przełącznik „Wzeszło” zapisuje zmienną repozytorium SZKLARNIA ({"wzeszlo": "RRRR-MM-DD"}) tym samym
+   kluczem co ustawienia telefonów; kolektor czyta ją przy następnej zbiórce i zmienia progi wilgotności. Ekran pokazuje
+   etap, którego kolektor naprawdę użył (stan.json), a świeżo zapisany, jeszcze nieuwzględniony — z dopiskiem. */
+const ZMIENNA_SZKLARNI = 'SZKLARNIA';
+function etapZapisany() {
+  const z = pam.get('szklarniaEtap', null), s = szklarniaTeraz();
+  if (!z || !s || typeof z.siewki !== 'boolean') return null;
+  return (s.etap === 'siewki') === z.siewki ? null : z.siewki;
+}
+function sekcjaEtapu(s) {
+  const zap = etapZapisany(), siewki = zap != null ? zap : s.etap === 'siewki', bezKlucza = !kluczDostepu();
+  const opis = siewki ? (s.wzeszlo && zap == null ? `od ${dzien(czasIso(s.wzeszlo + 'T12:00:00Z'))} · alarm „za wilgotno” od ${liczba(progiSzklarni(s).wilgotno || 90, 0)}%` : 'alarm „za wilgotno” od 90%')
+    : 'wysoka wilgotność to teraz dobrze';
+  let h = `<div class="lista"><button type="button" class="wiersz wiersz-sw" role="switch" aria-checked="${siewki}" data-akcja="wzeszlo"${bezKlucza ? ' disabled' : ''} aria-labelledby="sz-etap-t" aria-describedby="sz-etap-o">` +
+    `<span class="wiersz-n"><span id="sz-etap-t">Wzeszło</span><small id="sz-etap-o">${esc(opis)}</small></span><span class="przel-sw" aria-hidden="true"></span></button></div>`;
+  if (zap != null) h += '<p class="grupa-s">Zapisane — zadziała od następnej zbiórki, najpóźniej za godzinę.</p>';
+  else if (bezKlucza) h += '<p class="grupa-s">Żeby przełączyć, połącz klucz dostępu w zakładce Powiadomienia.</p>';
+  return sekcja('Etap', h);
+}
+async function przelaczEtap() {
+  const s = szklarniaTeraz();
+  if (!s || !kluczDostepu()) return;
+  const zap = etapZapisany(), siewki = !(zap != null ? zap : s.etap === 'siewki');
+  const l = lok(TERAZ), wartosc = JSON.stringify(siewki ? { wzeszlo: `${l.r}-${dwa(l.m)}-${dwa(l.d)}` } : {});
+  const cialo = { name: ZMIENNA_SZKLARNI, value: wartosc };
+  let r = await api('PATCH', '/' + ZMIENNA_SZKLARNI, cialo);
+  if (r.status === 404) r = await api('POST', '', cialo);
+  if (r.status === 204 || r.status === 201 || r.status === 200) {
+    pam.set('szklarniaEtap', { siewki, ms: TERAZ });
+    toast(siewki ? 'Zapisano · wzeszło' : 'Zapisano · jeszcze nie wzeszło');
+  } else {
+    if (r.status === 401) { pam.usun('klucz'); stan.bladKlucza = bladApi(401); }
+    toast(bladApi(r.status), true);
+  }
+  if (stan.widok === 'roslina' && stan.slug === SZ_SLUG) { przerysuj(); fokus('[data-akcja="wzeszlo"]'); }
 }
 function liniaRoslin() {
   if (!D || (!D.rosliny_blad && !D.rosliny_stare)) return '';
@@ -3276,7 +3359,7 @@ const TEN_TEL = platforma();
 stan.tel = TEN_TEL || 'android';
 /* Te same wartości i ta sama kolejność co DOMYSLNE w telefony.py (strażnik: tests/test_telefony.py czyta ten literał
    wyrażeniem regularnym, dlatego jeden wiersz). Podsumowanie tygodnia domyślnie wyłączone. */
-const DOMYSLNE = { przewietrz: true, okno: true, czujniki: true, podlej: true, przestaw: true, czujnik: true, podsumowanie: false, cisza: true, od: 21, do: 8 };
+const DOMYSLNE = { przewietrz: true, okno: true, czujniki: true, podlej: true, przestaw: true, czujnik: true, szklarnia: true, podsumowanie: false, cisza: true, od: 21, do: 8 };
 const API_ZMIENNE = 'https://api.github.com/repos/Bronek31/Smart-Home/actions/variables';
 const ZMIENNA = { android: 'POWIADOMIENIA_ANDROID', iphone: 'POWIADOMIENIA_IPHONE' };
 const BLEDY_API = { 0: 'Brak połączenia', 401: 'Klucz nie działa albo wygasł', 403: 'Klucz nie ma uprawnienia Variables do Smart-Home' };
@@ -3498,7 +3581,7 @@ function nieDotarlo(historia, odebrane, od, chwila, tel) {
 }
 function historiaWyslanych() {
   const h = [];
-  [Z && Z.powDom, Z && Z.powRosliny].forEach((p) => { if (p && Array.isArray(p.historia)) h.push.apply(h, p.historia); });
+  [Z && Z.powDom, Z && Z.powRosliny, Z && Z.powSzklarnia].forEach((p) => { if (p && Array.isArray(p.historia)) h.push.apply(h, p.historia); });
   return h;
 }
 
@@ -3766,6 +3849,7 @@ function rysujPowiadomienia() {
     przelacznik('podlej', 'Podlej', 'Gdy ziemia przeschnie', u.podlej, wyl) +
     przelacznik('przestaw', 'Przestaw', 'Gdy przez 3 doby jest za ciemno albo za dużo słońca', u.przestaw, wyl) +
     przelacznik('czujnik', 'Czujnik w doniczce', 'Gdy milczy, wypadnie z ziemi albo słabnie bateria', u.czujnik, wyl) +
+    przelacznik('szklarnia', 'Szklarnia', 'Za zimno, za gorąco, za sucho albo za wilgotno', u.szklarnia, wyl) +
     przelacznik('podsumowanie', 'Podsumowanie tygodnia', 'W niedzielę o 10:00', u.podsumowanie, wyl) +
     `</div>${pr ? `<p class="grupa-s">${esc(pr)}</p>` : ''}</section>`;
   h += `<section class="grupa"><h2 class="grupa-t">Cisza nocna</h2><div class="lista">` +
@@ -3861,7 +3945,8 @@ function zamontujStrone(el) {
   const slug = el.getAttribute('data-slug'), p = pokojWg(slug);
   if (p && p.zewnatrz) zamontujDwor(el);
   else if (p) zamontujPokoj(el, slug);
-  else if (!jestSzklarnia(slug)) zamontujRoslina(el, slug);
+  else if (jestSzklarnia(slug)) montuj($('[data-wyk-strony]', el), rysujWykresSzklarni);
+  else zamontujRoslina(el, slug);
 }
 function rysujWidok() {
   TERAZ = Date.now();
@@ -4236,6 +4321,7 @@ document.addEventListener('click', (e) => {
   if (ak === 'zamknij') { zamknijArkusz(); return; }
   if (ak === 'skad') { otworzArkusz('klucz'); return; }
   if (ak === 'odlacz') { otworzArkusz('odlacz'); return; }
+  if (ak === 'wzeszlo') { przelaczEtap(); return; }
   if (ak === 'odlacz-tak') {
     schowajArkusz();
     pam.usun('klucz');
@@ -4727,12 +4813,15 @@ function zbudujDane(z, teraz) {
       uwagi: (Array.isArray(sz.uwagi) ? sz.uwagi : []).filter((u) => u && typeof u.tekst === 'string' && typeof u.rodzaj === 'string')
         .map((u) => ({ rodzaj: u.rodzaj, tekst: u.tekst, pilne: u.pilne === true })),
       blad: typeof SZ.blad === 'string' && SZ.blad.trim() ? SZ.blad.trim() : null, stan_ms: czasIso(SZ.updated),
+      etap: sz.etap === 'siewki' ? 'siewki' : 'kielkowanie', wzeszlo: typeof sz.wzeszlo === 'string' ? sz.wzeszlo : null,
+      progi: sz.progi && typeof sz.progi === 'object' ? Object.fromEntries(Object.entries(sz.progi).filter((e) => jestLiczba(e[1]))) : null,
+      seria: seriaSzklarni(sz.szereg),
     };
   }
 
-  // ---- „Ostatnie” powiadomienia: z obu plików, tylko wysłane naprawdę i do co najmniej jednego telefonu ----
+  // ---- „Ostatnie” powiadomienia: z plików domu, roślin i szklarni, tylko wysłane naprawdę i do co najmniej jednego telefonu ----
   const wpisy = [];
-  [z.powDom, z.powRosliny].forEach((p) => {
+  [z.powDom, z.powRosliny, z.powSzklarnia].forEach((p) => {
     if (!p || !Array.isArray(p.historia)) return;
     p.historia.forEach((h) => {
       if (!h || h.na_sucho !== false || typeof h.tytul !== 'string') return;
@@ -4797,11 +4886,21 @@ async function wczytajPliki(swieze, manifest, poprzednie) {
     opcja('data/rosliny/powiadomienia.json', 'powRosliny'),
     opcja('pokoje.json', 'pokoje'),
     opcja('data/szklarnia/stan.json', 'szklarnia'),
+    opcja('data/szklarnia/powiadomienia.json', 'powSzklarnia'),
   ]);
   const wiersze = [].concat.apply([], w[0].filter((a) => a)).sort((x, y) => x.t - y.t);
   // niepełny komplet (miesiąc z błędem przy pierwszym wczytaniu): następne odświeżenie pobiera dane mimo tej samej zbiórki
-  return { manifest: m, wiersze, dzienne: w[1], pogoda: w[2], dom: w[3], rosliny: w[4], powDom: w[5], powRosliny: w[6], pokoje: w[7], szklarnia: w[8],
+  return { manifest: m, wiersze, dzienne: w[1], pogoda: w[2], dom: w[3], rosliny: w[4], powDom: w[5], powRosliny: w[6], pokoje: w[7], szklarnia: w[8], powSzklarnia: w[9],
     niepelne: w[0].some((a) => !a) };
+}
+
+/* szereg godzinowy szklarni ze stan.json → { start_ms, krok_ms, temp, wilg } jak seria pokoju; zły kształt = null */
+function seriaSzklarni(g) {
+  if (!g || typeof g !== 'object' || !Array.isArray(g.temp) || !Array.isArray(g.wilg) || g.temp.length !== g.wilg.length) return null;
+  const start = czasIso(g.od), krok = jestLiczba(g.krok_min) && g.krok_min > 0 ? g.krok_min * 60000 : null;
+  if (start == null || krok == null) return null;
+  const licz = (a) => a.map((x) => (jestLiczba(x) ? x : null));
+  return { start_ms: start, krok_ms: krok, temp: licz(g.temp), wilg: licz(g.wilg) };
 }
 
 /* ---------- licznik na ikonie (Badging API) ----------

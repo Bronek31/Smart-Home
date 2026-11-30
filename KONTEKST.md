@@ -41,6 +41,54 @@ do Actions.
 
 ---
 
+## 30.11 — szklarnia: analiza pierwszych dób, wykres i alarmy na telefon
+
+**Analiza 28.11 20:00 – 30.11 16:00** (czujnik szklarni godzina po godzinie obok kuchni):
+
+- Temperatura: noc 18,7–19,3 °C (o 1–1,7° chłodniej niż kuchnia — zimna szyba, na dworze do −7,9 °C),
+  dzień przy lampie 20,5–22,2 °C. Dobrze dla wszystkich roślin; bazylia (20–25) i pomidor (22–25)
+  wzejdą raczej pod koniec swojego okna. Czujnik mierzy powietrze, nie ziemię.
+- Wilgotność 44–63%, tylko 5–12 pkt ponad kuchnię. Codzienne skoki o ~20 pkt o 9:00 i ok. 20:25 to
+  podlewanie (właściciel: szyba zamknięta, podlewa rano i wieczorem), w godzinę wraca do ~55%.
+  ÅKERBÄR jest nieszczelna, więc wierzch ziemi przesycha między podlaniami — rada: do wschodów
+  folia na doniczkach, spryskiwać zamiast częściej podlewać.
+- Odczyty po przerzedzeniu mają przerwy do 90 min (martwa strefa 0,2 °C / 1%). Stara reguła
+  „od godziny < 15 °C” wymagała odczytu w godzinnym oknie, więc przy stałej temperaturze nie
+  zadziałałaby nigdy. Teraz okno bez odczytu to wartość trzymana (`_caly_czas`); nieświeżych danych
+  pilnuje cisza od 3 godz.
+
+**Decyzje właściciela (30.11):** alarmy na telefon za zimno < 16 °C i za gorąco > 30 °C od godziny;
+wilgotność zależna od etapu — przed wschodami tylko „za sucho” < 40% od 3 godz., po wschodach
+„za sucho” < 35% od 3 godz. i „za wilgotno” ≥ 90% od 6 godz.; wykres Doba / 7 dni; kwiatki jadalne
+bez gatunku.
+
+- **Jedna reguła na kartę i telefon (D1):** progi siedzą tylko w `szklarnia.py` i idą do `stan.json`
+  (`progi`, `etap`, `wzeszlo`); kafelki i pas na wykresie czytają je stamtąd. Treść powiadomienia =
+  tekst uwagi z karty. „Szyby parują” przed wschodami to rodzaj `paruje` (informacja, bez pusha);
+  po wschodach zastępuje go „za wilgotno”.
+- **Etap:** zmienna repozytorium `SZKLARNIA` (`{"wzeszlo": "RRRR-MM-DD"}`), zapisuje ją przełącznik
+  „Wzeszło” na stronie szklarni tym samym kluczem co ustawienia telefonów (D11), kolektor czyta ją
+  tylko przez `env:` kroku. Ekran pokazuje etap z `stan.json`; świeżo przełączony — z dopiskiem „od
+  następnej zbiórki”. Bez klucza przełącznik jest wyłączony z podpowiedzią.
+- **Planer** `szklarnia.zaplanuj_powiadomienia` → `data/szklarnia/powiadomienia.json`, wzorem
+  `dom.py`: epizod na rodzaj (zimno, goraco, sucho, wilgotno), jedna wysyłka na epizod, najwyżej 2 na
+  rodzaj na dobę, koniec epizodu dopiero gdy wartość wróci z zapasem (1 °C / 5 pkt) — wilgotność
+  krążąca wokół progu nie dzwoni co parę godzin; podlanie kończy „za sucho”. Czujnik milczy —
+  epizody stoją. Przełącznik „Szklarnia” w Powiadomieniach (`telefony.DOMYSLNE`, domyślnie włączony).
+- **Cisza nocna:** gdy oba telefony śpią (domyślnie 21–8), zimna noc wychodzi rano o 8:00 — i tylko
+  jeśli dalej jest zimno; telefon w ciszy, gdy drugi nie śpi, dostaje rano z kolejki to, co trwa.
+  Świadomie jak reszta powiadomień; gdyby mróz w nocy miał budzić, trzeba osobnej decyzji.
+- **Nadawca:** trzeci plik w `wyslij.PLIKI` i w pętli kroku wysyłki (`for TOR in rosliny dom szklarnia`);
+  `MAKS_WPISOW` 13 → 15 (szklarnia daje telefonowi najwyżej 2 wpisy na przebieg — test najgorszego
+  przebiegu liczy to prawdziwymi planerami).
+- **Wykres:** `szklarnia.GODZIN_SZEREGU` 72 → 168, kolektor czyta pliki od 8 dni wstecz. Strona:
+  Doba / 7 dni (bez 30 dni), ostatni odczyt jako ostatni punkt (jak pokoje, 8.11), pas „bez uwag”
+  z progów, 7 dni zaczyna się od pierwszej godziny z odczytem.
+- **Sprawdzone:** reguły na prawdziwych odczytach 28–30.11 — żadnej uwagi w żadnym przebiegu
+  godzinowym (`test_prawdziwe_odczyty_28_30_11_bez_uwag`).
+
+---
+
 ## 28.11 — mini szklarnia na parapecie
 
 **W aplikacji od 28.11 wieczorem:** karta „Szklarnia” na końcu zakładki Rośliny i strona `#szklarnia`
@@ -66,7 +114,7 @@ do Actions.
   rysunek nie udaje wzrostu z kalendarza. Który gatunek w której doniczce — „nie ma znaczenia”.
 - **Watchdog**: alarmy szklarni idą do tego samego zgłoszenia co doniczki (etykieta `rosliny`).
 - **Koszt**: +1 zapytanie Tuya na przebieg (logi; specyfikacja raz, potem skale w stan.json).
-- **Powiadomień na telefon szklarnia nie wysyła** — na razie tylko karta i watchdog.
+- **Powiadomień na telefon szklarnia nie wysyła** — na razie tylko karta i watchdog. (Od 30.11 wysyła — sekcja wyżej.)
 
 Właściciel postawił IKEA ÅKERBÄR (45 × 22 × 35 cm, w środku ok. 42 × 19 cm i ok. 31 cm pod
 płaskim dachem), posadził rośliny, podłączył lampę i sparował czujnik w Smart Life.

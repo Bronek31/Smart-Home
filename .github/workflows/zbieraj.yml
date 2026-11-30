@@ -91,6 +91,9 @@ jobs:
           # Actions pokazuje env kroku w jego nagłówku w logu, więc nic tajnego tutaj.
           POWIADOMIENIA_ANDROID: ${{ vars.POWIADOMIENIA_ANDROID }}
           POWIADOMIENIA_IPHONE: ${{ vars.POWIADOMIENIA_IPHONE }}
+          # Etap szklarni ({"wzeszlo": "RRRR-MM-DD"}) z przełącznika „Wzeszło” na stronie
+          # szklarni — ta sama droga i ten sam klucz co ustawienia telefonów, też tylko env:.
+          SZKLARNIA: ${{ vars.SZKLARNIA }}
           # Znacznik przebiegu w każdym wpisie powiadomień: wysyłka bierze tylko wpisy
           # z tym znacznikiem z opublikowanego commita, więc ponowienie, przegrany wyścig
           # ani „Re-run" w Actions nie wyślą niczego drugi raz.
@@ -105,7 +108,7 @@ jobs:
         run: sh zapisz.sh
 
       # Po udanym zapisie: wysyłka tylko tego, co ten przebieg opublikował na main —
-      # z obu plików powiadomień, roślin i domu. Jedyny krok z sekretami powiadomień.
+      # z plików powiadomień roślin, domu i szklarni. Jedyny krok z sekretami powiadomień.
       # Bez sekretów kończy się na zielono z linią „brak subskrypcji" — dzięki temu
       # zakładka działa, zanim telefony zostaną podpięte.
       #
@@ -114,7 +117,7 @@ jobs:
       # (tests/test_wyslij.py, TestKrokWysylki). Wpis z `telefony: []` (reguła wyłączona
       # albo cisza nocna na obu telefonach) nie liczy się. Plik, którego jq nie przeczyta,
       # i tak idzie do nadawcy — on zgłosi błąd i wyśle wpisy z drugiego pliku.
-      - name: Wyślij powiadomienia o domu i roślinach
+      - name: Wyślij powiadomienia o domu, roślinach i szklarni
         env:
           VAPID_KLUCZ_PRYWATNY: ${{ secrets.VAPID_KLUCZ_PRYWATNY }}
           PUSH_ANDROID: ${{ secrets.PUSH_ANDROID }}
@@ -125,7 +128,7 @@ jobs:
           git fetch -q origin main
           ILE=0
           PLIKI=()
-          for TOR in rosliny dom; do
+          for TOR in rosliny dom szklarnia; do
             CEL="$RUNNER_TEMP/$TOR/powiadomienia.json"
             mkdir -p "$RUNNER_TEMP/$TOR"
             if ! git show "origin/main:data/$TOR/powiadomienia.json" > "$CEL" 2>/dev/null; then

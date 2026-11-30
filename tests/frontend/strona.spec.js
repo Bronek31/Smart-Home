@@ -1043,6 +1043,63 @@ test.describe('szklarnia (28.11)', () => {
     expect(bledy).toEqual([]);
   });
 
+  /* 30.11: wykres, progi z kolektora, etap „Wzeszło” i powiadomienia szklarni */
+  const szereg = (n, temp, wilg) => ({ od: iso(oGodzinie(10) - (n - 1) * GODZ), krok_min: 60,
+    temp: Array(n).fill(temp), wilg: Array(n).fill(wilg) });
+
+  test('wykres Doba / 7 dni z serii stan.json, pas „bez uwag” z progów kolektora', async ({ page }) => {
+    const { bledy } = await otworzSz(page, { szklarnia: { szereg: szereg(60, 20.5, 52),
+      progi: { zimno: 16, goraco: 30, sucho: 40 }, etap: 'kielkowanie' } }, '#szklarnia');
+    const s = page.locator('.strona:not(.sasiad)');
+    await expect(s.locator('[data-wyk-strony] svg')).toHaveCount(1);
+    await expect(s.locator('.wyk-karta .leg')).toContainText('16–30°: bez uwag');
+    await expect(s.locator('[data-seg="wyk.zakres"]')).toHaveCount(2);   // bez „30 dni” — szereg ma 7 dni
+    await s.locator('[data-seg="wyk.zakres"][data-w="7dni"]').click();
+    await expect(s.locator('[data-seg="wyk.zakres"][data-w="7dni"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(s.locator('[data-wyk-strony] svg')).toHaveCount(1);
+    await s.locator('[data-seg="wyk.miara"][data-w="wilg"]').click();
+    const s2 = page.locator('.strona:not(.sasiad)');
+    await expect(s2.locator('.wyk-karta .leg')).toContainText('od 40%: bez uwag');
+    await expect(s2.locator('.wyk-karta .wyk-w')).toContainText('45');   // ostatni odczyt, nie średnia godziny
+    expect(bledy).toEqual([]);
+  });
+
+  test('etap: bez klucza przełącznik wyłączony z podpowiedzią; po wschodach zaznaczony z datą i progiem', async ({ page }) => {
+    const { bledy } = await otworzSz(page, {}, '#szklarnia');
+    const p = page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]');
+    await expect(p).toHaveAttribute('aria-checked', 'false');
+    await expect(p).toBeDisabled();
+    expect(await tekstStrony(page)).toContain('połącz klucz dostępu w zakładce Powiadomienia');
+    expect(await tekstStrony(page)).toContain('przykryć folią');
+    await podmien(page, { teraz: oGodzinie(10), szklarnia: { etap: 'siewki', wzeszlo: '2026-11-27',
+      progi: { zimno: 16, goraco: 30, sucho: 35, wilgotno: 90 } } }, '#szklarnia');
+    const p2 = page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]');
+    await expect(p2).toHaveAttribute('aria-checked', 'true');
+    await expect(p2).toContainText('od 27.11');
+    await expect(p2).toContainText('90%');
+    expect(await tekstStrony(page)).toContain('siewki nie lubią zaduchu');
+    expect(bledy).toEqual([]);
+  });
+
+  test('uwaga „za sucho” z kolektora: linia stanu karty', async ({ page }) => {
+    const tekst = 'Wilgotność 37%, od 3 godzin poniżej 40%. Spryskaj wierzch ziemi; do wschodów przykryj doniczki folią.';
+    const { bledy } = await otworzSz(page, { szklarnia: { uwagi: [{ rodzaj: 'sucho', pilne: true, tekst }] } });
+    await expect(karta(page).locator('.rk-s')).toHaveText('Za sucho');
+    await karta(page).click();
+    await expect(page.locator('.strona:not(.sasiad) .powody')).toContainText(tekst);
+    expect(bledy).toEqual([]);
+  });
+
+  test('Powiadomienia: przełącznik „Szklarnia” i wpis szklarni w „Ostatnich”', async ({ page }) => {
+    const powSzklarnia = { tryb: 'wlaczone', historia: [{ id: 'sz1', ts: iso(oGodzinie(10) - GODZ), przebieg: '1-1',
+      regula: 'szklarnia', rodzaj: 'zimno', tytul: 'Szklarnia: za zimno', tresc: '15,0 °C', tag: 'szklarnia-zimno',
+      url: '#szklarnia', na_sucho: false, telefony: ['android'] }] };
+    const { bledy } = await otworzSz(page, { powSzklarnia }, '#powiadomienia');
+    await expect(page.locator('[data-ust="szklarnia"]')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('#pw-ostatnie')).toContainText('Szklarnia: za zimno');
+    expect(bledy).toEqual([]);
+  });
+
   test('strażnik: szklarnia nie trafia na Dom ani do Historii (jak doniczki, D15)', async ({ page }) => {
     const { bledy } = await otworzSz(page, {}, '#dom');
     expect(await page.locator('#v-dom').innerText()).not.toContain('Szklarnia');

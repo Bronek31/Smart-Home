@@ -65,6 +65,9 @@ POWIADOMIENIA_ROSLIN = KATALOG_ROSLIN / "powiadomienia.json"
 SZKLARNIA_PLIK = Path(__file__).resolve().parent / "szklarnia.json"
 KATALOG_SZKLARNI = DATA_DIR / "szklarnia"
 STAN_SZKLARNI = KATALOG_SZKLARNI / "stan.json"
+# Alarmy szklarni na telefon (za zimno / za gorąco / za sucho / za wilgotno) — trzeci plik
+# powiadomień obok roślin i domu, ten sam nadawca (wyslij.py) i te same ustawienia telefonów.
+POWIADOMIENIA_SZKLARNI = KATALOG_SZKLARNI / "powiadomienia.json"
 # Reguły domu (dom.py): stan pokoi, który strona tylko wyświetla, i decyzje o powiadomieniach
 # w tym samym formacie co rośliny. Plan pokoi (slug, odmiany do zdań) leży obok fetch.py,
 # jak rosliny.json — to ręczna konfiguracja, nie odczyt.
@@ -1593,12 +1596,15 @@ def blad_toru_szklarni(opis: str) -> None:
                            "alerty": [f"**Szklarnia** — błąd toru: {opis}"]})
 
 
-def zbierz_szklarnie(client: Tuya, start_ms: int, end_ms: int, pokoje: set[str] = frozenset()) -> None:
+def zbierz_szklarnie(client: Tuya, start_ms: int, end_ms: int, pokoje: set[str] = frozenset(),
+                     ustawienia: dict | None = None) -> None:
     """Tor szklarni: logi czujnika z szklarnia.json → data/szklarnia/RRRR-MM.csv → stan.json.
 
     Wzorem toru roślin: main() woła go z limitem czasu i w try/except, więc żaden błąd tu
     nie zatrzymuje zapisu pokoi; skale pól i kursor siedzą w stan.json. `pokoje` to
-    identyfikatory pokoi — taki w polu „czujnik” to pomyłka, nie szklarnia.
+    identyfikatory pokoi — taki w polu „czujnik” to pomyłka, nie szklarnia. `ustawienia` —
+    ustawienia telefonów dla planu powiadomień (None: domyślne obu). Etap („wzeszło”) ze
+    zmiennej repozytorium SZKLARNIA, którą zapisuje aplikacja — tylko przez env: kroku (D11).
     """
     import rosliny
     import szklarnia
@@ -1660,7 +1666,8 @@ def zbierz_szklarnie(client: Tuya, start_ms: int, end_ms: int, pokoje: set[str] 
     # kursor od razu, jak w torze roślin: błąd niżej nie może kazać ciągnąć tych samych logów
     _zapisz_stan_szklarni({**poprzedni, "urzadzenia": urzadzenia})
 
-    od_miesiaca = datetime.fromtimestamp((end_ms - 4 * 24 * 3600 * 1000) / 1000,
+    # 7 dni wykresu (szklarnia.GODZIN_SZEREGU) + doba zapasu na okna reguł i strefę
+    od_miesiaca = datetime.fromtimestamp((end_ms - 8 * 24 * 3600 * 1000) / 1000,
                                          timezone.utc).strftime("%Y-%m")
     martwa = szklarnia.martwa_strefa(konf)
     przerzedzone, wiersze = 0, []
@@ -1674,9 +1681,16 @@ def zbierz_szklarnie(client: Tuya, start_ms: int, end_ms: int, pokoje: set[str] 
             save_month(plik.stem, zwiniete, KATALOG_SZKLARNI)
         wiersze.extend(w for w in zwiniete if w["device_id"] == dev)
 
-    stan = szklarnia.stan_szklarni(konf, wiersze, end_ms)
+    wzeszlo = szklarnia.wzeszlo_z_env(os.environ.get("SZKLARNIA"))
+    stan = szklarnia.stan_szklarni(konf, wiersze, end_ms, wzeszlo=wzeszlo)
     alerty = [f"**{nazwa}** — {u}" for u in stan.pop("do_zgloszenia")]
     alerty += [f"**{nazwa}** — {b}" for b in bledy]
+    try:
+        zaplanuj_powiadomienia_szklarni(stan, end_ms, ustawienia)
+    except Exception as err:
+        # stan i odczyty mają się zapisać mimo błędu planu; sama nazwa typu — jak w domu
+        print(f"Szklarnia: błąd reguł powiadomień — {type(err).__name__}", flush=True)
+        alerty.append(f"**{nazwa}** — błąd reguł powiadomień ({type(err).__name__}), szczegóły w logu przebiegu.")
     _zapisz_stan_szklarni({
         "updated": iso(end_ms),
         "blad": "; ".join(bledy) or None,
@@ -1685,6 +1699,20 @@ def zbierz_szklarnie(client: Tuya, start_ms: int, end_ms: int, pokoje: set[str] 
         "urzadzenia": urzadzenia,
     })
     print(f"Szklarnia: dopisano {dopisane} odczytów, przerzedzono {przerzedzone}.", flush=True)
+
+
+def zaplanuj_powiadomienia_szklarni(stan: dict, end_ms: int, ustawienia: dict | None = None) -> None:
+    """Reguły powiadomień szklarni (szklarnia.zaplanuj_powiadomienia) → data/szklarnia/
+    powiadomienia.json. Tryb i znacznik przebiegu jak u roślin i domu; zapis tylko przy zmianie."""
+    import szklarnia
+
+    poprzednie = _wczytaj_json(POWIADOMIENIA_SZKLARNI)
+    tryb = os.environ.get("POWIADOMIENIA", "na-sucho").strip() or "na-sucho"
+    przebieg = os.environ.get("PRZEBIEG", "").strip() or "lokalny"
+    strefa = ZoneInfo(os.environ.get("TZ_LOCAL", "Europe/Warsaw"))
+    nowe = szklarnia.zaplanuj_powiadomienia(stan, poprzednie, end_ms, strefa, tryb, przebieg,
+                                            ustawienia=ustawienia)
+    zapisz_powiadomienia(POWIADOMIENIA_SZKLARNI, nowe, poprzednie, przebieg)
 
 
 def _wczytaj_json(plik: Path) -> dict | None:
@@ -2102,7 +2130,8 @@ def main() -> int:
         except Exception:
             pass
     try:
-        z_limitem_czasu(LIMIT_SZKLARNI_S, zbierz_szklarnie, client, start_ms, end_ms, set(manifest_devices))
+        z_limitem_czasu(LIMIT_SZKLARNI_S, zbierz_szklarnie, client, start_ms, end_ms, set(manifest_devices),
+                        ustawienia)
     except (Exception, PrzekroczonyCzas) as err:  # jak tor roślin: pokoje są już zapisane
         print(f"Szklarnia: błąd toru — {type(err).__name__}: {err}", flush=True)
         try:
