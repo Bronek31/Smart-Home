@@ -86,6 +86,9 @@ bez gatunku.
   z progów, 7 dni zaczyna się od pierwszej godziny z odczytem.
 - **Sprawdzone:** reguły na prawdziwych odczytach 28–30.11 — żadnej uwagi w żadnym przebiegu
   godzinowym (`test_prawdziwe_odczyty_28_30_11_bez_uwag`).
+- **Jak często „za sucho”:** symulacja na wilgotności kuchni 2.10–30.11 (+3 i +6 pkt, bez skoków po
+  podlaniu) — 0 powiadomień przy obu progach; kuchnia nie zeszła niżej niż 41%. Zacznie dzwonić,
+  gdy w kuchni spadnie poniżej ok. 37% (mroźny styczeń) — wtedy sprawdzić, czy nie za często.
 
 ---
 
