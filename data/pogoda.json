@@ -1,7 +1,7 @@
 {
-  "updated": "2026-11-30T23:01:27Z",
+  "updated": "2026-11-30T23:25:48Z",
   "current": {
-    "time": "2026-12-01T00:00",
+    "time": "2026-12-01T00:15",
     "interval": 900,
     "temperature_2m": -4.3,
     "relative_humidity_2m": 67,
@@ -33,7 +33,7 @@
     "precipitation_probability_max": [
       0,
       0,
-      29
+      23
     ],
     "precipitation_sum": [
       0.0,
