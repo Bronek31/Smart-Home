@@ -779,8 +779,8 @@ test.describe('powiadomienia: ustawienia telefonów przez API GitHuba (D11)', ()
     const { bledy } = await otworz(page, {}, { hash: '#powiadomienia' });
     await expect(page.locator('#polacz')).toBeVisible();
     const sw = page.locator('[data-ust]');
-    expect(await sw.count()).toBe(8);
-    for (let i = 0; i < 8; i++) await expect(sw.nth(i)).toBeDisabled();
+    expect(await sw.count()).toBe(9);   // od 30.11 także „Szklarnia”
+    for (let i = 0; i < 9; i++) await expect(sw.nth(i)).toBeDisabled();
     await expect(page.locator('[data-godz="od"]')).toBeDisabled();
     expect(zap).toEqual([]);
     expect(bledy).toEqual([]);
@@ -834,7 +834,7 @@ test.describe('powiadomienia: ustawienia telefonów przez API GitHuba (D11)', ()
     expect(p.sciezka).toBe(`${ZM}/POWIADOMIENIA_ANDROID`);
     const cialo = JSON.parse(p.cialo);
     expect(cialo.name).toBe('POWIADOMIENIA_ANDROID');
-    expect(cialo.value).toBe('{"przewietrz":true,"okno":false,"czujniki":true,"podlej":true,"przestaw":true,"czujnik":true,"podsumowanie":false,"cisza":true,"od":21,"do":8}');
+    expect(cialo.value).toBe('{"przewietrz":true,"okno":false,"czujniki":true,"podlej":true,"przestaw":true,"czujnik":true,"szklarnia":true,"podsumowanie":false,"cisza":true,"od":21,"do":8}');
     // godzina ciszy
     await page.selectOption('[data-godz="od"]', '23');
     await expect(page.locator('.godz-w').first()).toContainText('23:00');
