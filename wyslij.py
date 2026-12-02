@@ -2,8 +2,8 @@
 """
 Nadawca powiadomień Web Push — osobny krok w zbieraj.yml, po udanym zapisz.sh.
 
-Wywołanie (tylko ten krok dostaje sekrety powiadomień) — oba pliki powiadomień, roślin
-i domu, z opublikowanego commita, każdy osobnym --plik (pliku, którego na main jeszcze
+Wywołanie (tylko ten krok dostaje sekrety powiadomień) — pliki powiadomień roślin, domu
+i szklarni z opublikowanego commita, każdy osobnym --plik (pliku, którego na main jeszcze
 nie ma, krok nie podaje):
 
     git show origin/main:data/rosliny/powiadomienia.json > "$RUNNER_TEMP/rosliny/powiadomienia.json"
@@ -11,9 +11,10 @@ nie ma, krok nie podaje):
     pip install -r requirements-powiadomienia.txt
     python wyslij.py --plik "$RUNNER_TEMP/rosliny/powiadomienia.json" \\
                      --plik "$RUNNER_TEMP/dom/powiadomienia.json" \\
+                     --plik "$RUNNER_TEMP/szklarnia/powiadomienia.json" \\
                      --przebieg "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
 
-Bez --plik nadawca czyta oba pliki z data/ obok siebie (wygodne lokalnie; zbieraj.yml
+Bez --plik nadawca czyta wszystkie trzy pliki z data/ obok siebie (wygodne lokalnie; zbieraj.yml
 zawsze podaje kopie z origin/main). A z powiadomienie-testowe.yml (ręcznie, „czy telefon
 w ogóle coś dostaje"):
 
@@ -116,9 +117,11 @@ STRONA = REPO / "index.html"
 # zakłada subskrypcje, nadawca tylko sprawdza, czy sekret do niego pasuje. Zapis musi
 # zostać dokładnie taki (pojedyncze apostrofy, średnik), bo czytamy go tym wzorcem.
 WZOR_STALEJ = re.compile(r"const VAPID_PUBLICZNY='([^']*)';")
-# Pliki, które czyta nadawca bez --plik: stan powiadomień roślin (rosliny.py) i domu (dom.py).
+# Pliki, które czyta nadawca bez --plik: stan powiadomień roślin (rosliny.py), domu (dom.py)
+# i szklarni (szklarnia.py).
 PLIKI = (REPO / "data" / "rosliny" / "powiadomienia.json",
-         REPO / "data" / "dom" / "powiadomienia.json")
+         REPO / "data" / "dom" / "powiadomienia.json",
+         REPO / "data" / "szklarnia" / "powiadomienia.json")
 
 # `sub` to adres strony bez ścieżki: py_vapid przyjmuje tylko mailto: albo https://host
 # (zmierzone, patrz wyżej), a mailto z adresem właściciela trafiłby do każdego serwera push.
@@ -148,10 +151,13 @@ MAKS_TRESCI_B = 3993
 #   przewietrz i czujniki (2 — przed snem i okno nigdy nie czekają). Przed snem razem
 #   z odłożonymi wypada, gdy cisza kończy się w jego oknie (np. cisza 14–12) albo
 #   przebiegi stały całą noc. Razem 6.
-# Razem 13 — TestKilkaPlikow w tests/test_wyslij.py odtwarza taki przebieg prawdziwymi
+# - szklarnia (szklarnia.py): jeden wpis na rodzaj alarmu, a na karcie naraz najwyżej dwa
+#   (zimno albo gorąco, sucho albo wilgotno); odłożony rodzaj wychodzi tylko, gdy trwa,
+#   i nie temu telefonowi, któremu ten przebieg wysłał go świeżo. Razem 2.
+# Razem 15 — TestKilkaPlikow w tests/test_wyslij.py odtwarza taki przebieg prawdziwymi
 # planerami. Więcej to błąd w planerze, a nie powód, żeby zasypać telefon: nadmiar idzie
 # do zgłoszenia.
-MAKS_WPISOW = 13
+MAKS_WPISOW = 15
 ETYKIETA = "powiadomienia"
 # (id z pola `telefony` wpisu — te same co telefony.TELEFONY, nazwa do logu, sekret)
 TELEFONY = (("android", "Android", "PUSH_ANDROID"), ("iphone", "iPhone", "PUSH_IPHONE"))
@@ -419,7 +425,7 @@ def rozdziel(wpisy: list[dict], telefony: list[Telefon]
         if komu is None:
             bledy.append(Blad("Reguły", f"wpis {wpis.get('id') or '?'} ma zepsute pole "
                                         f"„telefony” — pominięty",
-                              "To błąd w planerze powiadomień (rosliny.py albo dom.py)."))
+                              "To błąd w planerze powiadomień (rosliny.py, dom.py albo szklarnia.py)."))
             continue
         odbiorcy = []
         for ident in komu:
@@ -431,7 +437,7 @@ def rozdziel(wpisy: list[dict], telefony: list[Telefon]
         if n > MAKS_WPISOW:
             bledy.append(Blad("Reguły", f"przebieg zapisał {n} wpisów dla telefonu "
                                         f"{NAZWY_TELEFONOW[ident]}, wysyłam pierwsze {MAKS_WPISOW}",
-                              "To błąd w planerze powiadomień (rosliny.py albo dom.py)."))
+                              "To błąd w planerze powiadomień (rosliny.py, dom.py albo szklarnia.py)."))
     return plan, bledy
 
 
@@ -603,7 +609,7 @@ def _parser() -> argparse.ArgumentParser:
     # DOKŁADA podane --plik do listy domyślnej, więc jawne --plik czytałoby też data/.
     p.add_argument("--plik", type=Path, action="append", default=None,
                    help="plik powiadomień z opublikowanego commita; można podać kilka "
-                        "(domyślnie oba z data/: rosliny i dom)")
+                        "(domyślnie wszystkie z data/: rosliny, dom i szklarnia)")
     p.add_argument("--przebieg", default="", help="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
     p.add_argument("--test", action="store_true",
                    help="jedno powiadomienie testowe do wszystkich telefonów, bez pliku")

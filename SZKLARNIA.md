@@ -5,6 +5,12 @@ dlaczego tak, mówi sekcja „28.11 — mini szklarnia” w `KONTEKST.md`.
 
 **Stan na 28.11:** posadzone, lampa podłączona, czujnik sparowany w Smart Life z bramką
 Zigbee. W aplikacji: karta „Szklarnia” na końcu zakładki Rośliny i strona szklarni.
+**Od 30.11:** wykres i powiadomienia na telefon (za zimno / za gorąco / za sucho / za wilgotno).
+
+**Wnioski z pierwszych dób (28–30.11):** temperatura dobra (noc ok. 19 °C, dzień przy lampie
+20,5–22 °C). Wilgotność tylko 45–60%, bo szklarnia jest nieszczelna — po podlaniu w godzinę wraca
+do poziomu kuchni. **Do wschodów przykryj doniczki folią spożywczą** (nie dotyka lampy) i spryskuj
+wierzch ziemi zamiast częściej podlewać.
 
 **Gdzie stoi:** w kuchni, na parapecie nad kaloryferem, skośną szybą do pokoju; z lewej słoik,
 z prawej storczyk. Lampa jest przykręcona pod płaskim dachem z tyłu, kabel schodzi tylnym
@@ -97,9 +103,23 @@ torem** z `szklarnia.json` — nie dopisuj go do `TUYA_DEVICE_IDS` ani do `rosli
 się pokojem z alarmami wilgotności (w zamkniętej szklarni 90–100% to norma).
 
 **W aplikacji:** zakładka Rośliny → karta „Szklarnia” (temperatura, wilgotność, czy lampa świeci
-według harmonogramu, dzień od posadzenia) → strona z uwagami: za zimno (< 15 °C od godziny),
-za gorąco (> 32 °C od godziny), szyby parują (≥ 95% od 6 godzin), słaba bateria (≤ 20%), czujnik
-milczy (od 3 godzin). Cisza od 6 godzin i słaba bateria trafiają też do zgłoszenia watchdoga.
+według harmonogramu, dzień od posadzenia) → strona z wykresem (Doba / 7 dni) i uwagami:
+
+| Uwaga | Kiedy | Na telefon |
+|---|---|---|
+| za zimno | < 16 °C od godziny | tak |
+| za gorąco | > 30 °C od godziny | tak |
+| za sucho | przed wschodami < 40%, po wschodach < 35% — od 3 godzin | tak |
+| za wilgotno | po wschodach ≥ 90% od 6 godzin | tak |
+| szyby parują | przed wschodami ≥ 95% od 6 godzin (tak ma być) | nie |
+| słaba bateria / czujnik milczy | ≤ 20% / od 3 godzin | nie — watchdog (cisza od 6 godzin) |
+
+Powiadomienia włącza i wyłącza przełącznik „Szklarnia” w zakładce Powiadomienia (osobno na każdym
+telefonie); w ciszy nocnej czekają do rana i wychodzą tylko, jeśli problem trwa.
+
+**Gdy wzejdzie:** na stronie szklarni przełącz „Wzeszło” (potrzebny klucz dostępu z zakładki
+Powiadomienia). Od następnej zbiórki działa „za wilgotno” i niższy próg „za sucho”. Wtedy zdejmij
+folię z doniczek i uchylaj przednią szybę.
 
 **Co widzi Tuya** (przebieg „Pokaż urządzenia w Tuya”, 28.11 19:37 UTC):
 

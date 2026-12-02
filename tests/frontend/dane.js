@@ -68,7 +68,7 @@ const kodyCzujnika = () => ({
  *   bezRoslin       nazwy roślin, których nie ma w stan.json (kolektor pominął je po błędzie obliczeń)
  *   stareRosliny    stan.json roślin bez pól z kontraktu 2.3 (sprzed zmiany kolektora)
  *   nazwy           {id: nazwa} — inna nazwa czujnika w Tuya (np. skrót „WC”)
- *   powDom, powRosliny  zawartość plików powiadomień (null → brak pliku)
+ *   powDom, powRosliny, powSzklarnia  zawartość plików powiadomień (null → brak pliku)
  *   szklarnia       brak → brak data/szklarnia/stan.json (jak przed 28.11); obiekt → pola stanu szklarni scalane
  *                   z domyślnymi (21,5 °C, 45%, bateria 100%, odczyt 20 min przed zbiórką, lampa 9:00–21:00, pokój
  *                   Kuchnia), np. {uwagi: [...]}; 'zly' → zepsuty JSON; szklarniaGora — pola wierzchu (blad, updated)
@@ -190,6 +190,7 @@ function zbuduj(o = {}) {
   }
   if (o.powDom) pliki['data/dom/powiadomienia.json'] = JSON.stringify(o.powDom);
   if (o.powRosliny) pliki['data/rosliny/powiadomienia.json'] = JSON.stringify(o.powRosliny);
+  if (o.powSzklarnia) pliki['data/szklarnia/powiadomienia.json'] = JSON.stringify(o.powSzklarnia);
   return pliki;
 }
 

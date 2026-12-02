@@ -1,10 +1,11 @@
 {
-  "updated": "2026-11-28T20:01:27Z",
+  "updated": "2026-12-02T09:01:29Z",
   "months": [
     "2026-08",
     "2026-09",
     "2026-10",
-    "2026-11"
+    "2026-11",
+    "2026-12"
   ],
   "daily": "dzienne.csv",
   "weather": "pogoda.json",
@@ -61,7 +62,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2026-11-28T20:01:20Z"
+      "pobrane_do": "2026-12-02T09:01:21Z"
     },
     "bf7e2a70935af7de78mjqt": {
       "name": "Sypialnia",
@@ -82,7 +83,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2026-11-28T20:01:20Z"
+      "pobrane_do": "2026-12-02T09:01:21Z"
     },
     "bf5741c97c96fa85b1d7do": {
       "name": "Kuchnia",
@@ -103,7 +104,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2026-11-28T20:01:20Z"
+      "pobrane_do": "2026-12-02T09:01:21Z"
     },
     "bf43cf664d6644420axva3": {
       "name": "Salon",
@@ -124,7 +125,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2026-11-28T20:01:20Z"
+      "pobrane_do": "2026-12-02T09:01:21Z"
     },
     "zewnatrz": {
       "name": "Na zewnątrz",

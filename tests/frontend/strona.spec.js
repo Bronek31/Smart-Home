@@ -779,8 +779,8 @@ test.describe('powiadomienia: ustawienia telefonów przez API GitHuba (D11)', ()
     const { bledy } = await otworz(page, {}, { hash: '#powiadomienia' });
     await expect(page.locator('#polacz')).toBeVisible();
     const sw = page.locator('[data-ust]');
-    expect(await sw.count()).toBe(8);
-    for (let i = 0; i < 8; i++) await expect(sw.nth(i)).toBeDisabled();
+    expect(await sw.count()).toBe(9);   // od 30.11 także „Szklarnia”
+    for (let i = 0; i < 9; i++) await expect(sw.nth(i)).toBeDisabled();
     await expect(page.locator('[data-godz="od"]')).toBeDisabled();
     expect(zap).toEqual([]);
     expect(bledy).toEqual([]);
@@ -834,7 +834,7 @@ test.describe('powiadomienia: ustawienia telefonów przez API GitHuba (D11)', ()
     expect(p.sciezka).toBe(`${ZM}/POWIADOMIENIA_ANDROID`);
     const cialo = JSON.parse(p.cialo);
     expect(cialo.name).toBe('POWIADOMIENIA_ANDROID');
-    expect(cialo.value).toBe('{"przewietrz":true,"okno":false,"czujniki":true,"podlej":true,"przestaw":true,"czujnik":true,"podsumowanie":false,"cisza":true,"od":21,"do":8}');
+    expect(cialo.value).toBe('{"przewietrz":true,"okno":false,"czujniki":true,"podlej":true,"przestaw":true,"czujnik":true,"szklarnia":true,"podsumowanie":false,"cisza":true,"od":21,"do":8}');
     // godzina ciszy
     await page.selectOption('[data-godz="od"]', '23');
     await expect(page.locator('.godz-w').first()).toContainText('23:00');
@@ -1040,6 +1040,93 @@ test.describe('szklarnia (28.11)', () => {
     await expect(karta(page).locator('.rk-s')).toHaveText('Czujnik milczy');
     await karta(page).click();
     await expect(page.locator('.strona:not(.sasiad) .powody')).toContainText('Ostatni odczyt 5');
+    expect(bledy).toEqual([]);
+  });
+
+  /* 30.11: wykres, progi z kolektora, etap „Wzeszło” i powiadomienia szklarni */
+  const szereg = (n, temp, wilg) => ({ od: iso(oGodzinie(10) - (n - 1) * GODZ), krok_min: 60,
+    temp: Array(n).fill(temp), wilg: Array(n).fill(wilg) });
+
+  test('wykres Doba / 7 dni z serii stan.json, pas „bez uwag” z progów kolektora', async ({ page }) => {
+    const { bledy } = await otworzSz(page, { szklarnia: { szereg: szereg(60, 20.5, 52),
+      progi: { zimno: 16, goraco: 30, sucho: 40 }, etap: 'kielkowanie' } }, '#szklarnia');
+    const s = page.locator('.strona:not(.sasiad)');
+    await expect(s.locator('[data-wyk-strony] svg')).toHaveCount(1);
+    await expect(s.locator('.wyk-karta .leg')).toContainText('16–30°: bez uwag');
+    await expect(s.locator('[data-seg="wyk.zakres"]')).toHaveCount(2);   // bez „30 dni” — szereg ma 7 dni
+    await s.locator('[data-seg="wyk.zakres"][data-w="7dni"]').click();
+    await expect(s.locator('[data-seg="wyk.zakres"][data-w="7dni"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(s.locator('[data-wyk-strony] svg')).toHaveCount(1);
+    await s.locator('[data-seg="wyk.miara"][data-w="wilg"]').click();
+    const s2 = page.locator('.strona:not(.sasiad)');
+    await expect(s2.locator('.wyk-karta .leg')).toContainText('od 40%: bez uwag');
+    await expect(s2.locator('.wyk-karta .wyk-w')).toContainText('45');   // ostatni odczyt, nie średnia godziny
+    expect(bledy).toEqual([]);
+  });
+
+  test('etap: bez klucza przełącznik wyłączony z podpowiedzią; po wschodach zaznaczony z datą i progiem', async ({ page }) => {
+    const { bledy } = await otworzSz(page, {}, '#szklarnia');
+    const p = page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]');
+    await expect(p).toHaveAttribute('aria-checked', 'false');
+    await expect(p).toBeDisabled();
+    expect(await tekstStrony(page)).toContain('połącz klucz dostępu w zakładce Powiadomienia');
+    expect(await tekstStrony(page)).toContain('przykryć folią');
+    await podmien(page, { teraz: oGodzinie(10), szklarnia: { etap: 'siewki', wzeszlo: '2026-11-27',
+      progi: { zimno: 16, goraco: 30, sucho: 35, wilgotno: 90 } } }, '#szklarnia');
+    const p2 = page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]');
+    await expect(p2).toHaveAttribute('aria-checked', 'true');
+    await expect(p2).toContainText('od 27.11');
+    await expect(p2).toContainText('90%');
+    expect(await tekstStrony(page)).toContain('siewki nie lubią zaduchu');
+    expect(bledy).toEqual([]);
+  });
+
+  test('Wzeszło: PATCH zmiennej SZKLARNIA (404 → POST), dopisek do zbiórki, po zbiórce znika', async ({ page }) => {
+    const ZMS = 'https://api.github.com/repos/Bronek31/Smart-Home/actions/variables';
+    const zap = [];
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    await page.route('https://api.github.com/**', async (r) => {
+      const req = r.request();
+      if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      zap.push({ metoda: req.method(), url: req.url(), cialo: req.postData() });
+      // PATCH na zmienną, której jeszcze nie ma → 404, wtedy POST ją zakłada
+      return r.fulfill({ status: req.method() === 'POST' ? 201 : 404, headers: cors, contentType: 'application/json', body: '{}' });
+    });
+    await page.addInitScript(() => localStorage.setItem('sh.klucz', JSON.stringify('github_pat_test')));
+    const { bledy } = await otworzSz(page, {}, '#szklarnia');
+    const p = page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]');
+    await expect(p).toBeEnabled();
+    await p.click();
+    await expect(page.locator('#toast')).toContainText('wzeszło');
+    const patch = zap.find((z) => z.metoda === 'PATCH'), post = zap.find((z) => z.metoda === 'POST');
+    expect(patch.url).toBe(`${ZMS}/SZKLARNIA`);
+    expect(post.url).toBe(ZMS);
+    expect(JSON.parse(post.cialo)).toEqual({ name: 'SZKLARNIA', value: '{"wzeszlo":"2026-11-28"}' });
+    await expect(page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]')).toHaveAttribute('aria-checked', 'true');
+    expect(await tekstStrony(page)).toContain('zadziała od następnej zbiórki');
+    await podmien(page, { teraz: oGodzinie(10), szklarnia: { etap: 'siewki', wzeszlo: '2026-11-28',
+      progi: { zimno: 16, goraco: 30, sucho: 35, wilgotno: 90 } } }, '#szklarnia');
+    await expect(page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]')).toHaveAttribute('aria-checked', 'true');
+    expect(await tekstStrony(page)).not.toContain('zadziała od następnej zbiórki');
+    expect(bledy).toEqual([]);
+  });
+
+  test('uwaga „za sucho” z kolektora: linia stanu karty', async ({ page }) => {
+    const tekst = 'Wilgotność 37%, od 3 godzin poniżej 40%. Spryskaj wierzch ziemi; do wschodów przykryj doniczki folią.';
+    const { bledy } = await otworzSz(page, { szklarnia: { uwagi: [{ rodzaj: 'sucho', pilne: true, tekst }] } });
+    await expect(karta(page).locator('.rk-s')).toHaveText('Za sucho');
+    await karta(page).click();
+    await expect(page.locator('.strona:not(.sasiad) .powody')).toContainText(tekst);
+    expect(bledy).toEqual([]);
+  });
+
+  test('Powiadomienia: przełącznik „Szklarnia” i wpis szklarni w „Ostatnich”', async ({ page }) => {
+    const powSzklarnia = { tryb: 'wlaczone', historia: [{ id: 'sz1', ts: iso(oGodzinie(10) - GODZ), przebieg: '1-1',
+      regula: 'szklarnia', rodzaj: 'zimno', tytul: 'Szklarnia: za zimno', tresc: '15,0 °C', tag: 'szklarnia-zimno',
+      url: '#szklarnia', na_sucho: false, telefony: ['android'] }] };
+    const { bledy } = await otworzSz(page, { powSzklarnia }, '#powiadomienia');
+    await expect(page.locator('[data-ust="szklarnia"]')).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('#pw-ostatnie')).toContainText('Szklarnia: za zimno');
     expect(bledy).toEqual([]);
   });
 

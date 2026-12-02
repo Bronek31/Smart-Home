@@ -7,40 +7,67 @@ granica wilgotności, średnia mieszkania) dawałyby same fałszywe alarmy. Dlat
 nie jest w TUYA_DEVICE_IDS ani w rosliny.json, tylko w szklarnia.json, a kolektor zbiera
 go osobnym torem (fetch.zbierz_szklarnie) do data/szklarnia/.
 
-Tu są tylko obliczenia: konfiguracja, przerzedzenie i stan dla strony. Pobieranie,
-kursory i zapis plików robi fetch.py.
+Tu są tylko obliczenia: konfiguracja, przerzedzenie, stan dla strony i plan powiadomień.
+Pobieranie, kursory i zapis plików robi fetch.py.
+
+Etap: „kielkowanie” do wschodów, „siewki” od dnia wpisanego w zmiennej repozytorium
+SZKLARNIA ({"wzeszlo": "RRRR-MM-DD"}), którą zapisuje przełącznik „Wzeszło” na stronie
+szklarni. Przed wschodami wysoka wilgotność jest dobra, po wschodach długie ≥ 90% sprzyja
+zgniliźnie siewek — dlatego progi wilgotności zależą od etapu (właściciel, 30.11).
 
 Uwagi na karcie (każda z własnym rodzajem, żeby strona mogła dobrać ikonę):
   zimno     — od godziny poniżej ZA_ZIMNO_C: bazylia i pomidor stają, kiełkowanie zwalnia;
   goraco    — od godziny powyżej ZA_GORACO_C: zamknięta szyba, lampa i kaloryfer pod parapetem
               (kaloryfera nie zakręcamy — patrz KONTEKST, wilgoć w kuchni), więc rada to uchylić szybę;
-  wilgotno  — od 6 godzin co najmniej WILGOTNO_PROC: szyby parują; rada na po wschodach;
+  sucho     — od 3 godzin poniżej SUCHO[etap]: wierzch ziemi przesycha (szklarnia jest nieszczelna,
+              28–30.11 trzymała tylko 5–12 pkt ponad kuchnię);
+  wilgotno  — po wschodach od 6 godzin co najmniej WILGOTNO_SIEWKI;
+  paruje    — przed wschodami od 6 godzin co najmniej PARUJE_PROC: tak ma być, sama informacja;
   bateria   — najwyżej BATERIA_SLABA_PROC;
   czujnik   — brak odczytu od CISZA_EKRANU_MS (jak „Czujnik milczy” na ekranie, D5).
-Do watchdoga (`do_zgloszenia`) idą tylko cisza od CISZA_ZGLOSZENIA_MS i słaba bateria —
-temperatura to rada na karcie, nie awaria.
+Na telefon (zaplanuj_powiadomienia) idą tylko ALARMY — z tą samą treścią co na karcie (D1).
+Do watchdoga (`do_zgloszenia`) idą tylko cisza od CISZA_ZGLOSZENIA_MS i słaba bateria.
 """
 
 from __future__ import annotations
 
 import json
 import re
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 
 import rosliny
+import telefony
 from rosliny import GODZ, iso, punkty, szereg_godzinowy
 
 RODZAJE = ("temp", "wilg", "bateria")
 LICZBOWE = ("temp", "wilg")
 
-ZA_ZIMNO_C = 15.0
-ZA_GORACO_C = 32.0
-WILGOTNO_PROC = 95.0
+# Progi na kartę i na telefon — jedno miejsce (D1), strona czyta je ze stan.json („progi”).
+ZA_ZIMNO_C = 16.0
+ZA_GORACO_C = 30.0
+SUCHO = {"kielkowanie": 40.0, "siewki": 35.0}
+WILGOTNO_SIEWKI = 90.0
+PARUJE_PROC = 95.0
 BATERIA_SLABA_PROC = 20.0
 TRWA_TEMP_MS = GODZ
+TRWA_SUCHO_MS = 3 * GODZ
 TRWA_WILG_MS = 6 * GODZ
 CISZA_EKRANU_MS = 3 * GODZ
 CISZA_ZGLOSZENIA_MS = 6 * GODZ
-GODZIN_SZEREGU = 72
+GODZIN_SZEREGU = 7 * 24
+ETAPY = ("kielkowanie", "siewki")
+
+# Powiadomienia: rodzaje uwag, które idą na telefon, i zapas, o jaki wartość musi wrócić,
+# żeby epizod się skończył — bez niego wilgotność krążąca wokół 40% w nocy dawałaby
+# alarm co kilka godzin. Podlanie (skok o 15–20 pkt) kończy „za sucho”, i dobrze.
+ALARMY = ("zimno", "goraco", "sucho", "wilgotno")
+ZAPAS_KONCA = {"zimno": 1.0, "goraco": 1.0, "sucho": 5.0, "wilgotno": 5.0}
+MAKS_NA_DOBE = 2                   # na rodzaj, na lokalną dobę, bez dostarczeń odłożonych
+DNI_HISTORII = 60
+DOBA = 24 * GODZ
+TYTULY = {"zimno": "Szklarnia: za zimno", "goraco": "Szklarnia: za gorąco",
+          "sucho": "Szklarnia: za sucho", "wilgotno": "Szklarnia: za wilgotno"}
 # Martwa strefa przerzedzania: czujnik szklarni wysyła 16 wpisów na godzinę (28.11),
 # a różnice 0,1 °C i 0,1% nic nie wnoszą do karty ani wykresu.
 MARTWA_STREFA = {"temp": 0.2, "wilg": 1.0}
@@ -99,10 +126,33 @@ def martwa_strefa(konf: dict) -> dict[tuple[str, str], float]:
 
 def _caly_czas(pkt: list[tuple[int, float]], od_ms: int, do_ms: int, warunek) -> bool:
     """Seria przez całe okno spełnia warunek: odczyt sprzed okna (wartość trzymana na
-    początku) i każdy w oknie. Bez odczytu sprzed okna nie wiadomo, od kiedy trwa."""
+    początku) i każdy w oknie. Bez odczytu sprzed okna nie wiadomo, od kiedy trwa.
+
+    Okno bez odczytu to wartość trzymana: czujnik wysyła tylko przy zmianie, a przerzedzenie
+    (martwa strefa 0,2 °C) zostawia stałą temperaturę co 90 min — 28–30.11 godzinne okna bez
+    odczytu były codziennie, więc stałe 15 °C nigdy nie dałoby „za zimno”. Nieświeżych danych
+    pilnuje cisza (CISZA_EKRANU_MS), która wyłącza wszystkie reguły."""
     przed = [v for t, v in pkt if t <= od_ms]
     w_oknie = [v for t, v in pkt if od_ms < t <= do_ms]
-    return bool(przed) and bool(w_oknie) and warunek(przed[-1]) and all(warunek(v) for v in w_oknie)
+    return bool(przed) and warunek(przed[-1]) and all(warunek(v) for v in w_oknie)
+
+
+def wzeszlo_z_env(tekst) -> str | None:
+    """Zmienna repozytorium SZKLARNIA → data wschodów (RRRR-MM-DD) albo None. Nie rzuca:
+    zmienną zapisuje aplikacja, a może ją zepsuć ręczna edycja na GitHubie."""
+    if not isinstance(tekst, str) or not tekst.strip():
+        return None
+    try:
+        dane = json.loads(tekst)
+    except (ValueError, RecursionError):
+        return None
+    w = dane.get("wzeszlo") if isinstance(dane, dict) else None
+    if not isinstance(w, str):
+        return None
+    try:
+        return date.fromisoformat(w).isoformat() if re.fullmatch(r"\d{4}-\d{2}-\d{2}", w) else None
+    except ValueError:
+        return None
 
 
 def _zakres(pkt: list[tuple[int, float]], od_ms: int, do_ms: int) -> list[float] | None:
@@ -114,9 +164,12 @@ def _liczba_pl(x: float) -> str:
     return f"{x:.1f}".replace(".", ",")
 
 
-def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int) -> dict:
-    """Stan dla strony i dla watchdoga z przerzedzonych wierszy CSV jednego czujnika."""
+def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int, wzeszlo: str | None = None) -> dict:
+    """Stan dla strony, dla watchdoga i dla planu powiadomień z przerzedzonych wierszy CSV
+    jednego czujnika. `wzeszlo` — data wschodów ze zmiennej SZKLARNIA (None: kiełkowanie)."""
     dev, kody = konf["czujnik"], konf["kody"]
+    etap = "siewki" if wzeszlo else "kielkowanie"
+    sucho = SUCHO[etap]
     pkt = {r: punkty(wiersze, dev, kody[r]) for r in LICZBOWE}
     pkt = {r: [(t, v) for t, v in p if t <= teraz_ms] for r, p in pkt.items()}
     bat = None
@@ -139,17 +192,28 @@ def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int) -> dict:
         if ostatni_ms is not None and teraz_ms - ostatni_ms >= CISZA_ZGLOSZENIA_MS:
             do_zgloszenia.append(f"czujnik milczy od {iso(ostatni_ms)}")
     else:
-        t = pkt["temp"]
+        t, w = pkt["temp"], pkt["wilg"]
         if _caly_czas(t, teraz_ms - TRWA_TEMP_MS, teraz_ms, lambda v: v < ZA_ZIMNO_C):
             uwagi.append({"rodzaj": "zimno", "pilne": True,
-                          "tekst": f"Od godziny poniżej {ZA_ZIMNO_C:.0f} °C ({_liczba_pl(t[-1][1])} °C). "
-                                   "Zamknij przednią szybę i sprawdź, czy okno nad nią nie jest uchylone."})
+                          "tekst": f"{_liczba_pl(t[-1][1])} °C, od ponad godziny poniżej {ZA_ZIMNO_C:.0f} °C. "
+                                   "Zamknij przednią szybę i sprawdź, czy okno nad szklarnią nie jest uchylone."})
         elif _caly_czas(t, teraz_ms - TRWA_TEMP_MS, teraz_ms, lambda v: v > ZA_GORACO_C):
             uwagi.append({"rodzaj": "goraco", "pilne": True,
-                          "tekst": f"Od godziny powyżej {ZA_GORACO_C:.0f} °C ({_liczba_pl(t[-1][1])} °C). "
+                          "tekst": f"{_liczba_pl(t[-1][1])} °C, od ponad godziny powyżej {ZA_GORACO_C:.0f} °C. "
                                    "Uchyl przednią szybę na podpórce."})
-        if _caly_czas(pkt["wilg"], teraz_ms - TRWA_WILG_MS, teraz_ms, lambda v: v >= WILGOTNO_PROC):
-            uwagi.append({"rodzaj": "wilgotno", "pilne": False,
+        if _caly_czas(w, teraz_ms - TRWA_SUCHO_MS, teraz_ms, lambda v: v < sucho):
+            rada = ("Spryskaj wierzch ziemi; do wschodów przykryj doniczki folią."
+                    if etap == "kielkowanie" else "Spryskaj ziemię wokół siewek, nie liście.")
+            uwagi.append({"rodzaj": "sucho", "pilne": True,
+                          "tekst": f"Wilgotność {w[-1][1]:.0f}%, od 3 godzin poniżej {sucho:.0f}%. {rada}"})
+        elif etap == "siewki" and _caly_czas(w, teraz_ms - TRWA_WILG_MS, teraz_ms,
+                                             lambda v: v >= WILGOTNO_SIEWKI):
+            uwagi.append({"rodzaj": "wilgotno", "pilne": True,
+                          "tekst": f"Wilgotność {w[-1][1]:.0f}%, od 6 godzin co najmniej {WILGOTNO_SIEWKI:.0f}%. "
+                                   "Uchyl przednią szybę na podpórce — siewki w zaduchu gniją."})
+        elif etap == "kielkowanie" and _caly_czas(w, teraz_ms - TRWA_WILG_MS, teraz_ms,
+                                                   lambda v: v >= PARUJE_PROC):
+            uwagi.append({"rodzaj": "paruje", "pilne": False,
                           "tekst": "Od 6 godzin szyby parują. Do wschodów tak ma być; "
                                    "gdy rośliny wzejdą, uchylaj przednią szybę."})
     if bat and bat[1] <= BATERIA_SLABA_PROC:
@@ -159,12 +223,18 @@ def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int) -> dict:
 
     od_szeregu = teraz_ms - GODZIN_SZEREGU * GODZ
     od_szeregu -= od_szeregu % GODZ
+    progi = {"zimno": ZA_ZIMNO_C, "goraco": ZA_GORACO_C, "sucho": sucho}
+    if etap == "siewki":
+        progi["wilgotno"] = WILGOTNO_SIEWKI
     return {
         "nazwa": konf["nazwa"],
         "czujnik": dev,
         "pokoj": konf.get("pokoj"),
         "od": konf.get("od"),
         "lampa": konf.get("lampa"),
+        "etap": etap,
+        "wzeszlo": wzeszlo,
+        "progi": progi,
         "ostatnie": ostatnie,
         "doba": {r: _zakres(p, teraz_ms - 24 * GODZ, teraz_ms) for r, p in pkt.items()},
         "szereg": {"od": iso(od_szeregu), "krok_min": 60,
@@ -172,3 +242,173 @@ def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int) -> dict:
         "uwagi": uwagi,
         "do_zgloszenia": do_zgloszenia,
     }
+
+
+# ---------------------------------------------------------------- powiadomienia
+
+def _ms(tekst) -> int | None:
+    return rosliny._ms(tekst) if isinstance(tekst, str) else None
+
+
+def _epizod(wartosc) -> dict | None:
+    if not isinstance(wartosc, dict) or not isinstance(wartosc.get("od"), str):
+        return None
+    return {k: (wartosc.get(k) if isinstance(wartosc.get(k), str) else None)
+            for k in ("od", "wyslano", "na_sucho")}
+
+
+def _ustawienia(ustawienia) -> dict:
+    """Jak dom._ustawienia: None, brak telefonu albo zła wartość pola to telefony.DOMYSLNE."""
+    zrodlo = ustawienia if isinstance(ustawienia, dict) else {}
+    wynik = {}
+    for t in telefony.TELEFONY:
+        u = zrodlo.get(t)
+        try:
+            wynik[t] = telefony.ustawienia_telefonu(json.dumps(u)) if isinstance(u, dict) else dict(telefony.DOMYSLNE)
+        except (TypeError, ValueError):
+            wynik[t] = dict(telefony.DOMYSLNE)
+    return wynik
+
+
+def _wrocilo(rodzaj: str, stan: dict) -> bool:
+    """Czy ostatni odczyt wrócił za próg z zapasem ZAPAS_KONCA — dopiero to kończy epizod.
+    Bez progu (np. „wilgotno” po cofnięciu etapu) — tak, bo reguły już nie ma; bez odczytu — nie."""
+    progi = stan.get("progi") if isinstance(stan.get("progi"), dict) else {}
+    prog = progi.get(rodzaj)
+    if not isinstance(prog, (int, float)):
+        return True
+    ostatnie = stan.get("ostatnie") if isinstance(stan.get("ostatnie"), dict) else {}
+    pole = ostatnie.get("temp" if rodzaj in ("zimno", "goraco") else "wilg")
+    v = pole.get("v") if isinstance(pole, dict) else None
+    if not isinstance(v, (int, float)):
+        return False
+    if rodzaj in ("zimno", "sucho"):
+        return v >= prog + ZAPAS_KONCA[rodzaj]
+    return v <= prog - ZAPAS_KONCA[rodzaj]
+
+
+def zaplanuj_powiadomienia(stan: dict | None, poprzednie: dict | None, teraz_ms: int, strefa: ZoneInfo,
+                           tryb: str, przebieg: str, ustawienia: dict | None = None) -> dict:
+    """Zwraca NOWĄ zawartość data/szklarnia/powiadomienia.json — wzorem dom.zaplanuj_powiadomienia.
+
+    `stan` — wynik stan_szklarni() z tego przebiegu (None: szklarni nie ma albo stan się nie
+    policzył — wtedy epizody stoją bez zmian), reszta jak w dom.py. Bez zmian w stanie
+    wynik jest ten sam, więc plik nie zmienia się co przebieg.
+
+    - Epizod rodzaju z ALARMY zaczyna się, gdy uwaga pojawi się na karcie, a kończy, gdy
+      jej nie ma i ostatni odczyt wrócił za próg z zapasem (_wrocilo). Czujnik milczy — epizody
+      stoją.
+    - Jedna wysyłka na epizod, najwyżej MAKS_NA_DOBE na rodzaj na lokalną dobę, treść = tekst
+      uwagi z karty (D1). Przełącznik „szklarnia” w ustawieniach telefonu.
+    - Wspólna noc wszystkich telefonów: nic nie wychodzi, epizod czeka i idzie rano, jeśli
+      trwa. Telefon w ciszy (drugi nie): pozycja w kolejce, rano sprawdzona na świeżym stanie.
+    - Na sucho: te same decyzje, wpisy `na_sucho: true`, w stanie znacznik `na_sucho`.
+    """
+    na_sucho = tryb != "wlaczone"
+    tryb = "na-sucho" if na_sucho else "wlaczone"
+    poprz = poprzednie if isinstance(poprzednie, dict) else {}
+    ust = _ustawienia(ustawienia)
+    lokalnie = datetime.fromtimestamp(teraz_ms / 1000, strefa)
+    dzis = lokalnie.date()
+    noc = telefony.noc_wszystkich(ust, lokalnie)
+    teraz_iso = iso(teraz_ms)
+    znacznik = "na_sucho" if na_sucho else "wyslano"
+
+    historia = []
+    for w in poprz.get("historia") if isinstance(poprz.get("historia"), list) else []:
+        ts = _ms(w.get("ts")) if isinstance(w, dict) else None
+        if ts is not None and teraz_ms - ts <= DNI_HISTORII * DOBA:
+            historia.append(w)
+
+    if na_sucho:
+        wlaczone_od = None
+    elif poprz.get("tryb") == "wlaczone" and isinstance(poprz.get("wlaczone_od"), str):
+        wlaczone_od = poprz["wlaczone_od"]
+    else:
+        wlaczone_od = teraz_iso
+
+    def wyslane(ep: dict | None) -> bool:
+        # na sucho liczą się oba znaczniki, po włączeniu tylko prawdziwe wysyłki
+        return bool(ep and (ep.get("wyslano") or (na_sucho and ep.get("na_sucho"))))
+
+    def dzis_wyslane(rodzaj: str) -> int:
+        n = 0
+        for w in historia:
+            if (w.get("regula") == "szklarnia" and w.get("rodzaj") == rodzaj and not w.get("odlozone")
+                    and (na_sucho or w.get("na_sucho") is False)
+                    and datetime.fromtimestamp(_ms(w["ts"]) / 1000, strefa).date() == dzis):
+                n += 1
+        return n
+
+    stare = poprz.get("stan_regul") if isinstance(poprz.get("stan_regul"), dict) else {}
+    stan_regul = {r: e for r in ALARMY if (e := _epizod(stare.get(r)))}
+    uwagi: dict[str, str] = {}
+    if isinstance(stan, dict):
+        for u in stan.get("uwagi") if isinstance(stan.get("uwagi"), list) else []:
+            if isinstance(u, dict) and isinstance(u.get("rodzaj"), str) and isinstance(u.get("tekst"), str):
+                uwagi.setdefault(u["rodzaj"], u["tekst"])
+    swiezy = isinstance(stan, dict) and "czujnik" not in uwagi
+
+    do_wyslania = []
+    if swiezy:
+        for r in ALARMY:
+            ep = stan_regul.get(r)
+            if r in uwagi:
+                ep = ep or {"od": teraz_iso, "wyslano": None, "na_sucho": None}
+                if not wyslane(ep) and not noc and dzis_wyslane(r) < MAKS_NA_DOBE:
+                    do_wyslania.append(r)
+                stan_regul[r] = ep
+            elif ep and _wrocilo(r, stan):
+                del stan_regul[r]
+
+    tel = telefony.stan_telefonow(poprz.get("telefony"))
+    for t in telefony.TELEFONY:
+        tel[t]["odlozone"] = telefony.przytnij_odlozone(tel[t]["odlozone"], teraz_ms, _ms)
+
+    zajete = {w.get("id") for w in historia if isinstance(w.get("id"), str)}
+
+    def wpis(rodzaj: str, komu: list[str], odlozone: bool = False) -> dict:
+        baza = (datetime.fromtimestamp(teraz_ms / 1000, timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+                + "-szklarnia-" + rodzaj)
+        ident, n = baza, 1
+        while ident in zajete:           # „Re-run” w tej samej sekundzie
+            n += 1
+            ident = f"{baza}-{n}"
+        zajete.add(ident)
+        w = {"id": ident, "ts": teraz_iso, "przebieg": str(przebieg), "regula": "szklarnia", "rodzaj": rodzaj,
+             "tytul": TYTULY[rodzaj], "tresc": uwagi[rodzaj], "tag": "szklarnia-" + rodzaj,
+             "url": "#szklarnia", "na_sucho": na_sucho, "telefony": komu}
+        if odlozone:
+            w["odlozone"] = True
+        return w
+
+    swieze, komu_swieze = [], {}
+    for r in do_wyslania:
+        komu, odloz = telefony.adresaci("szklarnia", ust, lokalnie)
+        swieze.append(wpis(r, komu))
+        komu_swieze[r] = komu
+        stan_regul[r][znacznik] = teraz_iso
+        telefony.odloz(tel, odloz, {"regula": "szklarnia", "obiekt": r, "ts": teraz_iso})
+
+    # Odłożone: pierwszy przebieg po końcu ciszy telefonu, tylko to, co dalej jest na karcie.
+    # Kolejka czyści się w tym samym wyniku („co najwyżej raz”, jak w dom.py). Bez świeżego
+    # stanu (czujnik milczy) kolejka czeka — jej pozycje i tak wygasają po dobie.
+    dostarczone: list[dict] = []
+    for t in telefony.TELEFONY:
+        u = ust[t]
+        if not swiezy or telefony.w_ciszy(u, lokalnie) or not tel[t]["odlozone"]:
+            continue
+        for poz in tel[t]["odlozone"]:
+            r = poz.get("obiekt")
+            if (poz.get("regula") != "szklarnia" or r not in ALARMY or r not in uwagi or not u.get("szklarnia")
+                    or t in komu_swieze.get(r, [])):
+                continue
+            para = next((d for d in dostarczone if d["rodzaj"] == r), None)
+            if para is None:
+                dostarczone.append(wpis(r, [t], odlozone=True))
+            elif t not in para["telefony"]:
+                para["telefony"].append(t)
+        tel[t]["odlozone"] = []
+
+    return {"tryb": tryb, "wlaczone_od": wlaczone_od, "historia": historia + dostarczone + swieze,
+            "stan_regul": stan_regul, "telefony": tel}
