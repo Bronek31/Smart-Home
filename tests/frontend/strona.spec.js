@@ -982,6 +982,39 @@ test.describe('szklarnia (28.11)', () => {
     return otworz(page, { teraz, szklarnia: {}, ...opcje }, { hash });
   }
   const karta = (page) => page.locator('#v-rosliny .rk.sz');
+  /* stan.json z listą „rosliny” tak, jak ją pisze szklarnia.py (gatunki z szklarnia.GATUNKI) */
+  const ROSLINY_SZ = [
+    { gatunek: 'bazylia', nazwa: 'Bazylia', wschody: [5, 14], dalej: 'liście do zrywania po 6–8 tygodniach' },
+    { gatunek: 'cebula', nazwa: 'Cebula', wschody: [3, 10], dalej: 'z cebulek; szczypior ścinaj przy ok. 15 cm, odrasta' },
+    { gatunek: 'melisa', nazwa: 'Melisa', wschody: [10, 21], dalej: 'kiełkuje na świetle, nie przysypuj; liście po ok. 2 miesiącach' },
+  ];
+
+  test('„Co rośnie”: każda roślina z terminem wschodów od posadzenia; po „Wzeszło” bez terminów', async ({ page }) => {
+    // posadzone 4 doby przed chwilą testu → dzień 5: cebula w oknie (3–10), bazylia też (5–14), melisa za wcześnie
+    const od = iso(oGodzinie(10) - 4 * DOBA);
+    const { bledy } = await otworzSz(page, { szklarnia: { od, rosliny: ROSLINY_SZ } }, '#szklarnia');
+    const sek = page.locator('.strona:not(.sasiad) .sekcja', { hasText: 'Co rośnie' });
+    await expect(sek.locator('.sekcja-pop')).toHaveText('dzień 5');
+    await expect(sek.locator('.wiersz')).toHaveCount(3);
+    await expect(sek.locator('.wiersz').nth(0)).toContainText('Bazylia');
+    await expect(sek.locator('.wiersz').nth(0).locator('.wiersz-w')).toHaveText(/dzień 5–14\s*pora wschodów/);
+    await expect(sek.locator('.wiersz').nth(1).locator('.wiersz-w')).toHaveText(/dzień 3–10\s*pora wschodów/);
+    await expect(sek.locator('.wiersz').nth(2).locator('.wiersz-w')).toHaveText(/dzień 10–21\s*jeszcze za wcześnie/);
+    await expect(sek).toContainText('to kalendarz, nie pomiar');
+    await podmien(page, { teraz: oGodzinie(10), szklarnia: { od, rosliny: ROSLINY_SZ, etap: 'siewki', wzeszlo: '2026-11-27' } }, '#szklarnia');
+    const sek2 = page.locator('.strona:not(.sasiad) .sekcja', { hasText: 'Co rośnie' });
+    await expect(sek2.locator('.wiersz')).toHaveCount(3);
+    await expect(sek2.locator('.wiersz-w')).toHaveCount(0);
+    await expect(sek2).toContainText('liście do zrywania po 6–8 tygodniach');
+    expect(bledy).toEqual([]);
+  });
+
+  test('strażnik: bez listy roślin w stan.json nie ma sekcji „Co rośnie”', async ({ page }) => {
+    const { bledy } = await otworzSz(page, {}, '#szklarnia');
+    await expect(page.locator('.strona:not(.sasiad) h1')).toHaveText('Szklarnia');
+    await expect(page.locator('.strona:not(.sasiad) .sekcja', { hasText: 'Co rośnie' })).toHaveCount(0);
+    expect(bledy).toEqual([]);
+  });
 
   test('karta za roślinami: Kuchnia, odczyt, dzień od posadzenia i lampa według harmonogramu (10:30 świeci)', async ({ page }) => {
     const { bledy } = await otworzSz(page);

@@ -41,6 +41,22 @@ do Actions.
 
 ---
 
+## 2.12 — szklarnia: „Co rośnie”
+
+Właściciel: „trzeba wpisać do apki, jakie tam są nasiona”. Lista z 28.11 (bazylia, melisa, cebula,
+szalotka, kwiatki jadalne, pomidor) była tylko w `SZKLARNIA.md`. Teraz `szklarnia.json` → „rosliny”
+(gatunki) → `stan.json` (nazwa, okno wschodów, rada) → sekcja „Co rośnie” na stronie szklarni.
+
+- **Wiedza o gatunkach w `szklarnia.GATUNKI`**, w pliku konfiguracji same nazwy gatunków — jak
+  `rosliny.GATUNKI` przy doniczkach. Okna wschodów dla 18–22 °C z analizy 28–30.11 (bazylia i pomidor
+  5–14 dni zamiast 5–10 z torebki), cebula i szalotka z cebulek (3–10, pierwszy szczypior), kwiatki
+  bez gatunku (7–21). Dzień 1 = dzień posadzenia, jak „dzień N” na karcie.
+- **To kalendarz, nie pomiar**, i strona tak to podpisuje. Po „Wzeszło” terminy znikają: etap jest
+  jeden na całą szklarnię, więc nie wiadomo, która roślina wzeszła.
+- Do potwierdzenia u właściciela: cebula i szalotka z cebulek czy z nasion (z nasion okno ~10–14 dni).
+
+---
+
 ## 30.11 — szklarnia: analiza pierwszych dób, wykres i alarmy na telefon
 
 **Analiza 28.11 20:00 – 30.11 16:00** (czujnik szklarni godzina po godzinie obok kuchni):
