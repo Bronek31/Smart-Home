@@ -83,6 +83,13 @@ Lampa ma 30 cm, szklarnia w środku ok. 42 cm, więc na końcach jest ciemniej.
 
 ## Rośliny
 
+**W aplikacji (od 2.12):** strona szklarni → „Co rośnie” — lista z `szklarnia.json` („rosliny”)
+z terminem wschodów liczonym od posadzenia (dzień 1 = 28.11) i podpisem „jeszcze za wcześnie /
+pora wschodów / po terminie”. Terminy w `szklarnia.GATUNKI` są dla 18–22 °C, jakie mierzy czujnik,
+więc bazylia i pomidor mają dłuższe okno niż w tabeli niżej. Po przełączeniu „Wzeszło” terminy
+znikają, zostaje lista z radą, co dalej. Nowa roślina: dopisz gatunek do „rosliny” (znane:
+bazylia, melisa, cebula, szalotka, kwiatki, pomidor; inny trzeba najpierw dodać do `GATUNKI`).
+
 | Roślina | Wschody | Czego się spodziewać |
 |---|---|---|
 | bazylia | 5–10 dni (najlepiej 20–25 °C) | najbardziej ciepłolubna; liście do zrywania po ok. 6–8 tygodniach |

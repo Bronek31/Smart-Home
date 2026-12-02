@@ -63,6 +63,8 @@ class TestKonfiguracja(unittest.TestCase):
         self.assertNotIn(k["czujnik"], {r["czujnik"] for r in rosliny_json["rosliny"]})
         zbieraj = (REPO / ".github" / "workflows" / "zbieraj.yml").read_text(encoding="utf-8")
         self.assertNotIn(k["czujnik"], zbieraj, "czujnik szklarni w TUYA_DEVICE_IDS byłby pokojem")
+        # co posadzone 28.11 (właściciel) — lista ma być w aplikacji, nie tylko w SZKLARNIA.md
+        self.assertEqual(k["rosliny"], ["bazylia", "melisa", "cebula", "szalotka", "kwiatki", "pomidor"])
 
     def test_bez_szklarni(self):
         self.assertIsNone(self.s.wczytaj_konfiguracje('{"opis": "nic"}'))
@@ -79,6 +81,11 @@ class TestKonfiguracja(unittest.TestCase):
             '"kody": {"temp": "a", "wilg": "b"}}}',
             '{"szklarnia": {"czujnik": "x", "nazwa": "S", "lampa": {"od": "21:00", "do": "21:00"}, '
             '"kody": {"temp": "a", "wilg": "b"}}}',
+            '{"szklarnia": {"czujnik": "x", "nazwa": "S", "rosliny": ["bazylia", "rzodkiewka"], '
+            '"kody": {"temp": "a", "wilg": "b"}}}',
+            '{"szklarnia": {"czujnik": "x", "nazwa": "S", "rosliny": ["bazylia", "bazylia"], '
+            '"kody": {"temp": "a", "wilg": "b"}}}',
+            '{"szklarnia": {"czujnik": "x", "nazwa": "S", "rosliny": "bazylia", "kody": {"temp": "a", "wilg": "b"}}}',
         ]
         for tekst in zle:
             with self.subTest(tekst=tekst), self.assertRaises(ValueError) as e:
@@ -91,6 +98,16 @@ class TestStan(unittest.TestCase):
     def setUp(self):
         import szklarnia
         self.s = szklarnia
+
+    def test_co_rosnie_z_terminami_wschodow(self):
+        st = self.stan([], rosliny=["bazylia", "cebula"])
+        self.assertEqual([r["nazwa"] for r in st["rosliny"]], ["Bazylia", "Cebula"])
+        self.assertEqual(st["rosliny"][1]["gatunek"], "cebula")
+        for r in st["rosliny"]:
+            a, b = r["wschody"]
+            self.assertLess(a, b)
+            self.assertTrue(r["dalej"])
+        self.assertEqual(self.stan([])["rosliny"], [], "bez listy w konfiguracji — pusto, nie błąd")
 
     def stan(self, w, teraz=TERAZ, **k):
         return self.s.stan_szklarni(konf(**k), w, teraz)

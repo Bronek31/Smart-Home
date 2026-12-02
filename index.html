@@ -2973,6 +2973,7 @@ function htmlSzklarnia() {
       pod: dw ? `doba ${liczba(dw[0], 0)}–${liczba(dw[1], 0)}%` : siewki ? `bez uwag ${liczba(pr.sucho, 0)}–${liczba(wGora, 0)}%` : 'do wschodów nawet 100%', wyl: cz }) +
     '</div>');
   h += segMiary() + kartaWykresuSzklarni();
+  h += sekcjaRoslinSzklarni(s, d);
   h += sekcjaEtapu(s);
   if (s.lampa) {
     h += sekcja('Lampa', '<div class="lista">' +
@@ -2993,6 +2994,21 @@ function htmlSzklarnia() {
     wr('zegar', 'Ostatni odczyt', godz(s.odczyt_ms), temu(s.odczyt_ms)) +
     (s.od_ms != null ? wr('kalendarz', 'Posadzone', dzien(s.od_ms)) : '') + '</div>');
   return h;
+}
+/* Co rośnie: lista z szklarnia.json (przez stan.json, z terminami z szklarnia.GATUNKI). Termin wschodów liczony od
+   posadzenia — to kalendarz, nie pomiar, i tak jest podpisany. Po „Wzeszło” terminy znikają: etap jest jeden na całą
+   szklarnię, więc nie wiadomo, co już wzeszło, a co nie. */
+function sekcjaRoslinSzklarni(s, d) {
+  if (!s.rosliny.length) return '';
+  const przed = s.etap !== 'siewki' && d != null;
+  const wiersze = s.rosliny.map((r) => {
+    const a = r.wschody[0], b = r.wschody[1], st = d < a ? 'jeszcze za wcześnie' : d <= b ? 'pora wschodów' : 'po terminie';
+    return `<div class="wiersz"><span class="wiersz-ik">${ik('lisc', 'm')}</span><span class="wiersz-n">${esc(r.nazwa)}${r.dalej ? `<small>${esc(r.dalej)}</small>` : ''}</span>` +
+      (przed ? `<span class="wiersz-w t">dzień ${a}–${b}<small>${st}</small></span>` : '') + '</div>';
+  }).join('');
+  const przypis = przed ? `<p class="grupa-s">Wschody liczone od posadzenia (dzień 1 to ${dzien(s.od_ms)}) — to kalendarz, nie pomiar. ` +
+    'Gdy coś jest po terminie, sprawdź, czy wierzch ziemi nie przesycha. Gdy wzejdzie, przełącz „Wzeszło” niżej.</p>' : '';
+  return sekcja('Co rośnie', `<div class="lista">${wiersze}</div>${przypis}`, d != null ? 'dzień ' + d : '');
 }
 /* Etap szklarni: przełącznik „Wzeszło” zapisuje zmienną repozytorium SZKLARNIA ({"wzeszlo": "RRRR-MM-DD"}) tym samym
    kluczem co ustawienia telefonów; kolektor czyta ją przy następnej zbiórce i zmienia progi wilgotności. Ekran pokazuje
@@ -4819,6 +4835,8 @@ function zbudujDane(z, teraz) {
         .map((u) => ({ rodzaj: u.rodzaj, tekst: u.tekst, pilne: u.pilne === true })),
       blad: typeof SZ.blad === 'string' && SZ.blad.trim() ? SZ.blad.trim() : null, stan_ms: czasIso(SZ.updated),
       etap: sz.etap === 'siewki' ? 'siewki' : 'kielkowanie', wzeszlo: typeof sz.wzeszlo === 'string' ? sz.wzeszlo : null,
+      rosliny: (Array.isArray(sz.rosliny) ? sz.rosliny : []).filter((r) => r && typeof r.nazwa === 'string' && Array.isArray(r.wschody)
+        && r.wschody.length === 2 && r.wschody.every(jestLiczba)).map((r) => ({ nazwa: r.nazwa, wschody: r.wschody, dalej: typeof r.dalej === 'string' ? r.dalej : '' })),
       progi: sz.progi && typeof sz.progi === 'object' ? Object.fromEntries(Object.entries(sz.progi).filter((e) => jestLiczba(e[1]))) : null,
       seria: seriaSzklarni(sz.szereg),
     };

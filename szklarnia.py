@@ -74,6 +74,21 @@ MARTWA_STREFA = {"temp": 0.2, "wilg": 1.0}
 GODZINA = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
+# Co rośnie (szklarnia.json → „rosliny”, posadzone 28.11). Wschody w dniach od posadzenia, dzień
+# posadzenia = dzień 1, dla 18–22 °C na parapecie (analiza 28–30.11: noc 18,7–19,3, dzień przy lampie
+# 20,5–22,2 °C) — bazylia i pomidor kiełkują najszybciej w 22–25 °C, więc ich okno sięga dalej niż
+# na torebce. Cebula i szalotka z cebulek: „wschody” to pierwszy szczypior. Kwiatki jadalne bez
+# gatunku (właściciel 30.11), więc okno najszersze. To kalendarz, nie pomiar — strona tak to podpisuje.
+GATUNKI = {
+    "bazylia": {"nazwa": "Bazylia", "wschody": [5, 14], "dalej": "liście do zrywania po 6–8 tygodniach"},
+    "melisa": {"nazwa": "Melisa", "wschody": [10, 21], "dalej": "kiełkuje na świetle, nie przysypuj; liście po ok. 2 miesiącach"},
+    "cebula": {"nazwa": "Cebula", "wschody": [3, 10], "dalej": "z cebulek; szczypior ścinaj przy ok. 15 cm, odrasta"},
+    "szalotka": {"nazwa": "Szalotka", "wschody": [3, 10], "dalej": "z cebulek; szczypior ścinaj przy ok. 15 cm, odrasta"},
+    "kwiatki": {"nazwa": "Kwiatki jadalne", "wschody": [7, 21], "dalej": "liście urosną; kwitnienie przy tej lampie niepewne do wiosny"},
+    "pomidor": {"nazwa": "Pomidor", "wschody": [5, 14], "dalej": "tu tylko rozsada — gdy dojdzie do lampy, przesadź na jasny parapet"},
+}
+
+
 def wczytaj_konfiguracje(tekst: str) -> dict | None:
     """szklarnia.json → konfiguracja albo None, gdy szklarni nie ma (pusty obiekt).
     Każdy błąd to ValueError z polskim opisem — kolektor zapisze go w stanie szklarni
@@ -116,8 +131,12 @@ def wczytaj_konfiguracje(tekst: str) -> dict | None:
             raise ValueError("szklarnia.json: „lampa\" to {\"od\": \"GG:MM\", \"do\": \"GG:MM\"} "
                              "z dwiema różnymi godzinami")
         lampa = {"od": lampa["od"], "do": lampa["do"]}
+    posadzone = s.get("rosliny", [])
+    if (not isinstance(posadzone, list) or not all(isinstance(g, str) and g in GATUNKI for g in posadzone)
+            or len(set(posadzone)) != len(posadzone)):
+        raise ValueError(f"szklarnia.json: „rosliny” to lista bez powtórzeń, z gatunków: {', '.join(GATUNKI)}")
     return {"czujnik": czujnik, "nazwa": nazwa, "pokoj": pokoj, "od": od, "lampa": lampa,
-            "kody": {k: str(v) for k, v in kody.items()}}
+            "kody": {k: str(v) for k, v in kody.items()}, "rosliny": posadzone}
 
 
 def martwa_strefa(konf: dict) -> dict[tuple[str, str], float]:
@@ -232,6 +251,7 @@ def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int, wzeszlo: str |
         "pokoj": konf.get("pokoj"),
         "od": konf.get("od"),
         "lampa": konf.get("lampa"),
+        "rosliny": [{"gatunek": g, **GATUNKI[g]} for g in konf.get("rosliny", [])],
         "etap": etap,
         "wzeszlo": wzeszlo,
         "progi": progi,
