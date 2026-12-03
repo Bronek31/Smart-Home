@@ -49,13 +49,13 @@ szalotka, kwiatki jadalne, pomidor) była tylko w `SZKLARNIA.md`. Teraz `szklarn
 
 - **Wiedza o gatunkach w `szklarnia.GATUNKI`**, w pliku konfiguracji same nazwy gatunków — jak
   `rosliny.GATUNKI` przy doniczkach. Okna wschodów dla 18–22 °C z analizy 28–30.11 (bazylia i pomidor
-  5–14 dni zamiast 5–10 z torebki), cebula i szalotka z cebulek (3–10, pierwszy szczypior), kwiatki
+  5–14 dni zamiast 5–10 z torebki), cebula i szalotka z cebulek (3–10, pierwszy szczypior; 3.12 poprawione — są z nasion, 7–14), kwiatki
   bez gatunku (7–21). Dzień 1 = dzień posadzenia, jak „dzień N” na karcie.
 - **To kalendarz, nie pomiar**, i strona tak to podpisuje. Po „Wzeszło” terminy znikają: etap jest
   jeden na całą szklarnię, więc nie wiadomo, która roślina wzeszła.
 - **3.12 — wzeszło osobno i miejsca doniczek.** Właściciel przysłał zdjęcia (dzień 6): wzeszły kwiatki
   (tył z prawej, siewki z zakrzywionymi łuskami — pewnie nagietek), bazylia pęcznieje w galaretce, reszta
-  w terminie; cebulek nie widać, więc cebula i szalotka mają okno 5–14 (pasuje i do cebulek, i do nasion).
+  w terminie. Cebula i szalotka są z nasion (właściciel 3.12), więc okno 7–14 dni i szczypior po 6–8 tyg.
   Układ od właściciela: tył od lewej szalotka, pomidor, kwiatki; przód cebula, bazylia, melisa — w
   `szklarnia.json` („miejsce”) i w rysunku (`UKLAD`, dalej bez wzrostu z kalendarza). Każda roślina ma
   przełącznik w „Co rośnie”: zmienna `SZKLARNIA` dostała „wzeszly” ({gatunek: data | null}); null to

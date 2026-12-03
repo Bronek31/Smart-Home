@@ -93,8 +93,8 @@ Lampa ma 30 cm, szklarnia w środku ok. 42 cm, więc na końcach jest ciemniej.
 **W aplikacji:** strona szklarni → „Co rośnie” — lista z `szklarnia.json` („rosliny”, w tej
 kolejności, z miejscem) z terminem wschodów liczonym od posadzenia (dzień 1 = 28.11) i podpisem
 „jeszcze za wcześnie / pora wschodów / po terminie”. Terminy w `szklarnia.GATUNKI` są dla 18–22 °C,
-jakie mierzy czujnik, więc bazylia i pomidor mają dłuższe okno niż w tabeli niżej; cebula i szalotka
-5–14 dni, bo na zdjęciach z 3.12 nie widać cebulek (z nasion szczypior wychodzi później).
+jakie mierzy czujnik, więc bazylia i pomidor mają dłuższe okno niż w tabeli niżej. Cebula i szalotka
+są z nasion (właściciel 3.12): 7–14 dni, siewka wychodzi zgiętym „kolankiem”, cienka jak trawa.
 
 **Co wzeszło — każda roślina osobno (od 3.12):** dotknij rośliny w „Co rośnie” (potrzebny klucz
 dostępu, jak przy „Wzeszło” całej szklarni). Data trafia do zmiennej repozytorium `SZKLARNIA`
@@ -108,7 +108,7 @@ pomidor; inny trzeba najpierw dodać do `GATUNKI`).
 |---|---|---|
 | bazylia | 5–10 dni (najlepiej 20–25 °C) | najbardziej ciepłolubna; liście do zrywania po ok. 6–8 tygodniach |
 | melisa | 10–20 dni | nasiona kiełkują na świetle, nie przysypywać grubo; liście po ok. 2 miesiącach |
-| cebula, szalotka (z cebulek) | szczypior po 1–2 tygodniach | ścinać, odrasta |
+| cebula, szalotka (z nasion) | 7–14 dni, zgięte „kolanko” | cienkie jak trawa; szczypior do ścinania po 6–8 tygodniach, odrasta |
 | kwiatki jadalne | zależy od gatunku | liście urosną; kwitnienie przy tej lampie niepewne do wiosny |
 | pomidor | 5–10 dni (najlepiej 22–25 °C) | tu urośnie tylko rozsada. Pod lampą dojdzie do niej w ok. 4–6 tygodni — wtedy przesadzić do większej doniczki na najjaśniejszy parapet, wiosną na balkon. Na owoce ta lampa i ok. 31 cm wysokości nie wystarczą |
 
