@@ -1682,7 +1682,8 @@ def zbierz_szklarnie(client: Tuya, start_ms: int, end_ms: int, pokoje: set[str] 
         wiersze.extend(w for w in zwiniete if w["device_id"] == dev)
 
     wzeszlo = szklarnia.wzeszlo_z_env(os.environ.get("SZKLARNIA"))
-    stan = szklarnia.stan_szklarni(konf, wiersze, end_ms, wzeszlo=wzeszlo)
+    wzeszly = szklarnia.wzeszly_z_env(os.environ.get("SZKLARNIA"))
+    stan = szklarnia.stan_szklarni(konf, wiersze, end_ms, wzeszlo=wzeszlo, wzeszly=wzeszly)
     alerty = [f"**{nazwa}** — {u}" for u in stan.pop("do_zgloszenia")]
     alerty += [f"**{nazwa}** — {b}" for b in bledy]
     try:

@@ -63,8 +63,17 @@ class TestKonfiguracja(unittest.TestCase):
         self.assertNotIn(k["czujnik"], {r["czujnik"] for r in rosliny_json["rosliny"]})
         zbieraj = (REPO / ".github" / "workflows" / "zbieraj.yml").read_text(encoding="utf-8")
         self.assertNotIn(k["czujnik"], zbieraj, "czujnik szklarni w TUYA_DEVICE_IDS byłby pokojem")
-        # co posadzone 28.11 (właściciel) — lista ma być w aplikacji, nie tylko w SZKLARNIA.md
-        self.assertEqual(k["rosliny"], ["bazylia", "melisa", "cebula", "szalotka", "kwiatki", "pomidor"])
+        # co posadzone 28.11, w kolejności doniczek od właściciela (3.12): tył od lewej, potem przód od lewej
+        self.assertEqual([r["gatunek"] for r in k["rosliny"]],
+                         ["szalotka", "pomidor", "kwiatki", "cebula", "bazylia", "melisa"])
+        self.assertEqual(k["rosliny"][2], {"gatunek": "kwiatki", "miejsce": "tył, z prawej", "wzeszlo": "2026-12-03"})
+        self.assertTrue(all(r["miejsce"] for r in k["rosliny"]))
+
+    def test_rosliny_nazwami_albo_obiektami(self):
+        k = self.s.wczytaj_konfiguracje('{"szklarnia": {"czujnik": "x", "nazwa": "S", "kody": {"temp": "a", "wilg": "b"}, '
+                                        '"rosliny": ["bazylia", {"gatunek": "melisa", "miejsce": "przód", "wzeszlo": "2026-12-05"}]}}')
+        self.assertEqual(k["rosliny"], [{"gatunek": "bazylia", "miejsce": None, "wzeszlo": None},
+                                        {"gatunek": "melisa", "miejsce": "przód", "wzeszlo": "2026-12-05"}])
 
     def test_bez_szklarni(self):
         self.assertIsNone(self.s.wczytaj_konfiguracje('{"opis": "nic"}'))
@@ -86,6 +95,11 @@ class TestKonfiguracja(unittest.TestCase):
             '{"szklarnia": {"czujnik": "x", "nazwa": "S", "rosliny": ["bazylia", "bazylia"], '
             '"kody": {"temp": "a", "wilg": "b"}}}',
             '{"szklarnia": {"czujnik": "x", "nazwa": "S", "rosliny": "bazylia", "kody": {"temp": "a", "wilg": "b"}}}',
+            '{"szklarnia": {"czujnik": "x", "nazwa": "S", "rosliny": [{"gatunek": "bazylia", "wzeszlo": "3.12"}], '
+            '"kody": {"temp": "a", "wilg": "b"}}}',
+            '{"szklarnia": {"czujnik": "x", "nazwa": "S", "rosliny": [{"gatunek": "bazylia"}, "bazylia"], '
+            '"kody": {"temp": "a", "wilg": "b"}}}',
+            '{"szklarnia": {"czujnik": "x", "nazwa": "S", "rosliny": [{"miejsce": "tył"}], "kody": {"temp": "a", "wilg": "b"}}}',
         ]
         for tekst in zle:
             with self.subTest(tekst=tekst), self.assertRaises(ValueError) as e:
@@ -100,14 +114,36 @@ class TestStan(unittest.TestCase):
         self.s = szklarnia
 
     def test_co_rosnie_z_terminami_wschodow(self):
-        st = self.stan([], rosliny=["bazylia", "cebula"])
+        st = self.stan([], rosliny=[{"gatunek": "bazylia", "miejsce": "przód, środek", "wzeszlo": None},
+                                    {"gatunek": "cebula", "miejsce": None, "wzeszlo": None}])
         self.assertEqual([r["nazwa"] for r in st["rosliny"]], ["Bazylia", "Cebula"])
+        self.assertEqual(st["rosliny"][0]["miejsce"], "przód, środek")
         self.assertEqual(st["rosliny"][1]["gatunek"], "cebula")
         for r in st["rosliny"]:
             a, b = r["wschody"]
             self.assertLess(a, b)
             self.assertTrue(r["dalej"])
+            self.assertIsNone(r["wzeszlo"])
         self.assertEqual(self.stan([])["rosliny"], [], "bez listy w konfiguracji — pusto, nie błąd")
+
+    def test_wzeszlo_kazdej_rosliny_przelacznik_przed_plikiem(self):
+        rosl = [{"gatunek": "kwiatki", "miejsce": None, "wzeszlo": "2026-12-03"},
+                {"gatunek": "bazylia", "miejsce": None, "wzeszlo": None},
+                {"gatunek": "melisa", "miejsce": None, "wzeszlo": None}]
+        w = self.s.wzeszly_z_env('{"wzeszlo": "2026-12-01", "wzeszly": {"kwiatki": null, "bazylia": "2026-12-04", '
+                                 '"rzodkiewka": "2026-12-01", "melisa": "jutro"}}')
+        self.assertEqual(w, {"kwiatki": None, "bazylia": "2026-12-04"}, "nieznane gatunki i złe daty odpadają")
+        st = self.s.stan_szklarni(konf(rosliny=rosl), [], TERAZ, wzeszly=w)
+        self.assertEqual([r["wzeszlo"] for r in st["rosliny"]], [None, "2026-12-04", None],
+                         "„jeszcze nie” z aplikacji zdejmuje datę z pliku")
+        st = self.s.stan_szklarni(konf(rosliny=rosl), [], TERAZ)
+        self.assertEqual(st["rosliny"][0]["wzeszlo"], "2026-12-03", "bez przełącznika zostaje data z pliku")
+        self.assertEqual(st["etap"], "kielkowanie", "wschody jednej rośliny nie zmieniają etapu całej szklarni")
+
+    def test_zepsuta_zmienna_nie_przeszkadza(self):
+        for tekst in (None, "", "{zepsuty", "[]", '{"wzeszly": []}', '{"wzeszly": {"kwiatki": 5}}'):
+            with self.subTest(tekst=tekst):
+                self.assertEqual(self.s.wzeszly_z_env(tekst), {})
 
     def stan(self, w, teraz=TERAZ, **k):
         return self.s.stan_szklarni(konf(**k), w, teraz)
