@@ -1682,12 +1682,12 @@ html.powiekszony .pager,html.powiekszony .w-svg,html.powiekszony .rytm svg,html.
     },
   };
 
-  /* Doniczki: x-środek, rząd (0 tył, 1 przód), szerokość, roślina. Właściciel: który gatunek
-     w której doniczce „nie ma znaczenia” — bazylia i pomidor pod środkiem lampy, cebule z prawej,
-     jak radzi SZKLARNIA.md. Z lewej i w środku po dwie duże doniczki, z prawej dwie małe. */
+  /* Doniczki: x-środek, rząd (0 tył, 1 przód), szerokość, roślina — tak jak stoją naprawdę (właściciel 3.12:
+     tył od lewej szalotka, pomidor, kwiatki; przód cebula, bazylia, melisa). Z lewej i w środku po dwie duże
+     doniczki, z prawej dwie małe. */
   const UKLAD = [
-    { x: 67, rz: 0, w: 38, r: 'melisa' }, { x: 129, rz: 0, w: 38, r: 'pomidor' }, { x: 191, rz: 0, w: 22, r: 'cebula' },
-    { x: 51, rz: 1, w: 40, r: 'kwiatki' }, { x: 112, rz: 1, w: 40, r: 'bazylia' }, { x: 178, rz: 1, w: 24, r: 'szalotka' },
+    { x: 67, rz: 0, w: 38, r: 'szalotka' }, { x: 129, rz: 0, w: 38, r: 'pomidor' }, { x: 191, rz: 0, w: 22, r: 'kwiatki' },
+    { x: 51, rz: 1, w: 40, r: 'cebula' }, { x: 112, rz: 1, w: 40, r: 'bazylia' }, { x: 178, rz: 1, w: 24, r: 'melisa' },
   ];
 
   const ETAPY_STALE = { bazylia: 0.45, melisa: 0.4, cebula: 0.75, szalotka: 0.7, kwiatki: 0.85, pomidor: 0.5 };
@@ -2995,20 +2995,79 @@ function htmlSzklarnia() {
     (s.od_ms != null ? wr('kalendarz', 'Posadzone', dzien(s.od_ms)) : '') + '</div>');
   return h;
 }
-/* Co rośnie: lista z szklarnia.json (przez stan.json, z terminami z szklarnia.GATUNKI). Termin wschodów liczony od
-   posadzenia — to kalendarz, nie pomiar, i tak jest podpisany. Po „Wzeszło” terminy znikają: etap jest jeden na całą
-   szklarnię, więc nie wiadomo, co już wzeszło, a co nie. */
+/* Co rośnie: lista z szklarnia.json (przez stan.json, z terminami z szklarnia.GATUNKI), w kolejności doniczek.
+   Każda roślina ma własny przełącznik „wzeszło” (od 3.12): zapisuje datę w zmiennej SZKLARNIA („wzeszly”), tym samym
+   kluczem co „Wzeszło” całej szklarni niżej, które zostaje od progów wilgotności. Termin wschodów liczony od
+   posadzenia to kalendarz, nie pomiar, i tak jest podpisany. */
+const RODZAJ_WZESZLY = { kwiatki: 'wzeszły' };
+const wzeszlaSlowo = (r) => RODZAJ_WZESZLY[r.gatunek] || (/[ay]$/.test(r.nazwa) ? 'wzeszła' : 'wzeszedł');
+function wzeszloRosliny(r) {
+  const z = (pam.get('szklarniaWzeszly', {}) || {})[r.gatunek];
+  if (z && typeof z.w === 'boolean' && jestLiczba(z.ms) && z.w !== (r.wzeszlo != null) && Date.now() - z.ms <= ETAP_CZEKA_MS) {
+    return { w: z.w, data: z.w ? z.data : null, czeka: true };
+  }
+  if (z) { const p = pam.get('szklarniaWzeszly', {}) || {}; delete p[r.gatunek]; pam.set('szklarniaWzeszly', p); }
+  return { w: r.wzeszlo != null, data: r.wzeszlo, czeka: false };
+}
 function sekcjaRoslinSzklarni(s, d) {
   if (!s.rosliny.length) return '';
-  const przed = s.etap !== 'siewki' && d != null;
-  const wiersze = s.rosliny.map((r) => {
-    const a = r.wschody[0], b = r.wschody[1], st = d < a ? 'jeszcze za wcześnie' : d <= b ? 'pora wschodów' : 'po terminie';
-    return `<div class="wiersz"><span class="wiersz-ik">${ik('lisc', 'm')}</span><span class="wiersz-n">${esc(r.nazwa)}${r.dalej ? `<small>${esc(r.dalej)}</small>` : ''}</span>` +
-      (przed ? `<span class="wiersz-w t">dzień ${a}–${b}<small>${st}</small></span>` : '') + '</div>';
+  const bezKlucza = !kluczDostepu();
+  let czeka = false;
+  const wiersze = s.rosliny.map((r, i) => {
+    const w = wzeszloRosliny(r), a = r.wschody[0], b = r.wschody[1];
+    czeka = czeka || w.czeka;
+    const st = w.w ? `${wzeszlaSlowo(r)}${w.data ? ' ' + dzien(czasIso(w.data + 'T12:00:00Z')) : ''}`
+      : d == null ? `wschody ${a}–${b} dnia` : `dzień ${a}–${b} · ${d < a ? 'jeszcze za wcześnie' : d <= b ? 'pora wschodów' : 'po terminie'}`;
+    const linia = [r.miejsce, st].filter(Boolean).join(' · ');
+    return `<button type="button" class="wiersz wiersz-sw" role="switch" aria-checked="${w.w}" data-akcja="wzeszlo-r" data-g="${esc(r.gatunek)}"` +
+      `${bezKlucza ? ' disabled' : ''} aria-labelledby="sz-r${i}" aria-describedby="sz-r${i}o">` +
+      `<span class="wiersz-n"><span id="sz-r${i}">${esc(r.nazwa)}</span><small id="sz-r${i}o">${esc(linia)}${r.dalej ? `<br>${esc(r.dalej)}` : ''}</small></span>` +
+      '<span class="przel-sw" aria-hidden="true"></span></button>';
   }).join('');
-  const przypis = przed ? `<p class="grupa-s">Wschody liczone od posadzenia (dzień 1 to ${dzien(s.od_ms)}) — to kalendarz, nie pomiar. ` +
-    'Gdy coś jest po terminie, sprawdź, czy wierzch ziemi nie przesycha. Gdy wzejdzie, przełącz „Wzeszło” niżej.</p>' : '';
-  return sekcja('Co rośnie', `<div class="lista">${wiersze}</div>${przypis}`, d != null ? 'dzień ' + d : '');
+  const przypis = czeka ? 'Zapisane — zadziała od następnej zbiórki, najpóźniej za godzinę.'
+    : bezKlucza ? 'Żeby zaznaczać, co wzeszło, połącz klucz dostępu w zakładce Powiadomienia.'
+      : `Gdy coś wzejdzie, przełącz je tutaj. Terminy liczone od posadzenia (dzień 1 to ${dzien(s.od_ms)}) — to kalendarz, nie pomiar; ` +
+        'gdy coś jest po terminie, sprawdź, czy wierzch ziemi nie przesycha. „Wzeszło” niżej przełącz, gdy wzejdzie większość — zmienia alarmy wilgotności.';
+  return sekcja('Co rośnie', `<div class="lista">${wiersze}</div><p class="grupa-s">${przypis}</p>`, d != null ? 'dzień ' + d : '');
+}
+/* Zmienna SZKLARNIA ma dwa pola z dwóch przełączników („wzeszlo” całej szklarni i „wzeszly” roślin), więc zapis to
+   odczyt, zmiana i zapis całości — inaczej jeden przełącznik kasowałby drugi. Błąd odczytu (inny niż 404) przerywa:
+   lepiej nie zapisać nic niż nadpisać zmienną połową. */
+async function zapiszSzklarnie(zmien) {
+  const g = await api('GET', '/' + ZMIENNA_SZKLARNI);
+  if (g.status !== 200 && g.status !== 404) return g.status;
+  let v = {};
+  if (g.status === 200) { try { v = JSON.parse(g.dane && g.dane.value); } catch (e) { v = {}; } }
+  if (!v || typeof v !== 'object' || Array.isArray(v)) v = {};
+  zmien(v);
+  if (v.wzeszly && typeof v.wzeszly === 'object' && !Object.keys(v.wzeszly).length) delete v.wzeszly;
+  const cialo = { name: ZMIENNA_SZKLARNI, value: JSON.stringify(v) };
+  let r = await api('PATCH', '/' + ZMIENNA_SZKLARNI, cialo);
+  if (r.status === 404) r = await api('POST', '', cialo);
+  return r.status;
+}
+function poZapisieSzklarni(status, ok, fokusNa) {
+  if (status === 204 || status === 201 || status === 200) { ok(); }
+  else {
+    if (status === 401) { pam.usun('klucz'); stan.bladKlucza = bladApi(401); }
+    toast(bladApi(status), true);
+  }
+  if (stan.widok === 'roslina' && stan.slug === SZ_SLUG) { przerysuj(); fokus(fokusNa); }
+}
+async function przelaczWzeszloRosliny(g) {
+  const s = szklarniaTeraz(), r = s && s.rosliny.find((x) => x.gatunek === g);
+  if (!r || !kluczDostepu()) return;
+  const w = !wzeszloRosliny(r).w, l = lok(TERAZ), data = `${l.r}-${dwa(l.m)}-${dwa(l.d)}`;
+  const status = await zapiszSzklarnie((v) => {
+    if (!v.wzeszly || typeof v.wzeszly !== 'object' || Array.isArray(v.wzeszly)) v.wzeszly = {};
+    v.wzeszly[g] = w ? data : null;
+  });
+  poZapisieSzklarni(status, () => {
+    const p = pam.get('szklarniaWzeszly', {}) || {};
+    p[g] = { w, data, ms: Date.now() };
+    pam.set('szklarniaWzeszly', p);
+    toast(`Zapisano · ${r.nazwa.toLowerCase()} ${w ? wzeszlaSlowo(r) : 'jeszcze nie'}`);
+  }, `[data-akcja="wzeszlo-r"][data-g="${g}"]`);
 }
 /* Etap szklarni: przełącznik „Wzeszło” zapisuje zmienną repozytorium SZKLARNIA ({"wzeszlo": "RRRR-MM-DD"}) tym samym
    kluczem co ustawienia telefonów; kolektor czyta ją przy następnej zbiórce i zmienia progi wilgotności. Ekran pokazuje
@@ -3037,19 +3096,12 @@ function sekcjaEtapu(s) {
 async function przelaczEtap() {
   const s = szklarniaTeraz();
   if (!s || !kluczDostepu()) return;
-  const zap = etapZapisany(), siewki = !(zap != null ? zap : s.etap === 'siewki');
-  const l = lok(TERAZ), wartosc = JSON.stringify(siewki ? { wzeszlo: `${l.r}-${dwa(l.m)}-${dwa(l.d)}` } : {});
-  const cialo = { name: ZMIENNA_SZKLARNI, value: wartosc };
-  let r = await api('PATCH', '/' + ZMIENNA_SZKLARNI, cialo);
-  if (r.status === 404) r = await api('POST', '', cialo);
-  if (r.status === 204 || r.status === 201 || r.status === 200) {
+  const zap = etapZapisany(), siewki = !(zap != null ? zap : s.etap === 'siewki'), l = lok(TERAZ);
+  const status = await zapiszSzklarnie((v) => { if (siewki) v.wzeszlo = `${l.r}-${dwa(l.m)}-${dwa(l.d)}`; else delete v.wzeszlo; });
+  poZapisieSzklarni(status, () => {
     pam.set('szklarniaEtap', { siewki, ms: Date.now() });
     toast(siewki ? 'Zapisano · wzeszło' : 'Zapisano · jeszcze nie wzeszło');
-  } else {
-    if (r.status === 401) { pam.usun('klucz'); stan.bladKlucza = bladApi(401); }
-    toast(bladApi(r.status), true);
-  }
-  if (stan.widok === 'roslina' && stan.slug === SZ_SLUG) { przerysuj(); fokus('[data-akcja="wzeszlo"]'); }
+  }, '[data-akcja="wzeszlo"]');
 }
 function liniaRoslin() {
   if (!D || (!D.rosliny_blad && !D.rosliny_stare)) return '';
@@ -4343,6 +4395,7 @@ document.addEventListener('click', (e) => {
   if (ak === 'skad') { otworzArkusz('klucz'); return; }
   if (ak === 'odlacz') { otworzArkusz('odlacz'); return; }
   if (ak === 'wzeszlo') { przelaczEtap(); return; }
+  if (ak === 'wzeszlo-r') { przelaczWzeszloRosliny(t.dataset.g); return; }
   if (ak === 'odlacz-tak') {
     schowajArkusz();
     pam.usun('klucz');
@@ -4836,7 +4889,9 @@ function zbudujDane(z, teraz) {
       blad: typeof SZ.blad === 'string' && SZ.blad.trim() ? SZ.blad.trim() : null, stan_ms: czasIso(SZ.updated),
       etap: sz.etap === 'siewki' ? 'siewki' : 'kielkowanie', wzeszlo: typeof sz.wzeszlo === 'string' ? sz.wzeszlo : null,
       rosliny: (Array.isArray(sz.rosliny) ? sz.rosliny : []).filter((r) => r && typeof r.nazwa === 'string' && Array.isArray(r.wschody)
-        && r.wschody.length === 2 && r.wschody.every(jestLiczba)).map((r) => ({ nazwa: r.nazwa, wschody: r.wschody, dalej: typeof r.dalej === 'string' ? r.dalej : '' })),
+        && r.wschody.length === 2 && r.wschody.every(jestLiczba)).map((r) => ({ gatunek: typeof r.gatunek === 'string' ? r.gatunek : r.nazwa, nazwa: r.nazwa,
+          wschody: r.wschody, dalej: typeof r.dalej === 'string' ? r.dalej : '', miejsce: typeof r.miejsce === 'string' ? r.miejsce : null,
+          wzeszlo: typeof r.wzeszlo === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.wzeszlo) ? r.wzeszlo : null })),
       progi: sz.progi && typeof sz.progi === 'object' ? Object.fromEntries(Object.entries(sz.progi).filter((e) => jestLiczba(e[1]))) : null,
       seria: seriaSzklarni(sz.szereg),
     };

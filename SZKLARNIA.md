@@ -83,12 +83,26 @@ Lampa ma 30 cm, szklarnia w środku ok. 42 cm, więc na końcach jest ciemniej.
 
 ## Rośliny
 
-**W aplikacji (od 2.12):** strona szklarni → „Co rośnie” — lista z `szklarnia.json` („rosliny”)
-z terminem wschodów liczonym od posadzenia (dzień 1 = 28.11) i podpisem „jeszcze za wcześnie /
-pora wschodów / po terminie”. Terminy w `szklarnia.GATUNKI` są dla 18–22 °C, jakie mierzy czujnik,
-więc bazylia i pomidor mają dłuższe okno niż w tabeli niżej. Po przełączeniu „Wzeszło” terminy
-znikają, zostaje lista z radą, co dalej. Nowa roślina: dopisz gatunek do „rosliny” (znane:
-bazylia, melisa, cebula, szalotka, kwiatki, pomidor; inny trzeba najpierw dodać do `GATUNKI`).
+**Gdzie co stoi (od właściciela 3.12):**
+
+| | lewa | środek | prawa (małe doniczki) |
+|---|---|---|---|
+| **tył** | szalotka | pomidor | kwiatki jadalne — wzeszły 3.12 |
+| **przód** | cebula | bazylia | melisa |
+
+**W aplikacji:** strona szklarni → „Co rośnie” — lista z `szklarnia.json` („rosliny”, w tej
+kolejności, z miejscem) z terminem wschodów liczonym od posadzenia (dzień 1 = 28.11) i podpisem
+„jeszcze za wcześnie / pora wschodów / po terminie”. Terminy w `szklarnia.GATUNKI` są dla 18–22 °C,
+jakie mierzy czujnik, więc bazylia i pomidor mają dłuższe okno niż w tabeli niżej; cebula i szalotka
+5–14 dni, bo na zdjęciach z 3.12 nie widać cebulek (z nasion szczypior wychodzi później).
+
+**Co wzeszło — każda roślina osobno (od 3.12):** dotknij rośliny w „Co rośnie” (potrzebny klucz
+dostępu, jak przy „Wzeszło” całej szklarni). Data trafia do zmiennej repozytorium `SZKLARNIA`
+(„wzeszly”) i działa od następnej zbiórki. Datę można też wpisać w `szklarnia.json` („wzeszlo” przy
+roślinie) — przełącznik z aplikacji ma pierwszeństwo, także „jeszcze nie”. „Wzeszło” całej szklarni
+(niżej na stronie) zostaje osobno: przełącz je, gdy wzejdzie większość — zmienia alarmy wilgotności.
+Nowa roślina: dopisz gatunek do „rosliny” (znane: bazylia, melisa, cebula, szalotka, kwiatki,
+pomidor; inny trzeba najpierw dodać do `GATUNKI`).
 
 | Roślina | Wschody | Czego się spodziewać |
 |---|---|---|
@@ -124,9 +138,10 @@ według harmonogramu, dzień od posadzenia) → strona z wykresem (Doba / 7 dni)
 Powiadomienia włącza i wyłącza przełącznik „Szklarnia” w zakładce Powiadomienia (osobno na każdym
 telefonie); w ciszy nocnej czekają do rana i wychodzą tylko, jeśli problem trwa.
 
-**Gdy wzejdzie:** na stronie szklarni przełącz „Wzeszło” (potrzebny klucz dostępu z zakładki
-Powiadomienia). Od następnej zbiórki działa „za wilgotno” i niższy próg „za sucho”. Wtedy zdejmij
-folię z doniczek i uchylaj przednią szybę.
+**Gdy wzejdzie:** zaznacz roślinę w „Co rośnie”, zdejmij folię z jej doniczki i podnieś ją bliżej
+lampy (10–15 cm od siewek). Gdy wzejdzie większość, przełącz „Wzeszło” całej szklarni (potrzebny
+klucz dostępu z zakładki Powiadomienia) — od następnej zbiórki działa „za wilgotno” i niższy próg
+„za sucho”, a przednią szybę uchylaj na stałe.
 
 **Co widzi Tuya** (przebieg „Pokaż urządzenia w Tuya”, 28.11 19:37 UTC):
 

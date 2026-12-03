@@ -53,7 +53,16 @@ szalotka, kwiatki jadalne, pomidor) była tylko w `SZKLARNIA.md`. Teraz `szklarn
   bez gatunku (7–21). Dzień 1 = dzień posadzenia, jak „dzień N” na karcie.
 - **To kalendarz, nie pomiar**, i strona tak to podpisuje. Po „Wzeszło” terminy znikają: etap jest
   jeden na całą szklarnię, więc nie wiadomo, która roślina wzeszła.
-- Do potwierdzenia u właściciela: cebula i szalotka z cebulek czy z nasion (z nasion okno ~10–14 dni).
+- **3.12 — wzeszło osobno i miejsca doniczek.** Właściciel przysłał zdjęcia (dzień 6): wzeszły kwiatki
+  (tył z prawej, siewki z zakrzywionymi łuskami — pewnie nagietek), bazylia pęcznieje w galaretce, reszta
+  w terminie; cebulek nie widać, więc cebula i szalotka mają okno 5–14 (pasuje i do cebulek, i do nasion).
+  Układ od właściciela: tył od lewej szalotka, pomidor, kwiatki; przód cebula, bazylia, melisa — w
+  `szklarnia.json` („miejsce”) i w rysunku (`UKLAD`, dalej bez wzrostu z kalendarza). Każda roślina ma
+  przełącznik w „Co rośnie”: zmienna `SZKLARNIA` dostała „wzeszly” ({gatunek: data | null}); null to
+  świadome „jeszcze nie” i przebija datę z `szklarnia.json` (tam „wzeszlo” przy kwiatkach z czatu).
+  **Zapis to odczyt, zmiana i zapis całej zmiennej** (`zapiszSzklarnie`) — dawniej przełącznik etapu
+  zapisywał `{}` albo `{"wzeszlo": …}` i skasowałby daty roślin. Etap całej szklarni (progi wilgotności)
+  świadomie zostaje osobnym przełącznikiem: wschody jednej doniczki nie zmieniają alarmów dla reszty.
 
 ---
 

@@ -984,28 +984,62 @@ test.describe('szklarnia (28.11)', () => {
   const karta = (page) => page.locator('#v-rosliny .rk.sz');
   /* stan.json z listą „rosliny” tak, jak ją pisze szklarnia.py (gatunki z szklarnia.GATUNKI) */
   const ROSLINY_SZ = [
-    { gatunek: 'bazylia', nazwa: 'Bazylia', wschody: [5, 14], dalej: 'liście do zrywania po 6–8 tygodniach' },
-    { gatunek: 'cebula', nazwa: 'Cebula', wschody: [3, 10], dalej: 'z cebulek; szczypior ścinaj przy ok. 15 cm, odrasta' },
-    { gatunek: 'melisa', nazwa: 'Melisa', wschody: [10, 21], dalej: 'kiełkuje na świetle, nie przysypuj; liście po ok. 2 miesiącach' },
+    { gatunek: 'pomidor', nazwa: 'Pomidor', wschody: [5, 14], dalej: 'tu tylko rozsada', miejsce: 'tył, środek', wzeszlo: null },
+    { gatunek: 'kwiatki', nazwa: 'Kwiatki jadalne', wschody: [7, 21], dalej: 'liście urosną', miejsce: 'tył, z prawej', wzeszlo: '2026-12-03' },
+    { gatunek: 'melisa', nazwa: 'Melisa', wschody: [10, 21], dalej: 'kiełkuje na świetle', miejsce: 'przód, z prawej', wzeszlo: null },
   ];
+  const wierszCR = (page, i) => page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo-r"]').nth(i);
 
-  test('„Co rośnie”: każda roślina z terminem wschodów od posadzenia; po „Wzeszło” bez terminów', async ({ page }) => {
-    // posadzone 4 doby przed chwilą testu → dzień 5: cebula w oknie (3–10), bazylia też (5–14), melisa za wcześnie
+  test('„Co rośnie”: miejsce i termin wschodów od posadzenia, a co wzeszło — z datą i zaznaczone', async ({ page }) => {
+    // posadzone 4 doby przed chwilą testu → dzień 5: pomidor w oknie (5–14), melisa za wcześnie, kwiatki wzeszły
     const od = iso(oGodzinie(10) - 4 * DOBA);
     const { bledy } = await otworzSz(page, { szklarnia: { od, rosliny: ROSLINY_SZ } }, '#szklarnia');
     const sek = page.locator('.strona:not(.sasiad) .sekcja', { hasText: 'Co rośnie' });
     await expect(sek.locator('.sekcja-pop')).toHaveText('dzień 5');
-    await expect(sek.locator('.wiersz')).toHaveCount(3);
-    await expect(sek.locator('.wiersz').nth(0)).toContainText('Bazylia');
-    await expect(sek.locator('.wiersz').nth(0).locator('.wiersz-w')).toHaveText(/dzień 5–14\s*pora wschodów/);
-    await expect(sek.locator('.wiersz').nth(1).locator('.wiersz-w')).toHaveText(/dzień 3–10\s*pora wschodów/);
-    await expect(sek.locator('.wiersz').nth(2).locator('.wiersz-w')).toHaveText(/dzień 10–21\s*jeszcze za wcześnie/);
-    await expect(sek).toContainText('to kalendarz, nie pomiar');
-    await podmien(page, { teraz: oGodzinie(10), szklarnia: { od, rosliny: ROSLINY_SZ, etap: 'siewki', wzeszlo: '2026-11-27' } }, '#szklarnia');
-    const sek2 = page.locator('.strona:not(.sasiad) .sekcja', { hasText: 'Co rośnie' });
-    await expect(sek2.locator('.wiersz')).toHaveCount(3);
-    await expect(sek2.locator('.wiersz-w')).toHaveCount(0);
-    await expect(sek2).toContainText('liście do zrywania po 6–8 tygodniach');
+    await expect(sek.locator('[data-akcja="wzeszlo-r"]')).toHaveCount(3);
+    await expect(wierszCR(page, 0)).toContainText('Pomidor');
+    await expect(wierszCR(page, 0)).toContainText('tył, środek · dzień 5–14 · pora wschodów');
+    await expect(wierszCR(page, 0)).toHaveAttribute('aria-checked', 'false');
+    await expect(wierszCR(page, 1)).toContainText('tył, z prawej · wzeszły 3.12');
+    await expect(wierszCR(page, 1)).toHaveAttribute('aria-checked', 'true');
+    await expect(wierszCR(page, 2)).toContainText('przód, z prawej · dzień 10–21 · jeszcze za wcześnie');
+    await expect(wierszCR(page, 0)).toBeDisabled();   // bez klucza tylko podgląd
+    await expect(sek).toContainText('połącz klucz dostępu');
+    expect(bledy).toEqual([]);
+  });
+
+  test('wzeszło jednej rośliny: odczyt, zmiana i zapis całej zmiennej — „Wzeszło” szklarni zostaje i odwrotnie', async ({ page }) => {
+    const ZMS = 'https://api.github.com/repos/Bronek31/Smart-Home/actions/variables';
+    let zmienna = '{"wzeszlo":"2026-12-01"}';
+    const zap = [];
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    await page.route('https://api.github.com/**', async (r) => {
+      const req = r.request();
+      if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      zap.push({ metoda: req.method(), url: req.url(), cialo: req.postData() });
+      if (req.method() === 'GET') return r.fulfill({ status: 200, headers: cors, contentType: 'application/json', body: JSON.stringify({ name: 'SZKLARNIA', value: zmienna }) });
+      zmienna = JSON.parse(req.postData()).value;
+      return r.fulfill({ status: 204, headers: cors });
+    });
+    await page.addInitScript(() => localStorage.setItem('sh.klucz', JSON.stringify('github_pat_test')));
+    const { bledy } = await otworzSz(page, { szklarnia: { od: iso(oGodzinie(10) - 4 * DOBA), rosliny: ROSLINY_SZ } }, '#szklarnia');
+    await wierszCR(page, 0).click();
+    await expect(page.locator('#toast')).toContainText('pomidor wzeszedł');
+    const patch = zap.filter((z) => z.metoda === 'PATCH').pop();
+    expect(patch.url).toBe(`${ZMS}/SZKLARNIA`);
+    expect(JSON.parse(JSON.parse(patch.cialo).value)).toEqual({ wzeszlo: '2026-12-01', wzeszly: { pomidor: '2026-11-28' } });
+    await expect(wierszCR(page, 0)).toHaveAttribute('aria-checked', 'true');
+    await expect(wierszCR(page, 0)).toContainText('wzeszedł 28.11');
+    await expect(page.locator('.strona:not(.sasiad) .sekcja', { hasText: 'Co rośnie' })).toContainText('zadziała od następnej zbiórki');
+    // kwiatki z powrotem na „jeszcze nie” — null, żeby przebić datę z szklarnia.json
+    await wierszCR(page, 1).click();
+    await expect(page.locator('#toast')).toContainText('kwiatki jadalne jeszcze nie');
+    expect(JSON.parse(zmienna)).toEqual({ wzeszlo: '2026-12-01', wzeszly: { pomidor: '2026-11-28', kwiatki: null } });
+    // „Wzeszło” całej szklarni (wyłączone, bo stan.json mówi „kiełkowanie”) — włączenie zostawia rośliny
+    zmienna = JSON.stringify({ wzeszly: { pomidor: '2026-11-28', kwiatki: null } });
+    await page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]').click();
+    await expect(page.locator('#toast')).toContainText('Zapisano · wzeszło');
+    expect(JSON.parse(zmienna)).toEqual({ wzeszly: { pomidor: '2026-11-28', kwiatki: null }, wzeszlo: '2026-11-28' });
     expect(bledy).toEqual([]);
   });
 

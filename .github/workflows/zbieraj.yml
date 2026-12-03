@@ -92,7 +92,8 @@ jobs:
           POWIADOMIENIA_ANDROID: ${{ vars.POWIADOMIENIA_ANDROID }}
           POWIADOMIENIA_IPHONE: ${{ vars.POWIADOMIENIA_IPHONE }}
           # Etap szklarni ({"wzeszlo": "RRRR-MM-DD"}) z przełącznika „Wzeszło” na stronie
-          # szklarni — ta sama droga i ten sam klucz co ustawienia telefonów, też tylko env:.
+          # szklarni i wschody każdej rośliny ({"wzeszly": {"kwiatki": "RRRR-MM-DD"}}) z „Co rośnie”
+          # — ta sama droga i ten sam klucz co ustawienia telefonów, też tylko env:.
           SZKLARNIA: ${{ vars.SZKLARNIA }}
           # Znacznik przebiegu w każdym wpisie powiadomień: wysyłka bierze tylko wpisy
           # z tym znacznikiem z opublikowanego commita, więc ponowienie, przegrany wyścig

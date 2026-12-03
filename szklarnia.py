@@ -14,6 +14,9 @@ Etap: „kielkowanie” do wschodów, „siewki” od dnia wpisanego w zmiennej 
 SZKLARNIA ({"wzeszlo": "RRRR-MM-DD"}), którą zapisuje przełącznik „Wzeszło” na stronie
 szklarni. Przed wschodami wysoka wilgotność jest dobra, po wschodach długie ≥ 90% sprzyja
 zgniliźnie siewek — dlatego progi wilgotności zależą od etapu (właściciel, 30.11).
+Osobno każda roślina (od 3.12): ta sama zmienna ma „wzeszly” ({"kwiatki": "RRRR-MM-DD", "melisa":
+null}) z przełączników w „Co rośnie”; null to świadome „jeszcze nie”. Etap całej szklarni
+(progi wilgotności) zostaje przy jednym przełączniku — właściciel przełącza go, gdy wzejdzie większość.
 
 Uwagi na karcie (każda z własnym rodzajem, żeby strona mogła dobrać ikonę):
   zimno     — od godziny poniżej ZA_ZIMNO_C: bazylia i pomidor stają, kiełkowanie zwalnia;
@@ -77,13 +80,14 @@ GODZINA = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 # Co rośnie (szklarnia.json → „rosliny”, posadzone 28.11). Wschody w dniach od posadzenia, dzień
 # posadzenia = dzień 1, dla 18–22 °C na parapecie (analiza 28–30.11: noc 18,7–19,3, dzień przy lampie
 # 20,5–22,2 °C) — bazylia i pomidor kiełkują najszybciej w 22–25 °C, więc ich okno sięga dalej niż
-# na torebce. Cebula i szalotka z cebulek: „wschody” to pierwszy szczypior. Kwiatki jadalne bez
+# na torebce. Cebula i szalotka: z cebulek szczypior wychodzi po 3–7 dniach, z nasion po 7–14 — na
+# zdjęciach z 3.12 cebulek nie widać, więc okno obejmuje oba (5–14). Kwiatki jadalne bez
 # gatunku (właściciel 30.11), więc okno najszersze. To kalendarz, nie pomiar — strona tak to podpisuje.
 GATUNKI = {
     "bazylia": {"nazwa": "Bazylia", "wschody": [5, 14], "dalej": "liście do zrywania po 6–8 tygodniach"},
     "melisa": {"nazwa": "Melisa", "wschody": [10, 21], "dalej": "kiełkuje na świetle, nie przysypuj; liście po ok. 2 miesiącach"},
-    "cebula": {"nazwa": "Cebula", "wschody": [3, 10], "dalej": "z cebulek; szczypior ścinaj przy ok. 15 cm, odrasta"},
-    "szalotka": {"nazwa": "Szalotka", "wschody": [3, 10], "dalej": "z cebulek; szczypior ścinaj przy ok. 15 cm, odrasta"},
+    "cebula": {"nazwa": "Cebula", "wschody": [5, 14], "dalej": "szczypior ścinaj przy ok. 15 cm, odrasta"},
+    "szalotka": {"nazwa": "Szalotka", "wschody": [5, 14], "dalej": "szczypior ścinaj przy ok. 15 cm, odrasta"},
     "kwiatki": {"nazwa": "Kwiatki jadalne", "wschody": [7, 21], "dalej": "liście urosną; kwitnienie przy tej lampie niepewne do wiosny"},
     "pomidor": {"nazwa": "Pomidor", "wschody": [5, 14], "dalej": "tu tylko rozsada — gdy dojdzie do lampy, przesadź na jasny parapet"},
 }
@@ -132,11 +136,22 @@ def wczytaj_konfiguracje(tekst: str) -> dict | None:
                              "z dwiema różnymi godzinami")
         lampa = {"od": lampa["od"], "do": lampa["do"]}
     posadzone = s.get("rosliny", [])
-    if (not isinstance(posadzone, list) or not all(isinstance(g, str) and g in GATUNKI for g in posadzone)
-            or len(set(posadzone)) != len(posadzone)):
-        raise ValueError(f"szklarnia.json: „rosliny” to lista bez powtórzeń, z gatunków: {', '.join(GATUNKI)}")
+    blad = (f"szklarnia.json: „rosliny” to lista bez powtórzeń, z gatunków: {', '.join(GATUNKI)} — "
+            "nazwa albo {\"gatunek\", \"miejsce\": tekst, \"wzeszlo\": \"RRRR-MM-DD\"}")
+    if not isinstance(posadzone, list):
+        raise ValueError(blad)
+    lista = []
+    for r in posadzone:
+        r = {"gatunek": r} if isinstance(r, str) else r
+        if (not isinstance(r, dict) or r.get("gatunek") not in GATUNKI
+                or not isinstance(r.get("miejsce", ""), str)
+                or (r.get("wzeszlo") is not None and _data(r.get("wzeszlo")) is None)):
+            raise ValueError(blad)
+        lista.append({"gatunek": r["gatunek"], "miejsce": r.get("miejsce") or None, "wzeszlo": _data(r.get("wzeszlo"))})
+    if len({r["gatunek"] for r in lista}) != len(lista):
+        raise ValueError(blad)
     return {"czujnik": czujnik, "nazwa": nazwa, "pokoj": pokoj, "od": od, "lampa": lampa,
-            "kody": {k: str(v) for k, v in kody.items()}, "rosliny": posadzone}
+            "kody": {k: str(v) for k, v in kody.items()}, "rosliny": lista}
 
 
 def martwa_strefa(konf: dict) -> dict[tuple[str, str], float]:
@@ -154,6 +169,36 @@ def _caly_czas(pkt: list[tuple[int, float]], od_ms: int, do_ms: int, warunek) ->
     przed = [v for t, v in pkt if t <= od_ms]
     w_oknie = [v for t, v in pkt if od_ms < t <= do_ms]
     return bool(przed) and warunek(przed[-1]) and all(warunek(v) for v in w_oknie)
+
+
+def _data(w) -> str | None:
+    """RRRR-MM-DD → ta sama data, wszystko inne → None."""
+    if not isinstance(w, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", w):
+        return None
+    try:
+        return date.fromisoformat(w).isoformat()
+    except ValueError:
+        return None
+
+
+def _zmienna(tekst) -> dict:
+    if not isinstance(tekst, str) or not tekst.strip():
+        return {}
+    try:
+        dane = json.loads(tekst)
+    except (ValueError, RecursionError):
+        return {}
+    return dane if isinstance(dane, dict) else {}
+
+
+def wzeszly_z_env(tekst) -> dict[str, str | None]:
+    """„wzeszly” ze zmiennej SZKLARNIA → {gatunek: data albo None}. None to „jeszcze nie” przełączone
+    w aplikacji — ma pierwszeństwo przed datą z szklarnia.json. Nieznane gatunki i złe daty odpadają;
+    nie rzuca, jak wzeszlo_z_env."""
+    w = _zmienna(tekst).get("wzeszly")
+    if not isinstance(w, dict):
+        return {}
+    return {g: _data(d) for g, d in w.items() if g in GATUNKI and (d is None or _data(d) is not None)}
 
 
 def wzeszlo_z_env(tekst) -> str | None:
@@ -183,7 +228,8 @@ def _liczba_pl(x: float) -> str:
     return f"{x:.1f}".replace(".", ",")
 
 
-def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int, wzeszlo: str | None = None) -> dict:
+def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int, wzeszlo: str | None = None,
+                  wzeszly: dict[str, str | None] | None = None) -> dict:
     """Stan dla strony, dla watchdoga i dla planu powiadomień z przerzedzonych wierszy CSV
     jednego czujnika. `wzeszlo` — data wschodów ze zmiennej SZKLARNIA (None: kiełkowanie)."""
     dev, kody = konf["czujnik"], konf["kody"]
@@ -251,7 +297,10 @@ def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int, wzeszlo: str |
         "pokoj": konf.get("pokoj"),
         "od": konf.get("od"),
         "lampa": konf.get("lampa"),
-        "rosliny": [{"gatunek": g, **GATUNKI[g]} for g in konf.get("rosliny", [])],
+        # wschody każdej rośliny: przełącznik z aplikacji (zmienna SZKLARNIA) przed datą z szklarnia.json
+        "rosliny": [{"gatunek": r["gatunek"], **GATUNKI[r["gatunek"]], "miejsce": r.get("miejsce"),
+                     "wzeszlo": (wzeszly or {}).get(r["gatunek"], r.get("wzeszlo"))}
+                    for r in konf.get("rosliny", [])],
         "etap": etap,
         "wzeszlo": wzeszlo,
         "progi": progi,

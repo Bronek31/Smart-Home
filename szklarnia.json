@@ -1,5 +1,5 @@
 {
-  "opis": "Mini szklarnia na parapecie (IKEA ÅKERBÄR) — osobny tor kolektora, nie pokój i nie doniczka. czujnik: identyfikator z „Pokaż urządzenia w Tuya” (NIE dopisywać do TUYA_DEVICE_IDS ani do rosliny.json). pokoj: identyfikator czujnika pokojowego, tylko do podpisu na karcie. od: kiedy posadzone, data ISO z godziną i strefą. lampa: godziny świecenia z czasomierza (kabel mr-light, tryb 12 h ustawiony o 9:00) — strona pokazuje według nich, czy lampa świeci; to harmonogram, nie pomiar. kody: pola chmury tego produktu (k3qngb7u) — wilgotność ma scale=1 (0–1000), bateria w procentach. rosliny: co posadzone 28.11 — gatunki z szklarnia.GATUNKI (terminy wschodów liczy strona od „od”). Szczegóły: SZKLARNIA.md.",
+  "opis": "Mini szklarnia na parapecie (IKEA ÅKERBÄR) — osobny tor kolektora, nie pokój i nie doniczka. czujnik: identyfikator z „Pokaż urządzenia w Tuya” (NIE dopisywać do TUYA_DEVICE_IDS ani do rosliny.json). pokoj: identyfikator czujnika pokojowego, tylko do podpisu na karcie. od: kiedy posadzone, data ISO z godziną i strefą. lampa: godziny świecenia z czasomierza (kabel mr-light, tryb 12 h ustawiony o 9:00) — strona pokazuje według nich, czy lampa świeci; to harmonogram, nie pomiar. kody: pola chmury tego produktu (k3qngb7u) — wilgotność ma scale=1 (0–1000), bateria w procentach. rosliny: co posadzone 28.11, w kolejności doniczek (tył od lewej, potem przód od lewej, od właściciela 3.12) — gatunek z szklarnia.GATUNKI, miejsce, wzeszlo: data wschodów, gdy przekazana w czacie (przełącznik w aplikacji ma pierwszeństwo). Terminy wschodów liczy strona od „od”. Szczegóły: SZKLARNIA.md.",
   "szklarnia": {
     "czujnik": "bfbb623d82db387c16tzrt",
     "nazwa": "Szklarnia",
@@ -7,6 +7,13 @@
     "od": "2026-11-28T18:00:00+01:00",
     "lampa": {"od": "09:00", "do": "21:00"},
     "kody": {"temp": "va_temperature", "wilg": "va_humidity", "bateria": "battery_percentage"},
-    "rosliny": ["bazylia", "melisa", "cebula", "szalotka", "kwiatki", "pomidor"]
+    "rosliny": [
+      {"gatunek": "szalotka", "miejsce": "tył, z lewej"},
+      {"gatunek": "pomidor", "miejsce": "tył, środek"},
+      {"gatunek": "kwiatki", "miejsce": "tył, z prawej", "wzeszlo": "2026-12-03"},
+      {"gatunek": "cebula", "miejsce": "przód, z lewej"},
+      {"gatunek": "bazylia", "miejsce": "przód, środek"},
+      {"gatunek": "melisa", "miejsce": "przód, z prawej"}
+    ]
   }
 }
