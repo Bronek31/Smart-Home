@@ -80,14 +80,16 @@ GODZINA = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 # Co rośnie (szklarnia.json → „rosliny”, posadzone 28.11). Wschody w dniach od posadzenia, dzień
 # posadzenia = dzień 1, dla 18–22 °C na parapecie (analiza 28–30.11: noc 18,7–19,3, dzień przy lampie
 # 20,5–22,2 °C) — bazylia i pomidor kiełkują najszybciej w 22–25 °C, więc ich okno sięga dalej niż
-# na torebce. Cebula i szalotka: z cebulek szczypior wychodzi po 3–7 dniach, z nasion po 7–14 — na
-# zdjęciach z 3.12 cebulek nie widać, więc okno obejmuje oba (5–14). Kwiatki jadalne bez
+# na torebce. Cebula i szalotka z nasion (właściciel 3.12): przy ok. 20 °C kiełkują po 7–14 dniach,
+# siewka wychodzi zgiętym „kolankiem”, a szczypior nadaje się do ścinania po 6–8 tygodniach. Kwiatki jadalne bez
 # gatunku (właściciel 30.11), więc okno najszersze. To kalendarz, nie pomiar — strona tak to podpisuje.
 GATUNKI = {
     "bazylia": {"nazwa": "Bazylia", "wschody": [5, 14], "dalej": "liście do zrywania po 6–8 tygodniach"},
     "melisa": {"nazwa": "Melisa", "wschody": [10, 21], "dalej": "kiełkuje na świetle, nie przysypuj; liście po ok. 2 miesiącach"},
-    "cebula": {"nazwa": "Cebula", "wschody": [5, 14], "dalej": "szczypior ścinaj przy ok. 15 cm, odrasta"},
-    "szalotka": {"nazwa": "Szalotka", "wschody": [5, 14], "dalej": "szczypior ścinaj przy ok. 15 cm, odrasta"},
+    "cebula": {"nazwa": "Cebula", "wschody": [7, 14],
+               "dalej": "z nasion: wschodzi zgiętym „kolankiem”, cienka jak trawa; szczypior po 6–8 tygodniach"},
+    "szalotka": {"nazwa": "Szalotka", "wschody": [7, 14],
+                 "dalej": "z nasion: wschodzi zgiętym „kolankiem”, cienka jak trawa; szczypior po 6–8 tygodniach"},
     "kwiatki": {"nazwa": "Kwiatki jadalne", "wschody": [7, 21], "dalej": "liście urosną; kwitnienie przy tej lampie niepewne do wiosny"},
     "pomidor": {"nazwa": "Pomidor", "wschody": [5, 14], "dalej": "tu tylko rozsada — gdy dojdzie do lampy, przesadź na jasny parapet"},
 }
