@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-03T16:01:23Z",
+  "updated": "2026-12-03T16:36:49Z",
   "current": {
-    "time": "2026-12-03T17:00",
+    "time": "2026-12-03T17:30",
     "interval": 900,
     "temperature_2m": -0.7,
-    "relative_humidity_2m": 95,
+    "relative_humidity_2m": 97,
     "apparent_temperature": -4.1,
     "weather_code": 51,
-    "wind_speed_10m": 7.9
+    "wind_speed_10m": 7.6
   },
   "daily": {
     "time": [
@@ -203,5 +203,11 @@
     "lat": 50.26566,
     "lon": 19.02475
   },
-  "air": {}
+  "air": {
+    "time": "2026-12-03T17:00",
+    "interval": 3600,
+    "european_aqi": 68,
+    "pm2_5": 65.2,
+    "pm10": 76.6
+  }
 }
