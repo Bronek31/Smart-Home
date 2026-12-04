@@ -1684,10 +1684,11 @@ html.powiekszony .pager,html.powiekszony .w-svg,html.powiekszony .rytm svg,html.
 
   /* Doniczki: x-środek, rząd (0 tył, 1 przód), szerokość, roślina, dy — podniesienie — tak jak stoją naprawdę
      (właściciel 3.12, a 4.12 środek zamieniony z prawą): tył od lewej szalotka, kwiatki, pomidor; przód cebula,
-     melisa, bazylia. Małe doniczki stoją w środku, podniesione bliżej lampy; duże z lewej i z prawej. */
+     melisa, bazylia. Małe doniczki stoją w środku, duże z lewej i z prawej; od 4.12 wszystkie podniesione,
+     ziemia ok. 14 cm od lampy. */
   const UKLAD = [
-    { x: 67, rz: 0, w: 38, r: 'szalotka' }, { x: 129, rz: 0, w: 22, r: 'kwiatki', dy: -7 }, { x: 189, rz: 0, w: 38, r: 'pomidor' },
-    { x: 51, rz: 1, w: 40, r: 'cebula' }, { x: 116, rz: 1, w: 24, r: 'melisa', dy: -7 }, { x: 176, rz: 1, w: 40, r: 'bazylia' },
+    { x: 67, rz: 0, w: 38, r: 'szalotka', dy: -7 }, { x: 129, rz: 0, w: 22, r: 'kwiatki', dy: -7 }, { x: 189, rz: 0, w: 38, r: 'pomidor', dy: -7 },
+    { x: 51, rz: 1, w: 40, r: 'cebula', dy: -7 }, { x: 116, rz: 1, w: 24, r: 'melisa', dy: -7 }, { x: 176, rz: 1, w: 40, r: 'bazylia', dy: -7 },
   ];
 
   const ETAPY_STALE = { bazylia: 0.45, melisa: 0.4, cebula: 0.75, szalotka: 0.7, kwiatki: 0.85, pomidor: 0.5 };
