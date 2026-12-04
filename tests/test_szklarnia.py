@@ -65,8 +65,10 @@ class TestKonfiguracja(unittest.TestCase):
         self.assertNotIn(k["czujnik"], zbieraj, "czujnik szklarni w TUYA_DEVICE_IDS byłby pokojem")
         # co posadzone 28.11, w kolejności doniczek od właściciela (3.12): tył od lewej, potem przód od lewej
         self.assertEqual([r["gatunek"] for r in k["rosliny"]],
-                         ["szalotka", "pomidor", "kwiatki", "cebula", "bazylia", "melisa"])
-        self.assertEqual(k["rosliny"][2], {"gatunek": "kwiatki", "miejsce": "tył, z prawej", "wzeszlo": "2026-12-03"})
+                         ["szalotka", "kwiatki", "pomidor", "cebula", "melisa", "bazylia"])
+        # wschody przekazane w czacie: kwiatki 3.12, bazylia 4.12 (zdjęcie od właściciela)
+        self.assertEqual({r["gatunek"]: r["wzeszlo"] for r in k["rosliny"] if r["wzeszlo"]},
+                         {"kwiatki": "2026-12-03", "bazylia": "2026-12-04"})
         self.assertTrue(all(r["miejsce"] for r in k["rosliny"]))
 
     def test_rosliny_nazwami_albo_obiektami(self):

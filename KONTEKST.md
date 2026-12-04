@@ -63,6 +63,10 @@ szalotka, kwiatki jadalne, pomidor) była tylko w `SZKLARNIA.md`. Teraz `szklarn
   **Zapis to odczyt, zmiana i zapis całej zmiennej** (`zapiszSzklarnie`) — dawniej przełącznik etapu
   zapisywał `{}` albo `{"wzeszlo": …}` i skasowałby daty roślin. Etap całej szklarni (progi wilgotności)
   świadomie zostaje osobnym przełącznikiem: wschody jednej doniczki nie zmieniają alarmów dla reszty.
+- **4.12 — nowy układ i bazylia.** Właściciel podniósł kwiatki i przy okazji zamienił środek z prawą: małe
+  doniczki (kwiatki, melisa) stoją w środku na podstawce, duże (pomidor, bazylia) z prawej. Na zdjęciu z 4.12
+  wschodzi bazylia (gęsta kępka w galaretce, dzień 7) — data w `szklarnia.json`. Rysunek ma przesunięte
+  doniczki i podniesienie (`dy` w `UKLAD`).
 
 ---
 
