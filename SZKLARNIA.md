@@ -83,9 +83,10 @@ Lampa ma 30 cm, szklarnia w środku ok. 42 cm, więc na końcach jest ciemniej.
 
 ## Rośliny
 
-**Gdzie co stoi (od właściciela 3.12; 4.12 środek zamieniony z prawą, żeby podnieść kwiatki pod środek lampy):**
+**Gdzie co stoi (od właściciela 3.12; 4.12 środek zamieniony z prawą, a potem wszystkie doniczki podniesione
+na podkładkach — ziemia ok. 14 cm od lampy, żeby każda siewka od razu wschodziła przy dobrym świetle):**
 
-| | lewa | środek (małe doniczki, podniesione — od 4.12) | prawa |
+| | lewa | środek (małe doniczki) | prawa |
 |---|---|---|---|
 | **tył** | szalotka | kwiatki jadalne — wzeszły 3.12 | pomidor |
 | **przód** | cebula | melisa | bazylia — wzeszła 4.12 |

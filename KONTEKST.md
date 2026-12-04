@@ -66,7 +66,9 @@ szalotka, kwiatki jadalne, pomidor) była tylko w `SZKLARNIA.md`. Teraz `szklarn
 - **4.12 — nowy układ i bazylia.** Właściciel podniósł kwiatki i przy okazji zamienił środek z prawą: małe
   doniczki (kwiatki, melisa) stoją w środku na podstawce, duże (pomidor, bazylia) z prawej. Na zdjęciu z 4.12
   wschodzi bazylia (gęsta kępka w galaretce, dzień 7) — data w `szklarnia.json`. Rysunek ma przesunięte
-  doniczki i podniesienie (`dy` w `UKLAD`).
+  doniczki i podniesienie (`dy` w `UKLAD`). Tego samego dnia, na moją radę, podniesione wszystkie doniczki
+  (ziemia ok. 14 cm od lampy): siewki wyciągają się w pierwszych dobach, a kwiatki pokazały, że reakcja
+  „podnieś, gdy wzejdzie” bywa spóźniona. Zdjąć podkładkę, gdy roślina dojdzie na 5 cm do lampy.
 
 ---
 
