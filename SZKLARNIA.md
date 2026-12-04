@@ -83,12 +83,12 @@ Lampa ma 30 cm, szklarnia w środku ok. 42 cm, więc na końcach jest ciemniej.
 
 ## Rośliny
 
-**Gdzie co stoi (od właściciela 3.12):**
+**Gdzie co stoi (od właściciela 3.12; 4.12 środek zamieniony z prawą, żeby podnieść kwiatki pod środek lampy):**
 
-| | lewa | środek | prawa (małe doniczki) |
+| | lewa | środek (małe doniczki, podniesione — od 4.12) | prawa |
 |---|---|---|---|
-| **tył** | szalotka | pomidor | kwiatki jadalne — wzeszły 3.12 |
-| **przód** | cebula | bazylia | melisa |
+| **tył** | szalotka | kwiatki jadalne — wzeszły 3.12 | pomidor |
+| **przód** | cebula | melisa | bazylia — wzeszła 4.12 |
 
 **W aplikacji:** strona szklarni → „Co rośnie” — lista z `szklarnia.json` („rosliny”, w tej
 kolejności, z miejscem) z terminem wschodów liczonym od posadzenia (dzień 1 = 28.11) i podpisem
