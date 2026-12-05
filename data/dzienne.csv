@@ -1137,5 +1137,5 @@ date,device_id,code,min,avg,max,n
 2026-12-05,bf7e2a70935af7de78mjqt,va_temperature,19.8,19.80,19.8,1
 2026-12-05,bfd6f4f87fea9d866dvpve,va_humidity,48,48.75,49,4
 2026-12-05,bfd6f4f87fea9d866dvpve,va_temperature,19.1,19.52,20,4
-2026-12-05,zewnatrz,va_humidity,88,88.00,88,2
-2026-12-05,zewnatrz,va_temperature,-0.9,-0.80,-0.7,2
+2026-12-05,zewnatrz,va_humidity,88,88.00,88,3
+2026-12-05,zewnatrz,va_temperature,-0.9,-0.80,-0.7,3
