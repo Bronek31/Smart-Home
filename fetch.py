@@ -1683,7 +1683,10 @@ def zbierz_szklarnie(client: Tuya, start_ms: int, end_ms: int, pokoje: set[str] 
 
     wzeszlo = szklarnia.wzeszlo_z_env(os.environ.get("SZKLARNIA"))
     wzeszly = szklarnia.wzeszly_z_env(os.environ.get("SZKLARNIA"))
-    stan = szklarnia.stan_szklarni(konf, wiersze, end_ms, wzeszlo=wzeszlo, wzeszly=wzeszly)
+    # poprzednie zalecenie szyby — z niego histereza zimnej nocy i to, czy zalecenie właśnie się zmieniło
+    stary = poprzedni.get("szklarnia") if isinstance(poprzedni.get("szklarnia"), dict) else {}
+    stan = szklarnia.stan_szklarni(konf, wiersze, end_ms, wzeszlo=wzeszlo, wzeszly=wzeszly,
+                                   poprzednia_szyba=stary.get("szyba"))
     alerty = [f"**{nazwa}** — {u}" for u in stan.pop("do_zgloszenia")]
     alerty += [f"**{nazwa}** — {b}" for b in bledy]
     try:

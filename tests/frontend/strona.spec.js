@@ -1043,6 +1043,24 @@ test.describe('szklarnia (28.11)', () => {
     expect(bledy).toEqual([]);
   });
 
+  test('przednia szyba: zalecenie na karcie i na stronie, a zmiana „zamknij” jak inne uwagi', async ({ page }) => {
+    const szyba = { stan: 'uchylona', kod: 'siewki', od: iso(oGodzinie(10) - 3 * GODZ),
+      tekst: 'Uchylona na podpórce przez całą dobę — siewki potrzebują ruchu powietrza, w zaduchu łapią zgorzel.' };
+    const { bledy } = await otworzSz(page, { szklarnia: { szyba } });
+    await expect(karta(page).locator('.rk-p')).toHaveText('Kuchnia · szyba uchylona');
+    await karta(page).click();
+    const sek = page.locator('.strona:not(.sasiad) .sekcja', { hasText: 'Przednia szyba' });
+    await expect(sek.locator('.wiersz')).toContainText(/Teraz\s*uchylona/);
+    await expect(sek).toContainText('w zaduchu łapią zgorzel');
+    await expect(sek).toContainText('przyjdzie powiadomienie');
+    const tekst = '16,5 °C, od godziny poniżej 17 °C. Zamknij przednią szybę — dam znać, gdy wróci 18 °C.';
+    await podmien(page, { teraz: oGodzinie(10), szklarnia: { szyba: { ...szyba, stan: 'zamknieta', kod: 'zimno', tekst: 'Zamknięta — 16,5 °C.' },
+      uwagi: [{ rodzaj: 'zamknij', pilne: true, tekst }] } }, '#rosliny');
+    await expect(karta(page).locator('.rk-s')).toHaveText('Zamknij szybę');
+    await expect(karta(page).locator('.rk-p')).toHaveText('Kuchnia · szyba zamknięta');
+    expect(bledy).toEqual([]);
+  });
+
   test('strażnik: bez listy roślin w stan.json nie ma sekcji „Co rośnie”', async ({ page }) => {
     const { bledy } = await otworzSz(page, {}, '#szklarnia');
     await expect(page.locator('.strona:not(.sasiad) h1')).toHaveText('Szklarnia');

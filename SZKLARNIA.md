@@ -134,10 +134,20 @@ według harmonogramu, dzień od posadzenia) → strona z wykresem (Doba / 7 dni)
 | za sucho | przed wschodami < 40%, po wschodach < 35% — od 3 godzin | tak |
 | za wilgotno | po wschodach ≥ 90% od 6 godzin | tak |
 | szyby parują | przed wschodami ≥ 95% od 6 godzin (tak ma być) | nie |
+| zamknij szybę | po wschodach < 17 °C od godziny (przy < 16 °C mówi to „za zimno”) | tak |
+| uchyl szybę | gdy wróci 18 °C po zimnej nocy; gdy wzejdzie część albo większość roślin | tak |
 | słaba bateria / czujnik milczy | ≤ 20% / od 3 godzin | nie — watchdog (cisza od 6 godzin) |
 
 Powiadomienia włącza i wyłącza przełącznik „Szklarnia” w zakładce Powiadomienia (osobno na każdym
 telefonie); w ciszy nocnej czekają do rana i wychodzą tylko, jeśli problem trwa.
+
+**Przednia szyba (od 6.12):** karta i strona szklarni mówią, jak ma być teraz — czujnika szyby nie
+ma, więc to zalecenie z etapu, wschodów i temperatury:
+- **zamknięta** — nic jeszcze nie wzeszło (trzyma wilgoć);
+- **wietrz 1–2 godz. dziennie** — wzeszło mniej niż pół roślin;
+- **uchylona na podpórce przez całą dobę** — wzeszła co najmniej połowa (albo „Wzeszło” całej szklarni);
+- **zamknięta na zimną noc** — przy uchylonej od godziny < 17 °C, aż wróci 18 °C.
+Każda zmiana na „zamknij” albo „uchyl” to powiadomienie (tylko przy zmianie, nie co godzinę).
 
 **Gdy wzejdzie:** zaznacz roślinę w „Co rośnie”, zdejmij folię z jej doniczki i podnieś ją bliżej
 lampy (10–15 cm od siewek). Gdy wzejdzie większość, przełącz „Wzeszło” całej szklarni (potrzebny

@@ -28,6 +28,15 @@ Uwagi na karcie (każda z własnym rodzajem, żeby strona mogła dobrać ikonę)
   paruje    — przed wschodami od 6 godzin co najmniej PARUJE_PROC: tak ma być, sama informacja;
   bateria   — najwyżej BATERIA_SLABA_PROC;
   czujnik   — brak odczytu od CISZA_EKRANU_MS (jak „Czujnik milczy” na ekranie, D5).
+Przednia szyba (od 6.12, właściciel: „musi być info, czy uchylać, czy zamykać”) — zalecenie
+`szyba` w stanie, bez czujnika szyby, z etapu, wschodów roślin i temperatury:
+  zamknięta — nic nie wzeszło (do wschodów trzyma wilgoć);
+  wietrz    — wzeszła mniej niż połowa roślin: zamknięta, uchylana na 1–2 godziny dziennie;
+  uchylona  — wzeszła co najmniej połowa (albo „Wzeszło” całej szklarni), przez całą dobę;
+  zamknięta (zimno) — przy uchylonej od godziny poniżej SZYBA_ZAMKNIJ_C, aż wróci SZYBA_UCHYL_C
+              (histereza z poprzedniego stanu — wokół 17 °C zalecenie nie miga).
+Zmiana na „zamknij” albo na „uchyl” to uwaga przez SZYBA_KOMUNIKAT_MS i powiadomienie (zamknij,
+uchyl); „za zimno” i „za gorąco” mówią to samo mocniej, więc wtedy uwagi szyby nie ma.
 Na telefon (zaplanuj_powiadomienia) idą tylko ALARMY — z tą samą treścią co na karcie (D1).
 Do watchdoga (`do_zgloszenia`) idą tylko cisza od CISZA_ZGLOSZENIA_MS i słaba bateria.
 """
@@ -60,17 +69,22 @@ CISZA_EKRANU_MS = 3 * GODZ
 CISZA_ZGLOSZENIA_MS = 6 * GODZ
 GODZIN_SZEREGU = 7 * 24
 ETAPY = ("kielkowanie", "siewki")
+SZYBA_ZAMKNIJ_C = 17.0
+SZYBA_UCHYL_C = 18.0
+SZYBA_KOMUNIKAT_MS = 3 * GODZ
+SZYBA_STANY = ("zamknieta", "wietrz", "uchylona")
 
 # Powiadomienia: rodzaje uwag, które idą na telefon, i zapas, o jaki wartość musi wrócić,
 # żeby epizod się skończył — bez niego wilgotność krążąca wokół 40% w nocy dawałaby
 # alarm co kilka godzin. Podlanie (skok o 15–20 pkt) kończy „za sucho”, i dobrze.
-ALARMY = ("zimno", "goraco", "sucho", "wilgotno")
+ALARMY = ("zimno", "goraco", "sucho", "wilgotno", "zamknij", "uchyl")
 ZAPAS_KONCA = {"zimno": 1.0, "goraco": 1.0, "sucho": 5.0, "wilgotno": 5.0}
 MAKS_NA_DOBE = 2                   # na rodzaj, na lokalną dobę, bez dostarczeń odłożonych
 DNI_HISTORII = 60
 DOBA = 24 * GODZ
 TYTULY = {"zimno": "Szklarnia: za zimno", "goraco": "Szklarnia: za gorąco",
-          "sucho": "Szklarnia: za sucho", "wilgotno": "Szklarnia: za wilgotno"}
+          "sucho": "Szklarnia: za sucho", "wilgotno": "Szklarnia: za wilgotno",
+          "zamknij": "Szklarnia: zamknij szybę", "uchyl": "Szklarnia: uchyl szybę"}
 # Martwa strefa przerzedzania: czujnik szklarni wysyła 16 wpisów na godzinę (28.11),
 # a różnice 0,1 °C i 0,1% nic nie wnoszą do karty ani wykresu.
 MARTWA_STREFA = {"temp": 0.2, "wilg": 1.0}
@@ -230,8 +244,30 @@ def _liczba_pl(x: float) -> str:
     return f"{x:.1f}".replace(".", ",")
 
 
+def _szyba(etap: str, rosl: list[dict], t: list[tuple[int, float]], teraz_ms: int,
+           poprz: dict | None, z_odczytem: bool) -> dict:
+    """Zalecenie dla przedniej szyby: {"stan", "kod", "tekst"}; „od” dokleja stan_szklarni."""
+    wzeszlo = sum(1 for r in rosl if r.get("wzeszlo"))
+    if etap == "siewki" or (rosl and 2 * wzeszlo >= len(rosl)):
+        zimna = poprz.get("kod") == "zimno" if isinstance(poprz, dict) else False
+        if z_odczytem and t and (_caly_czas(t, teraz_ms - TRWA_TEMP_MS, teraz_ms, lambda v: v < SZYBA_ZAMKNIJ_C)
+                                 or (zimna and t[-1][1] < SZYBA_UCHYL_C)):
+            return {"stan": "zamknieta", "kod": "zimno",
+                    "tekst": f"Zamknięta — {_liczba_pl(t[-1][1])} °C, przy uchylonej byłoby za chłodno. "
+                             f"Uchyl, gdy wróci {SZYBA_UCHYL_C:.0f} °C; dam znać."}
+        return {"stan": "uchylona", "kod": "siewki",
+                "tekst": "Uchylona na podpórce przez całą dobę — siewki potrzebują ruchu powietrza, "
+                         "w zaduchu łapią zgorzel."}
+    if wzeszlo:
+        return {"stan": "wietrz", "kod": "czesc",
+                "tekst": "Zamknięta, ale uchylaj ją na 1–2 godziny dziennie, np. po porannym spryskaniu — "
+                         "część roślin już wzeszła, reszta jeszcze kiełkuje."}
+    return {"stan": "zamknieta", "kod": "kielkowanie",
+            "tekst": "Zamknięta — do wschodów trzyma wilgoć."}
+
+
 def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int, wzeszlo: str | None = None,
-                  wzeszly: dict[str, str | None] | None = None) -> dict:
+                  wzeszly: dict[str, str | None] | None = None, poprzednia_szyba: dict | None = None) -> dict:
     """Stan dla strony, dla watchdoga i dla planu powiadomień z przerzedzonych wierszy CSV
     jednego czujnika. `wzeszlo` — data wschodów ze zmiennej SZKLARNIA (None: kiełkowanie)."""
     dev, kody = konf["czujnik"], konf["kody"]
@@ -283,6 +319,29 @@ def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int, wzeszlo: str |
             uwagi.append({"rodzaj": "paruje", "pilne": False,
                           "tekst": "Od 6 godzin szyby parują. Do wschodów tak ma być; "
                                    "gdy rośliny wzejdą, uchylaj przednią szybę."})
+    rosl = [{"gatunek": r["gatunek"], **GATUNKI[r["gatunek"]], "miejsce": r.get("miejsce"),
+             "wzeszlo": (wzeszly or {}).get(r["gatunek"], r.get("wzeszlo"))}
+            for r in konf.get("rosliny", [])]
+    poprz = poprzednia_szyba if isinstance(poprzednia_szyba, dict) and poprzednia_szyba.get("stan") in SZYBA_STANY else None
+    szyba = _szyba(etap, rosl, pkt["temp"], teraz_ms, poprz, not cisza)
+    od = _ms(poprz.get("od")) if poprz and poprz["stan"] == szyba["stan"] and poprz.get("kod") == szyba["kod"] else None
+    szyba["od"] = iso(od if od is not None else teraz_ms)
+    # Uwaga (i powiadomienie) tylko przy zmianie na „zamknij” albo „uchyl” — pierwszy stan po wdrożeniu
+    # (bez poprzedniego) nic nie mówi. „Za zimno” i „za gorąco” już każą zamknąć albo uchylić.
+    rodzaje_uwag = {u["rodzaj"] for u in uwagi}
+    swieza = poprz is not None and teraz_ms - _ms(szyba["od"]) < SZYBA_KOMUNIKAT_MS
+    if not cisza and swieza and szyba["kod"] == "zimno" and "zimno" not in rodzaje_uwag:
+        uwagi.append({"rodzaj": "zamknij", "pilne": True,
+                      "tekst": f"{_liczba_pl(pkt['temp'][-1][1])} °C, od godziny poniżej {SZYBA_ZAMKNIJ_C:.0f} °C. "
+                               f"Zamknij przednią szybę — dam znać, gdy wróci {SZYBA_UCHYL_C:.0f} °C."})
+    elif (not cisza and swieza and szyba["stan"] in ("uchylona", "wietrz") and poprz["stan"] != szyba["stan"]
+          and "goraco" not in rodzaje_uwag):
+        tekst = ("Część roślin wzeszła. Uchylaj przednią szybę na 1–2 godziny dziennie, np. po porannym spryskaniu."
+                 if szyba["stan"] == "wietrz" else
+                 f"Znowu {_liczba_pl(pkt['temp'][-1][1])} °C. Uchyl przednią szybę na podpórce — siewki potrzebują ruchu powietrza."
+                 if poprz.get("kod") == "zimno" else
+                 "Wzeszła większość roślin. Uchyl przednią szybę na podpórce i zostaw ją tak przez całą dobę.")
+        uwagi.append({"rodzaj": "uchyl", "pilne": True, "tekst": tekst})
     if bat and bat[1] <= BATERIA_SLABA_PROC:
         uwagi.append({"rodzaj": "bateria", "pilne": False,
                       "tekst": f"Bateria czujnika {bat[1]:.0f}%. Wymień ją w ciągu kilku dni."})
@@ -300,9 +359,8 @@ def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int, wzeszlo: str |
         "od": konf.get("od"),
         "lampa": konf.get("lampa"),
         # wschody każdej rośliny: przełącznik z aplikacji (zmienna SZKLARNIA) przed datą z szklarnia.json
-        "rosliny": [{"gatunek": r["gatunek"], **GATUNKI[r["gatunek"]], "miejsce": r.get("miejsce"),
-                     "wzeszlo": (wzeszly or {}).get(r["gatunek"], r.get("wzeszlo"))}
-                    for r in konf.get("rosliny", [])],
+        "rosliny": rosl,
+        "szyba": szyba,
         "etap": etap,
         "wzeszlo": wzeszlo,
         "progi": progi,
