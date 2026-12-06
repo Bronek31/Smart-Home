@@ -33,12 +33,28 @@
     "android",
     "iphone"
    ]
+  },
+  {
+   "id": "20261206T180115Z-szklarnia-uchyl",
+   "ts": "2026-12-06T18:01:15Z",
+   "przebieg": "47682606088-1",
+   "regula": "szklarnia",
+   "rodzaj": "uchyl",
+   "tytul": "Szklarnia: uchyl szybę na patyczkach",
+   "tresc": "Znowu 21,0 °C i 59%. Uchyl przednią szybę na patyczkach — szpara 1–2 cm.",
+   "tag": "szklarnia-uchyl",
+   "url": "#szklarnia",
+   "na_sucho": false,
+   "telefony": [
+    "android",
+    "iphone"
+   ]
   }
  ],
  "stan_regul": {
-  "sucho": {
-   "od": "2026-12-06T17:01:28Z",
-   "wyslano": "2026-12-06T17:01:28Z",
+  "uchyl": {
+   "od": "2026-12-06T18:01:15Z",
+   "wyslano": "2026-12-06T18:01:15Z",
    "na_sucho": null
   }
  },
