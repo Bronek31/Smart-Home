@@ -89,7 +89,7 @@ na podkładkach — ziemia ok. 14 cm od lampy, żeby każda siewka od razu wscho
 | | lewa | środek (małe doniczki) | prawa |
 |---|---|---|---|
 | **tył** | szalotka — wzeszła 6.12 | kwiatki jadalne — wzeszły 3.12 | pomidor — wzeszedł 6.12 |
-| **przód** | cebula | melisa — wzeszła 6.12 | bazylia — wzeszła 4.12 |
+| **przód** | cebula — wzeszła 6.12 | melisa — wzeszła 6.12 | bazylia — wzeszła 4.12 |
 
 **W aplikacji:** strona szklarni → „Co rośnie” — lista z `szklarnia.json` („rosliny”, w tej
 kolejności, z miejscem) z terminem wschodów liczonym od posadzenia (dzień 1 = 28.11) i podpisem

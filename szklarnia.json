@@ -11,7 +11,7 @@
       {"gatunek": "szalotka", "miejsce": "tył, z lewej", "wzeszlo": "2026-12-06"},
       {"gatunek": "kwiatki", "miejsce": "tył, środek", "wzeszlo": "2026-12-03"},
       {"gatunek": "pomidor", "miejsce": "tył, z prawej", "wzeszlo": "2026-12-06"},
-      {"gatunek": "cebula", "miejsce": "przód, z lewej"},
+      {"gatunek": "cebula", "miejsce": "przód, z lewej", "wzeszlo": "2026-12-06"},
       {"gatunek": "melisa", "miejsce": "przód, środek", "wzeszlo": "2026-12-06"},
       {"gatunek": "bazylia", "miejsce": "przód, z prawej", "wzeszlo": "2026-12-04"}
     ]
