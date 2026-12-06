@@ -17,12 +17,28 @@
     "android",
     "iphone"
    ]
+  },
+  {
+   "id": "20261206T170128Z-szklarnia-sucho",
+   "ts": "2026-12-06T17:01:28Z",
+   "przebieg": "47676522272-1",
+   "regula": "szklarnia",
+   "rodzaj": "sucho",
+   "tytul": "Szklarnia: za sucho",
+   "tresc": "Wilgotność 37%, od 3 godzin poniżej 40%. Zamknij przednią szybę i spryskaj ziemię wokół siewek, nie liście.",
+   "tag": "szklarnia-sucho",
+   "url": "#szklarnia",
+   "na_sucho": false,
+   "telefony": [
+    "android",
+    "iphone"
+   ]
   }
  ],
  "stan_regul": {
-  "zamknij": {
-   "od": "2026-12-06T16:01:15Z",
-   "wyslano": "2026-12-06T16:01:15Z",
+  "sucho": {
+   "od": "2026-12-06T17:01:28Z",
+   "wyslano": "2026-12-06T17:01:28Z",
    "na_sucho": null
   }
  },
