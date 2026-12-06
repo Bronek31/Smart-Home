@@ -1822,3 +1822,16 @@ ts,device_id,code,value
 2026-12-06T11:54:17Z,bfe5bdf2b91c53dfd1eaiy,humidity,72
 2026-12-06T11:54:18Z,bfe5bdf2b91c53dfd1eaiy,battery_state,high
 2026-12-06T11:54:18Z,bfe5bdf2b91c53dfd1eaiy,illumiance,1037
+2026-12-06T12:10:35Z,bf262a90fc72e1aef65arq,illumiance,567
+2026-12-06T12:10:36Z,bf262a90fc72e1aef65arq,humidity,82
+2026-12-06T12:10:36Z,bf262a90fc72e1aef65arq,temp_current,18.7
+2026-12-06T12:12:21Z,bfa2be765aa6176805rhly,battery_state,high
+2026-12-06T12:12:21Z,bfa2be765aa6176805rhly,illumiance,0
+2026-12-06T12:12:21Z,bfa2be765aa6176805rhly,temp_current,19.5
+2026-12-06T12:14:59Z,bfe5bdf2b91c53dfd1eaiy,temp_current,19.7
+2026-12-06T12:30:56Z,bf262a90fc72e1aef65arq,illumiance,1008
+2026-12-06T12:35:40Z,bfe5bdf2b91c53dfd1eaiy,illumiance,1373
+2026-12-06T12:51:17Z,bf262a90fc72e1aef65arq,battery_state,high
+2026-12-06T12:51:17Z,bf262a90fc72e1aef65arq,env_humidity,69
+2026-12-06T12:56:21Z,bfe5bdf2b91c53dfd1eaiy,humidity,71
+2026-12-06T12:56:22Z,bfe5bdf2b91c53dfd1eaiy,battery_state,high
