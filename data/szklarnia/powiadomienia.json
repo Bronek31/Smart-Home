@@ -51,13 +51,7 @@
    ]
   }
  ],
- "stan_regul": {
-  "uchyl": {
-   "od": "2026-12-06T18:01:15Z",
-   "wyslano": "2026-12-06T18:01:15Z",
-   "na_sucho": null
-  }
- },
+ "stan_regul": {},
  "telefony": {
   "android": {
    "odlozone": []
