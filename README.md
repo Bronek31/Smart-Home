@@ -49,7 +49,7 @@ zostają w CSV, gdyby urządzenie wróciło do łask.
 | `fetch.py` | kolektor: pobiera logi z Tuya, pogodę i smog z Open-Meteo, przelicza agregaty, woła tor roślin, tor szklarni i reguły domu |
 | `dom.py` | reguły domu bez sieci i plików: przewietrz, przed snem, zamknij okno, czujniki w pokojach — stan dla strony i plan powiadomień |
 | `rosliny.py` | obliczenia dla doniczek bez sieci i plików: przerzedzanie, światło dobowe i jego ocena, podlania, progi, werdykt, plan powiadomień |
-| `szklarnia.py` | obliczenia dla mini szklarni bez sieci i plików: konfiguracja, przerzedzanie, uwagi (za zimno, za gorąco, za sucho, za wilgotno, szyby parują, bateria, cisza), zalecenie dla przedniej szyby (zamknij / wietrz / uchyl), etap „wzeszło”, zakresy doby, plan powiadomień |
+| `szklarnia.py` | obliczenia dla mini szklarni bez sieci i plików: konfiguracja, przerzedzanie, uwagi (za zimno, za gorąco, za sucho, za wilgotno, szyby parują, bateria, cisza), zalecenie dla przedniej szyby (zamknięta / na patyczkach / otwarta), etap „wzeszło”, zakresy doby, plan powiadomień |
 | `telefony.py` | ustawienia każdego telefonu (które reguły, cisza nocna) i kolejka odłożonych na koniec jego ciszy — wspólne dla `dom.py` i `rosliny.py` |
 | `wyslij.py` | nadawca Web Push: z obu plików powiadomień wysyła tylko wpisy tego przebiegu, każdemu telefonowi tylko jego; sekrety `VAPID_KLUCZ_PRYWATNY`, `PUSH_ANDROID`, `PUSH_IPHONE` |
 | `requirements-powiadomienia.txt` | biblioteki nadawcy (pywebpush), instalowane tylko w kroku wysyłki |
@@ -83,7 +83,7 @@ zostają w CSV, gdyby urządzenie wróciło do łask.
 | `data/rosliny/RRRR-MM.csv` | odczyty czujników w doniczkach, przerzedzone (zmiany plus jeden wiersz na godzinę). Osobno od pokoi |
 | `data/rosliny/stan.json` | to, co pokazuje zakładka „Rośliny”: ostatnie odczyty, szereg godzinowy z 30 dni, światło dobowe i jego ocena, podlania, werdykty, alarmy dla watchdoga; do tego kursory i skale toru roślin |
 | `data/rosliny/powiadomienia.json` | powiadomienia o roślinach: historia z 60 dni, stan reguł, kolejki odłożonych każdego telefonu |
-| `data/szklarnia/powiadomienia.json` | powiadomienia o szklarni (za zimno / za gorąco / za sucho / za wilgotno / zamknij szybę / uchyl szybę): historia z 60 dni, epizody, kolejki odłożonych |
+| `data/szklarnia/powiadomienia.json` | powiadomienia o szklarni (za zimno / za gorąco / za sucho / za wilgotno / zamknij szybę / szyba na patyczki / otwórz szybę): historia z 60 dni, epizody, kolejki odłożonych |
 | `data/szklarnia/RRRR-MM.csv` | odczyty czujnika szklarni, przerzedzone (zmiana o więcej niż 0,2 °C / 1% plus jeden wiersz na godzinę). Osobno od pokoi i doniczek |
 | `data/szklarnia/stan.json` | karta i strona szklarni na zakładce „Rośliny”: ostatnie odczyty, zakresy doby, szereg z 7 dni, uwagi, progi i etap, godziny lampy; alarmy dla watchdoga (cisza od 6 godz., bateria ≤ 20%); kursor i skale toru |
 

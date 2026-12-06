@@ -1043,21 +1043,21 @@ test.describe('szklarnia (28.11)', () => {
     expect(bledy).toEqual([]);
   });
 
-  test('przednia szyba: zalecenie na karcie i na stronie, a zmiana „zamknij” jak inne uwagi', async ({ page }) => {
-    const szyba = { stan: 'uchylona', kod: 'siewki', od: iso(oGodzinie(10) - 3 * GODZ),
-      tekst: 'Uchylona na podpórce przez całą dobę — siewki potrzebują ruchu powietrza, w zaduchu łapią zgorzel.' };
+  test('przednia szyba: jedna z trzech pozycji na karcie i na stronie, zmiana jak inne uwagi', async ({ page }) => {
+    const szyba = { stan: 'szpara', kod: 'siewki', od: iso(oGodzinie(10) - 3 * GODZ),
+      tekst: 'Uchylona na patyczkach, szpara 1–2 cm — siewki mają ruch powietrza, a w środku zostaje ciepło i wilgoć.' };
     const { bledy } = await otworzSz(page, { szklarnia: { szyba } });
-    await expect(karta(page).locator('.rk-p')).toHaveText('Kuchnia · szyba uchylona');
+    await expect(karta(page).locator('.rk-p')).toHaveText('Kuchnia · szyba na patyczkach');
     await karta(page).click();
     const sek = page.locator('.strona:not(.sasiad) .sekcja', { hasText: 'Przednia szyba' });
-    await expect(sek.locator('.wiersz')).toContainText(/Teraz\s*uchylona/);
-    await expect(sek).toContainText('w zaduchu łapią zgorzel');
-    await expect(sek).toContainText('przyjdzie powiadomienie');
-    const tekst = '16,5 °C, od godziny poniżej 17 °C. Zamknij przednią szybę — dam znać, gdy wróci 18 °C.';
-    await podmien(page, { teraz: oGodzinie(10), szklarnia: { szyba: { ...szyba, stan: 'zamknieta', kod: 'zimno', tekst: 'Zamknięta — 16,5 °C.' },
-      uwagi: [{ rodzaj: 'zamknij', pilne: true, tekst }] } }, '#rosliny');
-    await expect(karta(page).locator('.rk-s')).toHaveText('Zamknij szybę');
-    await expect(karta(page).locator('.rk-p')).toHaveText('Kuchnia · szyba zamknięta');
+    await expect(sek.locator('.wiersz')).toContainText(/Teraz\s*uchylona na patyczkach/);
+    await expect(sek).toContainText('w środku zostaje ciepło i wilgoć');
+    await expect(sek).toContainText('Pozycje: zamknięta · uchylona na patyczkach (szpara 1–2 cm) · otwarta na podpórce.');
+    const tekst = 'Wilgotność 88%, od 2 godzin co najmniej 85%. Otwórz przednią szybę na podpórce — dam znać, gdy wystarczy szpara.';
+    await podmien(page, { teraz: oGodzinie(10), szklarnia: { szyba: { ...szyba, stan: 'otwarta', kod: 'wilgotno', tekst: 'Otwarta na podpórce — wilgotność 88%.' },
+      uwagi: [{ rodzaj: 'otworz', pilne: true, tekst }] } }, '#rosliny');
+    await expect(karta(page).locator('.rk-s')).toHaveText('Otwórz szybę');
+    await expect(karta(page).locator('.rk-p')).toHaveText('Kuchnia · szyba otwarta');
     expect(bledy).toEqual([]);
   });
 
@@ -1162,7 +1162,7 @@ test.describe('szklarnia (28.11)', () => {
     await expect(p2).toHaveAttribute('aria-checked', 'true');
     await expect(p2).toContainText('od 27.11');
     await expect(p2).toContainText('90%');
-    expect(await tekstStrony(page)).toContain('siewki nie lubią zaduchu');
+    expect(await tekstStrony(page)).toContain('Szybę ustawiaj tak, jak mówi sekcja „Przednia szyba”');
     expect(bledy).toEqual([]);
   });
 

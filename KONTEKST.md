@@ -41,23 +41,30 @@ do Actions.
 
 ---
 
-## 6.12 — szklarnia: przednia szyba, uchylić czy zamknąć
+## 6.12 — szklarnia: przednia szyba — zamknięta, na patyczkach czy otwarta
 
-Właściciel: „musi być info, czy uchylać, czy zamykać, w apce jako powiadomienie”. Czujnika szyby nie ma,
-więc `szklarnia._szyba` daje zalecenie z tego, co wiadomo: etap, wschody roślin z „Co rośnie”
-i temperatura. Nic nie wzeszło — zamknięta; mniej niż połowa — wietrz 1–2 godz. dziennie; co najmniej
-połowa albo „Wzeszło” całej szklarni — uchylona przez całą dobę; przy uchylonej od godziny < 17 °C —
-zamknięta, aż wróci 18 °C (histereza z poprzedniego `stan.json`, inaczej wokół 17 °C migałoby co godzinę).
+Właściciel: „musi być info, czy uchylać, czy zamykać, jako powiadomienie”, a potem: „jak uchylę, zrobi
+się zimniej i spadnie wilgotność, więc muszę mieć jasne info, czy ma być otwarte, zamknięte czy uchylone
+na patyczkach”. Pierwsza wersja z tego samego dnia (uchylona / wietrz / zamknięta na zimno) mówiła
+„uchylona” bez rozróżnienia, a właściciel otworzył szeroko na podpórce — przy 46–50% w kuchni to suszy.
 
-- **Powiadomienia tylko przy zmianie:** uwaga „zamknij” / „uchyl” trwa 3 godziny od zmiany zalecenia,
-  a planer wysyła raz na epizod (nowe rodzaje w `ALARMY`, bez progu — koniec epizodu, gdy uwaga zniknie).
-  Pierwszy przebieg po wdrożeniu (bez poprzedniego stanu) nic nie ogłasza.
-- **Bez dubli:** „za zimno” (< 16 °C) i „za gorąco” już każą zamknąć albo uchylić, więc wtedy uwagi
-  szyby nie ma. Dzięki temu szklarnia dalej daje telefonowi najwyżej 2 wpisy na przebieg
-  (`MAKS_WPISOW` bez zmian, test najgorszego przebiegu przechodzi).
-- **Noc:** jak reszta powiadomień — w ciszy nocnej „zamknij” czeka do rana i wychodzi tylko, jeśli dalej
-  jest zimno. Dane 28.11–6.12: noce 18,4–19,3 °C przy zamkniętej szybie, więc „zamknij” będzie rzadkie.
-- **Stan 6.12:** wzeszło 6 z 6 — zalecenie „uchylona”; właściciel uchylił szybę na podpórce (zdjęcie).
+- **Trzy pozycje** (`SZYBA_POZYCJE`): zamknięta, szpara (na patyczkach, 1–2 cm), otwarta (na podpórce).
+  Do wschodów zamknięta; po pierwszych wschodach (zaznaczonych w „Co rośnie” albo „Wzeszło” całej
+  szklarni) punkt wyjścia to szpara.
+- **Czujnik szyby nie ma, ale czujnik widzi skutek** — sprzężenie zwrotne o jedną pozycję: < 17 °C od
+  godziny albo < 40% od 2 godzin → bliżej zamkniętej; > 26 °C od godziny albo ≥ 85% od 2 godzin → bardziej
+  otwarta; powrót na patyczki z zapasem (≥ 18 °C i ≥ 50% z zamkniętej, ≤ 24 °C i ≤ 75% z otwartej).
+  Między zmianami co najmniej godzina, żeby szklarnia zdążyła zareagować; stan i „od” z poprzedniego
+  `stan.json` (dawne stany „uchylona” / „wietrz” traktowane jak brak poprzedniego).
+- **Powiadomienia tylko przy zmianie** (zamknij / uchyl / otworz w `ALARMY`): tekst liczony z odczytów
+  w chwili zmiany i trzymany w `szyba.komunikat` przez 3 godziny, więc planer wysyła raz. Pierwszy
+  przebieg po wdrożeniu nic nie ogłasza.
+- **Bez dubli z alarmami:** przy „za zimno / za gorąco / za sucho / za wilgotno” uwagi szyby nie ma, a tekst
+  alarmu mówi, co z szybą („Otwórz przednią szybę na podpórce”, „Zamknij przednią szybę i spryskaj…”).
+  Szklarnia dalej daje telefonowi najwyżej 2 wpisy na przebieg (`MAKS_WPISOW` bez zmian).
+- **Rady po wschodach** (nie progi) biorą też rośliny zaznaczone w „Co rośnie”: dawniej przy
+  niewłączonym „Wzeszło” całej szklarni „za sucho” radziło przykryć siewki folią.
+- **Noc:** jak reszta powiadomień — w ciszy nocnej czeka do rana, jeśli dalej trzeba.
 
 ---
 

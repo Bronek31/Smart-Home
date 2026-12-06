@@ -2150,11 +2150,13 @@ function lampaSwieci(l, ms) {
   return a < b ? m >= a && m < b : m >= a || m < b;
 }
 const IK_SZKLARNI = { zimno: 'termometr', goraco: 'termometr', sucho: 'kropla', wilgotno: 'krople', paruje: 'krople', bateria: 'bateria', czujnik: 'czujnik',
-  zamknij: 'okno', uchyl: 'okno' };
+  zamknij: 'okno', uchyl: 'okno', otworz: 'okno' };
 const NAGLOWEK_SZKLARNI = { zimno: 'Za zimno', goraco: 'Za gorąco', sucho: 'Za sucho', wilgotno: 'Za wilgotno', paruje: 'Szyby parują', bateria: 'Słaba bateria', czujnik: 'Czujnik milczy',
-  zamknij: 'Zamknij szybę', uchyl: 'Uchyl szybę' };
-/* przednia szyba: zalecenie z szklarnia.py (stan.json „szyba”) — bez czujnika szyby, z etapu, wschodów i temperatury */
-const SZYBA_SLOWNIE = { zamknieta: 'zamknięta', wietrz: 'wietrz 1–2 godz. dziennie', uchylona: 'uchylona' };
+  zamknij: 'Zamknij szybę', uchyl: 'Szyba na patyczki', otworz: 'Otwórz szybę' };
+/* przednia szyba: jedna z trzech pozycji z szklarnia.py (stan.json „szyba”) — bez czujnika szyby; czujnik widzi skutek
+   (temperatura i wilgotność), więc kolektor przesuwa zalecenie o jedną pozycję i daje znać powiadomieniem */
+const SZYBA_SLOWNIE = { zamknieta: 'zamknięta', szpara: 'uchylona na patyczkach', otwarta: 'otwarta na podpórce' };
+const SZYBA_KROTKO = { zamknieta: 'szyba zamknięta', szpara: 'szyba na patyczkach', otwarta: 'szyba otwarta' };
 /* Progi z stan.json (szklarnia.py) — ta sama liczba na kafelku, w uwadze i w powiadomieniu (D1). Zapas na stan.json
    sprzed 30.11, który progów jeszcze nie niósł. */
 const PROGI_SZKLARNI = { zimno: 16, goraco: 30, sucho: 40 };
@@ -2953,7 +2955,7 @@ function kartaSzklarni() {
     (s.wilg != null ? ', wilgotność ' + liczba(s.wilg, 0) + '%' : '');
   return `<button class="rk sz${cz ? ' wyl' : ''}" type="button" data-idz="${SZ_SLUG}" aria-label="${esc(etyk)}">` +
     `<span class="rk-rys sz">${RS.szklarnia({ lampa: lampaSwieci(s.lampa, TERAZ) !== false, male: true })}</span>` +
-    `<span class="rk-t"><span class="rk-n">${esc(s.nazwa)}</span><span class="rk-p">${esc((s.pokoj ? s.pokoj + ' · ' : '') + (s.szyba ? 'szyba ' + SZYBA_SLOWNIE[s.szyba.stan] : 'parapet'))}</span>` +
+    `<span class="rk-t"><span class="rk-n">${esc(s.nazwa)}</span><span class="rk-p">${esc((s.pokoj ? s.pokoj + ' · ' : '') + (s.szyba ? SZYBA_KROTKO[s.szyba.stan] : 'parapet'))}</span>` +
     `<span class="rk-s${st.uw ? ' uw' : ''}" style="--k:${st.kolor}">${esc(st.tekst)}</span>` +
     `<span class="rk-g"><span class="rk-g-w"><span>${wart}</span><span>${d != null ? 'dzień ' + d : ''}</span></span></span></span>` +
     `${ik('chev-r', 'm rk-chev')}</button>`;
@@ -2979,7 +2981,8 @@ function htmlSzklarnia() {
     '</div>');
   if (s.szyba) {
     h += sekcja('Przednia szyba', '<div class="lista">' + wr('okno', 'Teraz', SZYBA_SLOWNIE[s.szyba.stan], s.szyba.od_ms != null ? 'od ' + kiedy(s.szyba.od_ms) : '') +
-      `</div><p class="grupa-s">${esc(s.szyba.tekst)} Gdy trzeba będzie uchylić albo zamknąć, przyjdzie powiadomienie.</p>`);
+      `</div><p class="grupa-s">${esc(s.szyba.tekst)} Gdy trzeba będzie ją przestawić, przyjdzie powiadomienie.</p>` +
+      '<p class="grupa-s">Pozycje: zamknięta · uchylona na patyczkach (szpara 1–2 cm) · otwarta na podpórce.</p>');
   }
   h += segMiary() + kartaWykresuSzklarni();
   h += sekcjaRoslinSzklarni(s, d);
@@ -2991,7 +2994,7 @@ function htmlSzklarnia() {
   }
   const DBAJ = [
     s.lampa ? `Lampa świeci ${godzinaLampy(s.lampa.od)}–${godzinaLampy(s.lampa.do)} z czasomierza. Po zaniku prądu sprawdź, czy godziny się nie przesunęły.` : null,
-    siewki ? 'Przednią szybę uchylaj na podpórce — siewki nie lubią zaduchu. Ziemię spryskuj wokół siewek, nie liście.'
+    siewki ? 'Szybę ustawiaj tak, jak mówi sekcja „Przednia szyba” — zwykle na patyczkach. Ziemię spryskuj wokół siewek, nie liście.'
       : 'Do wschodów szyba zamknięta, a ziemię spryskuj. Szklarnia jest nieszczelna, więc doniczki najlepiej przykryć folią — zdejmij ją, gdy wzejdą.',
     'Lampa ma być 10–15 cm nad roślinami. Zamiast ją opuszczać, podłóż coś pod czarne doniczki.',
     'Co kilka dni zamień przedni rząd z tylnym — lampa wisi z tyłu.',
@@ -3931,7 +3934,7 @@ function rysujPowiadomienia() {
     przelacznik('podlej', 'Podlej', 'Gdy ziemia przeschnie', u.podlej, wyl) +
     przelacznik('przestaw', 'Przestaw', 'Gdy przez 3 doby jest za ciemno albo za dużo słońca', u.przestaw, wyl) +
     przelacznik('czujnik', 'Czujnik w doniczce', 'Gdy milczy, wypadnie z ziemi albo słabnie bateria', u.czujnik, wyl) +
-    przelacznik('szklarnia', 'Szklarnia', 'Uchyl albo zamknij szybę; za zimno, za gorąco, za sucho albo za wilgotno', u.szklarnia, wyl) +
+    przelacznik('szklarnia', 'Szklarnia', 'Jak ustawić szybę; za zimno, za gorąco, za sucho albo za wilgotno', u.szklarnia, wyl) +
     przelacznik('podsumowanie', 'Podsumowanie tygodnia', 'W niedzielę o 10:00', u.podsumowanie, wyl) +
     `</div>${pr ? `<p class="grupa-s">${esc(pr)}</p>` : ''}</section>`;
   h += `<section class="grupa"><h2 class="grupa-t">Cisza nocna</h2><div class="lista">` +
