@@ -66,9 +66,10 @@ class TestKonfiguracja(unittest.TestCase):
         # co posadzone 28.11, w kolejności doniczek od właściciela (3.12): tył od lewej, potem przód od lewej
         self.assertEqual([r["gatunek"] for r in k["rosliny"]],
                          ["szalotka", "kwiatki", "pomidor", "cebula", "melisa", "bazylia"])
-        # wschody przekazane w czacie: kwiatki 3.12, bazylia 4.12 (zdjęcie od właściciela)
+        # wschody przekazane w czacie (zdjęcia od właściciela): kwiatki 3.12, bazylia 4.12, reszta 6.12
         self.assertEqual({r["gatunek"]: r["wzeszlo"] for r in k["rosliny"] if r["wzeszlo"]},
-                         {"kwiatki": "2026-12-03", "bazylia": "2026-12-04"})
+                         {"kwiatki": "2026-12-03", "bazylia": "2026-12-04", "szalotka": "2026-12-06",
+                          "pomidor": "2026-12-06", "melisa": "2026-12-06", "cebula": "2026-12-06"})
         self.assertTrue(all(r["miejsce"] for r in k["rosliny"]))
 
     def test_rosliny_nazwami_albo_obiektami(self):

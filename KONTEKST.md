@@ -69,6 +69,11 @@ szalotka, kwiatki jadalne, pomidor) była tylko w `SZKLARNIA.md`. Teraz `szklarn
   doniczki i podniesienie (`dy` w `UKLAD`). Tego samego dnia, na moją radę, podniesione wszystkie doniczki
   (ziemia ok. 14 cm od lampy): siewki wyciągają się w pierwszych dobach, a kwiatki pokazały, że reakcja
   „podnieś, gdy wzejdzie” bywa spóźniona. Zdjąć podkładkę, gdy roślina dojdzie na 5 cm do lampy.
+- **6.12 (dzień 9) — wzeszło wszystkie 6.** Ze zdjęć: szalotka i cebula (cienkie „kolanka”; cebulę widać
+  dopiero na zbliżeniu), pomidor (jedna siewka), melisa (okrągłe liścienie, przed swoim oknem 10–21).
+  Kwiatki to najpewniej chaber bławatek — puste łuski ze szczoteczką. Szary nalot przy bazylii i melisie
+  to zaschnięta galaretka nasion, a biały „puszek” na kiełkujących nasionach bazylii to włośniki korzeni,
+  nie pleśń. Daty w `szklarnia.json`; etap całej szklarni (progi wilgotności) przełącza właściciel w aplikacji.
 
 ---
 

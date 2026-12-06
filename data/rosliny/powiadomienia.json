@@ -450,6 +450,26 @@
     "android",
     "iphone"
    ]
+  },
+  {
+   "id": "20261206T090116Z-podsumowanie",
+   "ts": "2026-12-06T09:01:16Z",
+   "przebieg": "47630854442-1",
+   "regula": "podsumowanie",
+   "rosliny": [
+    "Fikus",
+    "Skrzydłokwiat",
+    "Azalia"
+   ],
+   "tytul": "Rośliny — podsumowanie tygodnia",
+   "tresc": "Fikus: w porządku, gleba 72% (podlewaj przy ok. 27%); ostatnie podlanie 27.11 19:17; światło śr. 15 034 lx·h na dobę, 75% potrzeby (pełne doby: 7 z 7).\nSkrzydłokwiat: w porządku, gleba 79% (podlewaj przy ok. 51%); ostatnie podlanie 05.12 12:01; światło śr. 11 694 lx·h na dobę, 117% potrzeby (pełne doby: 7 z 7).\nAzalia: w porządku, gleba 83% (podlewaj przy ok. 64%); ostatnie podlanie 01.12 17:54; światło śr. 31 363 lx·h na dobę, 112% potrzeby (pełne doby: 7 z 7).",
+   "tag": "podsumowanie",
+   "url": "#rosliny",
+   "na_sucho": false,
+   "telefony": [
+    "android",
+    "iphone"
+   ]
   }
  ],
  "stan_regul": {
@@ -475,7 +495,7 @@
    "noc": []
   }
  },
- "podsumowanie_ostatnie": "2026-11-29",
+ "podsumowanie_ostatnie": "2026-12-06",
  "telefony": {
   "android": {
    "odlozone": []

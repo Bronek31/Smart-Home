@@ -8,11 +8,11 @@
     "lampa": {"od": "09:00", "do": "21:00"},
     "kody": {"temp": "va_temperature", "wilg": "va_humidity", "bateria": "battery_percentage"},
     "rosliny": [
-      {"gatunek": "szalotka", "miejsce": "tył, z lewej"},
+      {"gatunek": "szalotka", "miejsce": "tył, z lewej", "wzeszlo": "2026-12-06"},
       {"gatunek": "kwiatki", "miejsce": "tył, środek", "wzeszlo": "2026-12-03"},
-      {"gatunek": "pomidor", "miejsce": "tył, z prawej"},
-      {"gatunek": "cebula", "miejsce": "przód, z lewej"},
-      {"gatunek": "melisa", "miejsce": "przód, środek"},
+      {"gatunek": "pomidor", "miejsce": "tył, z prawej", "wzeszlo": "2026-12-06"},
+      {"gatunek": "cebula", "miejsce": "przód, z lewej", "wzeszlo": "2026-12-06"},
+      {"gatunek": "melisa", "miejsce": "przód, środek", "wzeszlo": "2026-12-06"},
       {"gatunek": "bazylia", "miejsce": "przód, z prawej", "wzeszlo": "2026-12-04"}
     ]
   }
