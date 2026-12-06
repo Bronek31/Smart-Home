@@ -41,6 +41,26 @@ do Actions.
 
 ---
 
+## 6.12 — szklarnia: przednia szyba, uchylić czy zamknąć
+
+Właściciel: „musi być info, czy uchylać, czy zamykać, w apce jako powiadomienie”. Czujnika szyby nie ma,
+więc `szklarnia._szyba` daje zalecenie z tego, co wiadomo: etap, wschody roślin z „Co rośnie”
+i temperatura. Nic nie wzeszło — zamknięta; mniej niż połowa — wietrz 1–2 godz. dziennie; co najmniej
+połowa albo „Wzeszło” całej szklarni — uchylona przez całą dobę; przy uchylonej od godziny < 17 °C —
+zamknięta, aż wróci 18 °C (histereza z poprzedniego `stan.json`, inaczej wokół 17 °C migałoby co godzinę).
+
+- **Powiadomienia tylko przy zmianie:** uwaga „zamknij” / „uchyl” trwa 3 godziny od zmiany zalecenia,
+  a planer wysyła raz na epizod (nowe rodzaje w `ALARMY`, bez progu — koniec epizodu, gdy uwaga zniknie).
+  Pierwszy przebieg po wdrożeniu (bez poprzedniego stanu) nic nie ogłasza.
+- **Bez dubli:** „za zimno” (< 16 °C) i „za gorąco” już każą zamknąć albo uchylić, więc wtedy uwagi
+  szyby nie ma. Dzięki temu szklarnia dalej daje telefonowi najwyżej 2 wpisy na przebieg
+  (`MAKS_WPISOW` bez zmian, test najgorszego przebiegu przechodzi).
+- **Noc:** jak reszta powiadomień — w ciszy nocnej „zamknij” czeka do rana i wychodzi tylko, jeśli dalej
+  jest zimno. Dane 28.11–6.12: noce 18,4–19,3 °C przy zamkniętej szybie, więc „zamknij” będzie rzadkie.
+- **Stan 6.12:** wzeszło 6 z 6 — zalecenie „uchylona”; właściciel uchylił szybę na podpórce (zdjęcie).
+
+---
+
 ## 2.12 — szklarnia: „Co rośnie”
 
 Właściciel: „trzeba wpisać do apki, jakie tam są nasiona”. Lista z 28.11 (bazylia, melisa, cebula,

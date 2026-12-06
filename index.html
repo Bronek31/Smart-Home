@@ -2149,8 +2149,12 @@ function lampaSwieci(l, ms) {
   const a = min(l.od), b = min(l.do);
   return a < b ? m >= a && m < b : m >= a || m < b;
 }
-const IK_SZKLARNI = { zimno: 'termometr', goraco: 'termometr', sucho: 'kropla', wilgotno: 'krople', paruje: 'krople', bateria: 'bateria', czujnik: 'czujnik' };
-const NAGLOWEK_SZKLARNI = { zimno: 'Za zimno', goraco: 'Za gorąco', sucho: 'Za sucho', wilgotno: 'Za wilgotno', paruje: 'Szyby parują', bateria: 'Słaba bateria', czujnik: 'Czujnik milczy' };
+const IK_SZKLARNI = { zimno: 'termometr', goraco: 'termometr', sucho: 'kropla', wilgotno: 'krople', paruje: 'krople', bateria: 'bateria', czujnik: 'czujnik',
+  zamknij: 'okno', uchyl: 'okno' };
+const NAGLOWEK_SZKLARNI = { zimno: 'Za zimno', goraco: 'Za gorąco', sucho: 'Za sucho', wilgotno: 'Za wilgotno', paruje: 'Szyby parują', bateria: 'Słaba bateria', czujnik: 'Czujnik milczy',
+  zamknij: 'Zamknij szybę', uchyl: 'Uchyl szybę' };
+/* przednia szyba: zalecenie z szklarnia.py (stan.json „szyba”) — bez czujnika szyby, z etapu, wschodów i temperatury */
+const SZYBA_SLOWNIE = { zamknieta: 'zamknięta', wietrz: 'wietrz 1–2 godz. dziennie', uchylona: 'uchylona' };
 /* Progi z stan.json (szklarnia.py) — ta sama liczba na kafelku, w uwadze i w powiadomieniu (D1). Zapas na stan.json
    sprzed 30.11, który progów jeszcze nie niósł. */
 const PROGI_SZKLARNI = { zimno: 16, goraco: 30, sucho: 40 };
@@ -2949,7 +2953,7 @@ function kartaSzklarni() {
     (s.wilg != null ? ', wilgotność ' + liczba(s.wilg, 0) + '%' : '');
   return `<button class="rk sz${cz ? ' wyl' : ''}" type="button" data-idz="${SZ_SLUG}" aria-label="${esc(etyk)}">` +
     `<span class="rk-rys sz">${RS.szklarnia({ lampa: lampaSwieci(s.lampa, TERAZ) !== false, male: true })}</span>` +
-    `<span class="rk-t"><span class="rk-n">${esc(s.nazwa)}</span><span class="rk-p">${esc((s.pokoj ? s.pokoj + ' · ' : '') + 'parapet')}</span>` +
+    `<span class="rk-t"><span class="rk-n">${esc(s.nazwa)}</span><span class="rk-p">${esc((s.pokoj ? s.pokoj + ' · ' : '') + (s.szyba ? 'szyba ' + SZYBA_SLOWNIE[s.szyba.stan] : 'parapet'))}</span>` +
     `<span class="rk-s${st.uw ? ' uw' : ''}" style="--k:${st.kolor}">${esc(st.tekst)}</span>` +
     `<span class="rk-g"><span class="rk-g-w"><span>${wart}</span><span>${d != null ? 'dzień ' + d : ''}</span></span></span></span>` +
     `${ik('chev-r', 'm rk-chev')}</button>`;
@@ -2973,6 +2977,10 @@ function htmlSzklarnia() {
     kafelek({ min: 0, max: 100, wart: w, tryb: 'kropka', kolor: w == null || (w >= pr.sucho && w < wGora) ? OK : WARN, pasmo: [pr.sucho, wGora], tekst: liczba(w, 0), jedn: '%', et: 'Wilgotność',
       pod: dw ? `doba ${liczba(dw[0], 0)}–${liczba(dw[1], 0)}%` : siewki ? `bez uwag ${liczba(pr.sucho, 0)}–${liczba(wGora, 0)}%` : 'do wschodów nawet 100%', wyl: cz }) +
     '</div>');
+  if (s.szyba) {
+    h += sekcja('Przednia szyba', '<div class="lista">' + wr('okno', 'Teraz', SZYBA_SLOWNIE[s.szyba.stan], s.szyba.od_ms != null ? 'od ' + kiedy(s.szyba.od_ms) : '') +
+      `</div><p class="grupa-s">${esc(s.szyba.tekst)} Gdy trzeba będzie uchylić albo zamknąć, przyjdzie powiadomienie.</p>`);
+  }
   h += segMiary() + kartaWykresuSzklarni();
   h += sekcjaRoslinSzklarni(s, d);
   h += sekcjaEtapu(s);
@@ -3923,7 +3931,7 @@ function rysujPowiadomienia() {
     przelacznik('podlej', 'Podlej', 'Gdy ziemia przeschnie', u.podlej, wyl) +
     przelacznik('przestaw', 'Przestaw', 'Gdy przez 3 doby jest za ciemno albo za dużo słońca', u.przestaw, wyl) +
     przelacznik('czujnik', 'Czujnik w doniczce', 'Gdy milczy, wypadnie z ziemi albo słabnie bateria', u.czujnik, wyl) +
-    przelacznik('szklarnia', 'Szklarnia', 'Za zimno, za gorąco, za sucho albo za wilgotno', u.szklarnia, wyl) +
+    przelacznik('szklarnia', 'Szklarnia', 'Uchyl albo zamknij szybę; za zimno, za gorąco, za sucho albo za wilgotno', u.szklarnia, wyl) +
     przelacznik('podsumowanie', 'Podsumowanie tygodnia', 'W niedzielę o 10:00', u.podsumowanie, wyl) +
     `</div>${pr ? `<p class="grupa-s">${esc(pr)}</p>` : ''}</section>`;
   h += `<section class="grupa"><h2 class="grupa-t">Cisza nocna</h2><div class="lista">` +
@@ -4889,6 +4897,8 @@ function zbudujDane(z, teraz) {
         .map((u) => ({ rodzaj: u.rodzaj, tekst: u.tekst, pilne: u.pilne === true })),
       blad: typeof SZ.blad === 'string' && SZ.blad.trim() ? SZ.blad.trim() : null, stan_ms: czasIso(SZ.updated),
       etap: sz.etap === 'siewki' ? 'siewki' : 'kielkowanie', wzeszlo: typeof sz.wzeszlo === 'string' ? sz.wzeszlo : null,
+      szyba: sz.szyba && SZYBA_SLOWNIE[sz.szyba.stan] && typeof sz.szyba.tekst === 'string'
+        ? { stan: sz.szyba.stan, kod: typeof sz.szyba.kod === 'string' ? sz.szyba.kod : '', tekst: sz.szyba.tekst, od_ms: czasIso(sz.szyba.od) } : null,
       rosliny: (Array.isArray(sz.rosliny) ? sz.rosliny : []).filter((r) => r && typeof r.nazwa === 'string' && Array.isArray(r.wschody)
         && r.wschody.length === 2 && r.wschody.every(jestLiczba)).map((r) => ({ gatunek: typeof r.gatunek === 'string' ? r.gatunek : r.nazwa, nazwa: r.nazwa,
           wschody: r.wschody, dalej: typeof r.dalej === 'string' ? r.dalej : '', miejsce: typeof r.miejsce === 'string' ? r.miejsce : null,
