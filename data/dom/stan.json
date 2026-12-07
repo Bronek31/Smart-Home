@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-07T22:01:29Z",
+ "updated": "2026-12-07T23:01:19Z",
  "pokoje": {
   "bfd6f4f87fea9d866dvpve": {
    "przewietrz": {
     "od": "2026-12-07T19:46:42Z",
-    "wilg": 62.0,
-    "granica": 59.2
+    "wilg": 61.0,
+    "granica": 58.5
    },
    "okno": null,
    "noc": {
     "noc": "2026-12-07",
     "t_min": -1.2,
-    "granica": 59.2,
+    "granica": 58.5,
     "zwykle": 56.3,
     "ostrz": false
    },
