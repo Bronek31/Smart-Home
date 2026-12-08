@@ -580,14 +580,10 @@
    }
   },
   "Azalia": {
-   "ponizej_od": null,
+   "ponizej_od": "2026-12-08T20:29:08Z",
    "wyslano": [],
    "na_sucho": [],
-   "czujnik": {
-    "gleba": {
-     "wyslano": "2026-12-08T20:01:12Z"
-    }
-   },
+   "czujnik": {},
    "noc": [],
    "przestaw": {
     "kierunek": "jasniej",
