@@ -540,6 +540,23 @@
     "iphone"
    ],
    "odlozone": true
+  },
+  {
+   "id": "20261208T200112Z-czujnik",
+   "ts": "2026-12-08T20:01:12Z",
+   "przebieg": "48148825929-1",
+   "regula": "czujnik",
+   "rosliny": [
+    "Azalia"
+   ],
+   "tytul": "Czujnik: azalia",
+   "tresc": "Azalia: gleba nie przychodzi od 12 godz.",
+   "tag": "czujnik-azalia",
+   "url": "#azalia",
+   "na_sucho": false,
+   "telefony": [
+    "android"
+   ]
   }
  ],
  "stan_regul": {
@@ -566,7 +583,11 @@
    "ponizej_od": null,
    "wyslano": [],
    "na_sucho": [],
-   "czujnik": {},
+   "czujnik": {
+    "gleba": {
+     "wyslano": "2026-12-08T20:01:12Z"
+    }
+   },
    "noc": [],
    "przestaw": {
     "kierunek": "jasniej",
@@ -581,7 +602,21 @@
    "odlozone": []
   },
   "iphone": {
-   "odlozone": []
+   "odlozone": [
+    {
+     "regula": "czujnik",
+     "obiekt": "Azalia",
+     "ts": "2026-12-08T20:01:12Z",
+     "powody": [
+      {
+       "powod": "gleba",
+       "tekst": "Gleba nie przychodzi od 12 godz.",
+       "ts": "2026-12-08T20:01:12Z"
+      }
+     ],
+     "minione": []
+    }
+   ]
   }
  }
 }
