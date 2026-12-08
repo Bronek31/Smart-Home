@@ -522,6 +522,24 @@
    "telefony": [
     "android"
    ]
+  },
+  {
+   "id": "20261208T070117Z-przestaw",
+   "ts": "2026-12-08T07:01:17Z",
+   "przebieg": "48007006747-1",
+   "regula": "przestaw",
+   "rosliny": [
+    "Skrzydłokwiat"
+   ],
+   "tytul": "Skrzydłokwiat: przestaw bliżej okna",
+   "tresc": "Ostatnie 3 doby: średnio 19% potrzebnego światła.",
+   "tag": "przestaw-skrzydlokwiat",
+   "url": "#skrzydlokwiat",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
   }
  ],
  "stan_regul": {
@@ -563,14 +581,7 @@
    "odlozone": []
   },
   "iphone": {
-   "odlozone": [
-    {
-     "regula": "przestaw",
-     "obiekt": "Skrzydłokwiat",
-     "ts": "2026-12-07T23:01:11Z",
-     "kierunek": "jasniej"
-    }
-   ]
+   "odlozone": []
   }
  }
 }
