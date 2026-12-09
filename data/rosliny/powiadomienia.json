@@ -470,6 +470,146 @@
     "android",
     "iphone"
    ]
+  },
+  {
+   "id": "20261206T230117Z-przestaw",
+   "ts": "2026-12-06T23:01:17Z",
+   "przebieg": "47713585388-1",
+   "regula": "przestaw",
+   "rosliny": [
+    "Azalia"
+   ],
+   "tytul": "Azalia: przestaw bliżej okna",
+   "tresc": "Ostatnie 3 doby: średnio 22% potrzebnego światła.",
+   "tag": "przestaw-azalia",
+   "url": "#azalia",
+   "na_sucho": false,
+   "telefony": [
+    "android"
+   ]
+  },
+  {
+   "id": "20261207T070112Z-przestaw",
+   "ts": "2026-12-07T07:01:12Z",
+   "przebieg": "47768409423-1",
+   "regula": "przestaw",
+   "rosliny": [
+    "Azalia"
+   ],
+   "tytul": "Azalia: przestaw bliżej okna",
+   "tresc": "Ostatnie 3 doby: średnio 22% potrzebnego światła.",
+   "tag": "przestaw-azalia",
+   "url": "#azalia",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
+  },
+  {
+   "id": "20261207T230111Z-przestaw",
+   "ts": "2026-12-07T23:01:11Z",
+   "przebieg": "47940080199-1",
+   "regula": "przestaw",
+   "rosliny": [
+    "Skrzydłokwiat"
+   ],
+   "tytul": "Skrzydłokwiat: przestaw bliżej okna",
+   "tresc": "Ostatnie 3 doby: średnio 19% potrzebnego światła.",
+   "tag": "przestaw-skrzydlokwiat",
+   "url": "#skrzydlokwiat",
+   "na_sucho": false,
+   "telefony": [
+    "android"
+   ]
+  },
+  {
+   "id": "20261208T070117Z-przestaw",
+   "ts": "2026-12-08T07:01:17Z",
+   "przebieg": "48007006747-1",
+   "regula": "przestaw",
+   "rosliny": [
+    "Skrzydłokwiat"
+   ],
+   "tytul": "Skrzydłokwiat: przestaw bliżej okna",
+   "tresc": "Ostatnie 3 doby: średnio 19% potrzebnego światła.",
+   "tag": "przestaw-skrzydlokwiat",
+   "url": "#skrzydlokwiat",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
+  },
+  {
+   "id": "20261208T200112Z-czujnik",
+   "ts": "2026-12-08T20:01:12Z",
+   "przebieg": "48148825929-1",
+   "regula": "czujnik",
+   "rosliny": [
+    "Azalia"
+   ],
+   "tytul": "Czujnik: azalia",
+   "tresc": "Azalia: gleba nie przychodzi od 12 godz.",
+   "tag": "czujnik-azalia",
+   "url": "#azalia",
+   "na_sucho": false,
+   "telefony": [
+    "android"
+   ]
+  },
+  {
+   "id": "20261208T230117Z-podlej",
+   "ts": "2026-12-08T23:01:17Z",
+   "przebieg": "48182414138-1",
+   "regula": "podlej",
+   "rosliny": [
+    "Azalia"
+   ],
+   "tytul": "Podlej: azalia (pilne)",
+   "tresc": "Azalia: gleba 35% (podlewaj przy ok. 64%). Wyjmij czujnik, wyjmij plastikową doniczkę z osłonki i zanurz ją w letniej wodzie, aż przestaną lecieć bąbelki (15–30 min). Odsącz, wylej wodę z osłonki i wbij czujnik w to samo miejsce.",
+   "tag": "podlej-azalia",
+   "url": "#azalia",
+   "na_sucho": false,
+   "telefony": [
+    "android"
+   ]
+  },
+  {
+   "id": "20261209T070118Z-podlej",
+   "ts": "2026-12-09T07:01:18Z",
+   "przebieg": "48248411867-1",
+   "regula": "podlej",
+   "rosliny": [
+    "Azalia"
+   ],
+   "tytul": "Podlej: azalia (pilne)",
+   "tresc": "Azalia: gleba 34% (podlewaj przy ok. 64%). Wyjmij czujnik, wyjmij plastikową doniczkę z osłonki i zanurz ją w letniej wodzie, aż przestaną lecieć bąbelki (15–30 min). Odsącz, wylej wodę z osłonki i wbij czujnik w to samo miejsce.",
+   "tag": "podlej-azalia",
+   "url": "#azalia",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
+  },
+  {
+   "id": "20261209T070118Z-czujnik",
+   "ts": "2026-12-09T07:01:18Z",
+   "przebieg": "48248411867-1",
+   "regula": "czujnik",
+   "rosliny": [
+    "Azalia"
+   ],
+   "tytul": "Czujnik: azalia",
+   "tresc": "Azalia: w nocy (08.12 21:01) gleba nie przychodzi od 12 godz. Do rana minęło.",
+   "tag": "czujnik-azalia",
+   "url": "#azalia",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
   }
  ],
  "stan_regul": {
@@ -485,14 +625,29 @@
    "wyslano": [],
    "na_sucho": [],
    "czujnik": {},
-   "noc": []
+   "noc": [],
+   "przestaw": {
+    "kierunek": "jasniej",
+    "od": "2026-12-07T23:01:11Z",
+    "wyslano": "2026-12-07T23:01:11Z"
+   }
   },
   "Azalia": {
-   "ponizej_od": null,
-   "wyslano": [],
+   "ponizej_od": "2026-12-08T20:29:08Z",
+   "wyslano": [
+    "2026-12-08T23:01:17Z"
+   ],
    "na_sucho": [],
    "czujnik": {},
-   "noc": []
+   "noc": [],
+   "przestaw": {
+    "kierunek": "jasniej",
+    "od": "2026-12-06T23:01:17Z",
+    "wyslano": "2026-12-06T23:01:17Z"
+   },
+   "podlej_dla": {
+    "iphone": "2026-12-09T07:01:18Z"
+   }
   }
  },
  "podsumowanie_ostatnie": "2026-12-06",

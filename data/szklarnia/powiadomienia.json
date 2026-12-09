@@ -1,7 +1,56 @@
 {
  "tryb": "wlaczone",
  "wlaczone_od": "2026-11-30T15:47:41Z",
- "historia": [],
+ "historia": [
+  {
+   "id": "20261206T160115Z-szklarnia-zamknij",
+   "ts": "2026-12-06T16:01:15Z",
+   "przebieg": "47670420698-1",
+   "regula": "szklarnia",
+   "rodzaj": "zamknij",
+   "tytul": "Szklarnia: zamknij szybę",
+   "tresc": "Wilgotność 38%, od 2 godzin poniżej 40%. Zamknij przednią szybę — dam znać, gdy będzie można ją znowu uchylić.",
+   "tag": "szklarnia-zamknij",
+   "url": "#szklarnia",
+   "na_sucho": false,
+   "telefony": [
+    "android",
+    "iphone"
+   ]
+  },
+  {
+   "id": "20261206T170128Z-szklarnia-sucho",
+   "ts": "2026-12-06T17:01:28Z",
+   "przebieg": "47676522272-1",
+   "regula": "szklarnia",
+   "rodzaj": "sucho",
+   "tytul": "Szklarnia: za sucho",
+   "tresc": "Wilgotność 37%, od 3 godzin poniżej 40%. Zamknij przednią szybę i spryskaj ziemię wokół siewek, nie liście.",
+   "tag": "szklarnia-sucho",
+   "url": "#szklarnia",
+   "na_sucho": false,
+   "telefony": [
+    "android",
+    "iphone"
+   ]
+  },
+  {
+   "id": "20261206T180115Z-szklarnia-uchyl",
+   "ts": "2026-12-06T18:01:15Z",
+   "przebieg": "47682606088-1",
+   "regula": "szklarnia",
+   "rodzaj": "uchyl",
+   "tytul": "Szklarnia: uchyl szybę na patyczkach",
+   "tresc": "Znowu 21,0 °C i 59%. Uchyl przednią szybę na patyczkach — szpara 1–2 cm.",
+   "tag": "szklarnia-uchyl",
+   "url": "#szklarnia",
+   "na_sucho": false,
+   "telefony": [
+    "android",
+    "iphone"
+   ]
+  }
+ ],
  "stan_regul": {},
  "telefony": {
   "android": {
