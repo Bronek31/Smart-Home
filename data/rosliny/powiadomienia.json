@@ -650,11 +650,8 @@
    }
   },
   "Azalia": {
-   "ponizej_od": "2026-12-08T20:29:08Z",
-   "wyslano": [
-    "2026-12-08T23:01:17Z",
-    "2026-12-09T11:01:18Z"
-   ],
+   "ponizej_od": null,
+   "wyslano": [],
    "na_sucho": [],
    "czujnik": {},
    "noc": [],
@@ -662,9 +659,6 @@
     "kierunek": "jasniej",
     "od": "2026-12-06T23:01:17Z",
     "wyslano": "2026-12-06T23:01:17Z"
-   },
-   "podlej_dla": {
-    "iphone": "2026-12-09T07:01:18Z"
    }
   }
  },
