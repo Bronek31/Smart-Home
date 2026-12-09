@@ -2994,7 +2994,8 @@ function htmlSzklarnia() {
   }
   const DBAJ = [
     s.lampa ? `Lampa świeci ${godzinaLampy(s.lampa.od)}–${godzinaLampy(s.lampa.do)} z czasomierza. Po zaniku prądu sprawdź, czy godziny się nie przesunęły.` : null,
-    siewki ? 'Szybę ustawiaj tak, jak mówi sekcja „Przednia szyba” — zwykle na patyczkach. Ziemię spryskuj wokół siewek, nie liście.'
+    siewki || (s.rosliny || []).some((r) => r.wzeszlo)
+      ? 'Szybę ustawiaj tak, jak mówi sekcja „Przednia szyba” — zwykle zamknięta, bo szklarnia i tak wietrzy się przez szczeliny. Ziemię spryskuj wokół siewek, nie liście.'
       : 'Do wschodów szyba zamknięta, a ziemię spryskuj. Szklarnia jest nieszczelna, więc doniczki najlepiej przykryć folią — zdejmij ją, gdy wzejdą.',
     'Lampa ma być 10–15 cm nad roślinami. Zamiast ją opuszczać, podłóż coś pod czarne doniczki.',
     'Co kilka dni zamień przedni rząd z tylnym — lampa wisi z tyłu.',

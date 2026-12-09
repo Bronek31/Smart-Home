@@ -72,8 +72,9 @@ Lampa ma 30 cm, szklarnia w środku ok. 42 cm, więc na końcach jest ciemniej.
 
 ### Zasady producenta lampy
 
-- swobodny przepływ powietrza wokół lampy — po wschodach przednia szyba uchylona na
-  podpórce (przy okazji mniej pleśni);
+- swobodny przepływ powietrza wokół lampy — szklarnia jest nieszczelna i z lampą ma tylko
+  ok. 1,5 °C więcej niż kuchnia, więc lampa się nie przegrzewa; przy upale (> 26 °C) aplikacja
+  każe uchylić szybę;
 - nie pryskać lampy;
 - wtyczka i czasomierz poza szklarnią, kabel przez szczelinę;
 - bez ściemniaczy; najlepiej przez listwę z ochroną przeciwprzepięciową;
@@ -134,26 +135,31 @@ według harmonogramu, dzień od posadzenia) → strona z wykresem (Doba / 7 dni)
 | za sucho | przed wschodami < 40%, po wschodach < 35% — od 3 godzin | tak |
 | za wilgotno | po wschodach ≥ 90% od 6 godzin | tak |
 | szyby parują | przed wschodami ≥ 95% od 6 godzin (tak ma być) | nie |
-| zamknij szybę | po wschodach < 17 °C od godziny albo < 40% od 2 godzin | tak |
-| szyba na patyczki | pierwsze wschody; powrót z zamkniętej (≥ 18 °C i ≥ 50%) albo z otwartej (≤ 24 °C i ≤ 75%) | tak |
-| otwórz szybę | po wschodach > 26 °C od godziny albo ≥ 85% od 2 godzin | tak |
+| uchyl szybę na patyczki | zamknięta, a > 26 °C od godziny albo ≥ 85% od 2 godzin; powrót z otwartej (≤ 24 °C i ≤ 75%) | tak |
+| otwórz szybę | na patyczkach dalej > 26 °C od godziny albo ≥ 85% od 2 godzin | tak |
+| zamknij szybę | na patyczkach ≤ 24 °C i ≤ 75% (z zapasem) albo < 17 °C od godziny, albo < 40% od 2 godzin | tak |
 | słaba bateria / czujnik milczy | ≤ 20% / od 3 godzin | nie — watchdog (cisza od 6 godzin) |
 
 Powiadomienia włącza i wyłącza przełącznik „Szklarnia” w zakładce Powiadomienia (osobno na każdym
 telefonie); w ciszy nocnej czekają do rana i wychodzą tylko, jeśli problem trwa.
 
-**Przednia szyba (od 6.12):** karta i strona szklarni mówią, w której z trzech pozycji ma być:
-- **zamknięta** — do wschodów (trzyma ciepło i wilgoć) albo po wschodach, gdy za zimno / za sucho;
-- **uchylona na patyczkach, szpara 1–2 cm** — zwykła pozycja po wschodach: siewki mają ruch powietrza,
-  a w środku zostaje ciepło i wilgoć (szeroko otwarta wychładza i suszy);
-- **otwarta na podpórce** — gdy za ciepło (> 26 °C) albo za wilgotno (≥ 85%).
+**Przednia szyba (od 6.12, zwykła pozycja zmieniona 9.12):** karta i strona szklarni mówią, w której
+z trzech pozycji ma być:
+- **zamknięta** — zwykła pozycja, przed wschodami i po nich;
+- **uchylona na patyczkach, szpara 1–2 cm** — gdy zamknięta robi się za ciepło (> 26 °C) albo za
+  wilgotno (≥ 85%);
+- **otwarta na podpórce** — gdy szpara nie wystarcza.
+Dlaczego zamknięta także po wschodach (dane z 6–9.12): szklarnia jest nieszczelna — zamknięta ma
+wilgotność tylko 2–8 pkt wyższą niż kuchnia, a w nocy jej temperaturę, więc wietrzy się sama
+(19–22 °C, 50–80%). Szeroko otwarta 6.12 miała 23–24 °C i 37–40%, o 4 °C cieplej i o 11 pkt suszej
+niż kuchnia — najpewniej przez kaloryfer pod parapetem: ciepłe, suche powietrze wpada przez otwarty front.
 Czujnika szyby nie ma, ale czujnik widzi skutek, więc kolektor przesuwa zalecenie o jedną pozycję
 (co najmniej godzinę po poprzedniej zmianie, z zapasem przy powrocie) i każda zmiana to powiadomienie.
 
 **Gdy wzejdzie:** zaznacz roślinę w „Co rośnie”, zdejmij folię z jej doniczki i podnieś ją bliżej
 lampy (10–15 cm od siewek). Gdy wzejdzie większość, przełącz „Wzeszło” całej szklarni (potrzebny
 klucz dostępu z zakładki Powiadomienia) — od następnej zbiórki działa „za wilgotno” i niższy próg
-„za sucho”, a przednią szybę uchylaj na stałe.
+„za sucho”. Przednia szyba zostaje zamknięta, dopóki aplikacja nie powie inaczej.
 
 **Co widzi Tuya** (przebieg „Pokaż urządzenia w Tuya”, 28.11 19:37 UTC):
 

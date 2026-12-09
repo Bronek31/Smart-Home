@@ -1044,14 +1044,14 @@ test.describe('szklarnia (28.11)', () => {
   });
 
   test('przednia szyba: jedna z trzech pozycji na karcie i na stronie, zmiana jak inne uwagi', async ({ page }) => {
-    const szyba = { stan: 'szpara', kod: 'siewki', od: iso(oGodzinie(10) - 3 * GODZ),
-      tekst: 'Uchylona na patyczkach, szpara 1–2 cm — siewki mają ruch powietrza, a w środku zostaje ciepło i wilgoć.' };
+    const szyba = { stan: 'szpara', kod: 'wilgotno', od: iso(oGodzinie(10) - 3 * GODZ),
+      tekst: 'Uchylona na patyczkach, szpara 1–2 cm — wilgotność 86%, od 2 godzin co najmniej 85%. Zamkniesz, gdy spadnie do 24 °C i 75%; dam znać.' };
     const { bledy } = await otworzSz(page, { szklarnia: { szyba } });
     await expect(karta(page).locator('.rk-p')).toHaveText('Kuchnia · szyba na patyczkach');
     await karta(page).click();
     const sek = page.locator('.strona:not(.sasiad) .sekcja', { hasText: 'Przednia szyba' });
     await expect(sek.locator('.wiersz')).toContainText(/Teraz\s*uchylona na patyczkach/);
-    await expect(sek).toContainText('w środku zostaje ciepło i wilgoć');
+    await expect(sek).toContainText('Zamkniesz, gdy spadnie do 24 °C i 75%');
     await expect(sek).toContainText('Pozycje: zamknięta · uchylona na patyczkach (szpara 1–2 cm) · otwarta na podpórce.');
     const tekst = 'Wilgotność 88%, od 2 godzin co najmniej 85%. Otwórz przednią szybę na podpórce — dam znać, gdy wystarczy szpara.';
     await podmien(page, { teraz: oGodzinie(10), szklarnia: { szyba: { ...szyba, stan: 'otwarta', kod: 'wilgotno', tekst: 'Otwarta na podpórce — wilgotność 88%.' },
@@ -1156,6 +1156,10 @@ test.describe('szklarnia (28.11)', () => {
     await expect(p).toBeDisabled();
     expect(await tekstStrony(page)).toContain('połącz klucz dostępu w zakładce Powiadomienia');
     expect(await tekstStrony(page)).toContain('przykryć folią');
+    // wzeszło w „Co rośnie”, a „Wzeszło” całej szklarni nie przełączone: rady już po wschodach (jak w szklarnia.py)
+    await podmien(page, { teraz: oGodzinie(10), szklarnia: { rosliny: ROSLINY_SZ } }, '#szklarnia');
+    expect(await tekstStrony(page)).not.toContain('przykryć folią');
+    expect(await tekstStrony(page)).toContain('zwykle zamknięta, bo szklarnia i tak wietrzy się przez szczeliny');
     await podmien(page, { teraz: oGodzinie(10), szklarnia: { etap: 'siewki', wzeszlo: '2026-11-27',
       progi: { zimno: 16, goraco: 30, sucho: 35, wilgotno: 90 } } }, '#szklarnia');
     const p2 = page.locator('.strona:not(.sasiad) [data-akcja="wzeszlo"]');
