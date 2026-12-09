@@ -574,6 +574,42 @@
    "telefony": [
     "android"
    ]
+  },
+  {
+   "id": "20261209T070118Z-podlej",
+   "ts": "2026-12-09T07:01:18Z",
+   "przebieg": "48248411867-1",
+   "regula": "podlej",
+   "rosliny": [
+    "Azalia"
+   ],
+   "tytul": "Podlej: azalia (pilne)",
+   "tresc": "Azalia: gleba 34% (podlewaj przy ok. 64%). Wyjmij czujnik, wyjmij plastikową doniczkę z osłonki i zanurz ją w letniej wodzie, aż przestaną lecieć bąbelki (15–30 min). Odsącz, wylej wodę z osłonki i wbij czujnik w to samo miejsce.",
+   "tag": "podlej-azalia",
+   "url": "#azalia",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
+  },
+  {
+   "id": "20261209T070118Z-czujnik",
+   "ts": "2026-12-09T07:01:18Z",
+   "przebieg": "48248411867-1",
+   "regula": "czujnik",
+   "rosliny": [
+    "Azalia"
+   ],
+   "tytul": "Czujnik: azalia",
+   "tresc": "Azalia: w nocy (08.12 21:01) gleba nie przychodzi od 12 godz. Do rana minęło.",
+   "tag": "czujnik-azalia",
+   "url": "#azalia",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
   }
  ],
  "stan_regul": {
@@ -608,6 +644,9 @@
     "kierunek": "jasniej",
     "od": "2026-12-06T23:01:17Z",
     "wyslano": "2026-12-06T23:01:17Z"
+   },
+   "podlej_dla": {
+    "iphone": "2026-12-09T07:01:18Z"
    }
   }
  },
@@ -617,27 +656,7 @@
    "odlozone": []
   },
   "iphone": {
-   "odlozone": [
-    {
-     "regula": "czujnik",
-     "obiekt": "Azalia",
-     "ts": "2026-12-08T20:01:12Z",
-     "powody": [
-      {
-       "powod": "gleba",
-       "tekst": "Gleba nie przychodzi od 12 godz.",
-       "ts": "2026-12-08T20:01:12Z"
-      }
-     ],
-     "minione": []
-    },
-    {
-     "regula": "podlej",
-     "obiekt": "Azalia",
-     "ts": "2026-12-08T23:01:17Z",
-     "ponizej_od": "2026-12-08T20:29:08Z"
-    }
-   ]
+   "odlozone": []
   }
  }
 }
