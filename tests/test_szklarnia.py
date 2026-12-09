@@ -159,54 +159,73 @@ class TestStan(unittest.TestCase):
     def uwaga(self, st, rodzaj):
         return next((u["tekst"] for u in st["uwagi"] if u["rodzaj"] == rodzaj), None)
 
-    def test_szyba_zamknieta_do_wschodow_a_po_pierwszych_na_patyczkach(self):
+    def test_szyba_zamknieta_przed_wschodami_i_po_nich(self):
+        """9.12: szklarnia jest nieszczelna i stoi nad kaloryferem — zamknięta po wschodach miała
+        19–22 °C i 50–80%, otwarta 6.12 była o 4 °C cieplejsza i o 11 pkt suchsza od kuchni."""
         st = self.szyba(20.0, self.rosl())
         self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("zamknieta", "kielkowanie"))
         st = self.szyba(20.0, self.rosl(True), poprz=self.pozycja("zamknieta", "kielkowanie", 50))
-        self.assertEqual(st["szyba"]["stan"], "szpara")
-        self.assertIn("Wzeszły pierwsze rośliny. Uchyl przednią szybę na patyczkach", self.uwaga(st, "uchyl"))
-        self.assertEqual(self.szyba(20.0, self.rosl(), wzeszlo="2026-12-06")["szyba"]["stan"], "szpara",
+        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("zamknieta", "siewki"))
+        self.assertIn("znad kaloryfera", st["szyba"]["tekst"])
+        self.assertFalse({"zamknij", "uchyl", "otworz"} & set(self.rodzaje(st)), "po wschodach szyby się nie rusza")
+        self.assertEqual(self.szyba(20.0, self.rosl(), wzeszlo="2026-12-06")["szyba"]["stan"], "zamknieta",
                          "„Wzeszło” całej szklarni też")
-        st = self.szyba(20.0, self.rosl(True, True))
-        self.assertEqual(st["szyba"]["stan"], "szpara")
+        st = self.szyba(20.0, self.rosl(True, True), poprz=self.pozycja("szpara", "siewki", 60))
+        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("zamknieta", "siewki"))
         self.assertFalse({"zamknij", "uchyl", "otworz"} & set(self.rodzaje(st)),
-                         "pierwszy przebieg po wdrożeniu (bez poprzedniego stanu) nic nie ogłasza")
+                         "stan sprzed 9.12 (szpara jako punkt wyjścia) — szyba i tak stała zamknięta, bez powiadomienia")
 
     def test_szyba_o_jedna_pozycje_z_tego_co_mierzy_czujnik(self):
-        szpara = self.pozycja("szpara")
-        st = self.szyba(16.5, self.rosl(True), poprz=szpara)
-        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("zamknieta", "zimno"))
-        self.assertIn("16,5 °C, od godziny poniżej 17 °C. Zamknij przednią szybę", self.uwaga(st, "zamknij"))
-        st = self.szyba(21.0, self.rosl(True), wilg=37.0, poprz=szpara)
-        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("zamknieta", "sucho"))
+        zamknieta = self.pozycja("zamknieta")
+        st = self.szyba(27.0, self.rosl(True), poprz=zamknieta)
+        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("szpara", "cieplo"))
+        self.assertIn("27,0 °C, od godziny powyżej 26 °C. Uchyl przednią szybę na patyczkach", self.uwaga(st, "uchyl"))
+        st = self.szyba(21.0, self.rosl(True), wilg=88.0, poprz=zamknieta)
+        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("szpara", "wilgotno"))
+        self.assertEqual(self.szyba(16.5, self.rosl(True), poprz=zamknieta)["szyba"]["stan"], "zamknieta",
+                         "bardziej zamknąć się nie da — przy 16 °C mówi alarm „za zimno”")
+        szpara = self.pozycja("szpara", "wilgotno")
         st = self.szyba(27.0, self.rosl(True), poprz=szpara)
         self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("otwarta", "cieplo"))
         self.assertIn("Otwórz przednią szybę na podpórce", self.uwaga(st, "otworz"))
         st = self.szyba(21.0, self.rosl(True), wilg=88.0, poprz=szpara)
         self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("otwarta", "wilgotno"))
+        st = self.szyba(16.5, self.rosl(True), poprz=szpara)
+        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("zamknieta", "zimno"))
+        self.assertIn("16,5 °C, od godziny poniżej 17 °C. Zamknij przednią szybę", self.uwaga(st, "zamknij"))
+        st = self.szyba(21.0, self.rosl(True), wilg=37.0, poprz=szpara)
+        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("zamknieta", "sucho"))
         st = self.szyba(16.5, self.rosl(True), poprz=self.pozycja("otwarta", "wilgotno"))
         self.assertEqual(st["szyba"]["stan"], "szpara", "z otwartej o jedną pozycję, nie od razu do zamkniętej")
         self.assertIn("Opuść przednią szybę na patyczki", self.uwaga(st, "uchyl"))
-        st = self.szyba(16.5, self.rosl(True), poprz=self.pozycja("szpara", godz_temu=0.5))
+        st = self.szyba(16.5, self.rosl(True), poprz=self.pozycja("szpara", "wilgotno", godz_temu=0.5))
         self.assertEqual(st["szyba"]["stan"], "szpara", "godzina po zmianie — szklarnia jeszcze nie zareagowała")
 
-    def test_szyba_powrot_na_patyczki_z_zapasem(self):
+    def test_szyba_powrot_do_zamknietej_z_zapasem(self):
+        szpara = self.pozycja("szpara", "wilgotno", 2)
+        st = self.szyba(21.0, self.rosl(True), wilg=80.0, poprz=szpara)
+        self.assertEqual(st["szyba"]["stan"], "szpara", "między 75 a 85% zostaje — histereza")
+        self.assertEqual(st["szyba"]["od"], szpara["od"], "ten sam stan — „od” się nie przesuwa")
+        self.assertIn("Zamkniesz, gdy spadnie do 24 °C i 75%", st["szyba"]["tekst"])
+        st = self.szyba(25.0, self.rosl(True), poprz=self.pozycja("szpara", "cieplo", 2))
+        self.assertEqual(st["szyba"]["stan"], "szpara", "25 °C — jeszcze nie z zapasem")
+        st = self.szyba(21.0, self.rosl(True), wilg=70.0, poprz=szpara)
+        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("zamknieta", "siewki"))
+        self.assertEqual(self.uwaga(st, "zamknij"), "Znowu 21,0 °C i 70%. Zamknij przednią szybę.")
+        st = self.szyba(23.5, self.rosl(True), wilg=70.0, poprz=self.pozycja("otwarta", "cieplo", 2))
+        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("szpara", "powrot"))
+        self.assertIn("wystarczy szpara. Opuść przednią szybę na patyczki", self.uwaga(st, "uchyl"))
         zamknieta = self.pozycja("zamknieta", "zimno", 2)
         st = self.szyba(17.5, self.rosl(True), poprz=zamknieta)
-        self.assertEqual(st["szyba"]["stan"], "zamknieta", "między 17 a 18 °C zostaje — histereza")
-        self.assertEqual(st["szyba"]["od"], zamknieta["od"], "ten sam stan — „od” się nie przesuwa")
-        st = self.szyba(18.5, self.rosl(True), wilg=45.0, poprz=zamknieta)
-        self.assertEqual(st["szyba"]["stan"], "zamknieta", "ciepło wróciło, ale sucho — dalej zamknięta")
+        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("zamknieta", "zimno"), "między 17 a 18 °C — histereza")
         st = self.szyba(18.5, self.rosl(True), wilg=55.0, poprz=zamknieta)
-        self.assertEqual(st["szyba"]["stan"], "szpara")
-        self.assertIn("Znowu 18,5 °C i 55%. Uchyl przednią szybę na patyczkach", self.uwaga(st, "uchyl"))
-        st = self.szyba(23.5, self.rosl(True), wilg=70.0, poprz=self.pozycja("otwarta", "cieplo", 2))
-        self.assertIn("wystarczy szpara. Opuść przednią szybę na patyczki", self.uwaga(st, "uchyl"))
-        st = self.szyba(18.5, self.rosl(True), poprz={**self.pozycja("szpara", godz_temu=4), "komunikat": "stary"})
+        self.assertEqual((st["szyba"]["stan"], st["szyba"]["kod"]), ("zamknieta", "siewki"))
+        self.assertIsNone(self.uwaga(st, "zamknij"), "zostaje zamknięta — nie ma czego ogłaszać")
+        st = self.szyba(21.0, self.rosl(True), wilg=80.0, poprz={**self.pozycja("szpara", "wilgotno", 4), "komunikat": "stary"})
         self.assertIsNone(self.uwaga(st, "uchyl"), "komunikat o zmianie tylko przez 3 godziny")
 
     def test_szyba_przy_alarmie_bez_drugiej_uwagi_a_rada_po_wschodach(self):
-        st = self.szyba(15.5, self.rosl(True), poprz=self.pozycja("szpara"))
+        st = self.szyba(15.5, self.rosl(True), poprz=self.pozycja("szpara", "wilgotno"))
         self.assertEqual(st["szyba"]["stan"], "zamknieta")
         self.assertEqual([r for r in self.rodzaje(st) if r in ("zimno", "zamknij")], ["zimno"])
         # wzeszło w „Co rośnie”, a „Wzeszło” całej szklarni nie przełączone: rada bez folii na siewki

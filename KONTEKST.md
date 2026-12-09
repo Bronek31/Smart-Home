@@ -41,6 +41,38 @@ do Actions.
 
 ---
 
+## 9.12 — szklarnia: po wschodach szyba zostaje zamknięta
+
+Właściciel: „cały czas szyba jest zamknięta” — po powiadomieniu z 6.12 19:01 („uchyl na patyczkach”) nie
+uchylił, a aplikacja przez 2,5 doby pokazywała „szyba na patyczkach”. Mój raport z 8.12 też się pomylił:
+napisałem, że odczyty „pasują do szpary” — z samego czujnika w szklarni zamkniętej od szpary się nie
+odróżni. Rozstrzygnęło dopiero porównanie z czujnikiem kuchni (ten sam parapet, godzina po godzinie):
+
+| 4–9.12 | szklarnia | kuchnia | różnica |
+|---|---|---|---|
+| zamknięta, noc | 18,6–20 °C, 53–63% | 19–20 °C, 48–57% | ok. 0 °C, +2…+8 pkt |
+| zamknięta, lampa | 20,7–21,8 °C, 50–66% | 19,3–20,1 °C, 48–60% | +1,0…+1,9 °C, +1…+8 pkt |
+| szeroko otwarta, 6.12 11–18 | 22,3–23,7 °C, 37–42% | 19–19,2 °C, 49–51% | **+3,3…+4,5 °C, −8…−12 pkt** |
+
+- **Zamknięta wietrzy się sama** — szklarnia jest nieszczelna (to samo widać było 28–30.11), więc
+  „zaduchu” przy zamkniętej nie ma: 50–80% (kropelki widać tylko na ściance od strony zimnego okna).
+- **Otwarta grzeje i suszy, a nie chłodzi** — najpewniej przez kaloryfer pod parapetem: ciepłe, suche
+  powietrze wpada przez otwarty front. Słońce tego nie tłumaczy — różnica +4 °C trzymała się do 18:00,
+  długo po zmroku. Spadku po zamknięciu (18:42) nie liczę jako dowodu: razem z zamknięciem było
+  spryskanie (wilgotność 37 → 67%), a spryskanie samo chłodzi — 9.12 o 7:20 dało −1,6 °C.
+- **Zmiana:** punkt spoczynku po wschodach to zamknięta (`_szyba`); uchylić — o jedną pozycję — dopiero
+  przy > 26 °C od godziny albo ≥ 85% od 2 godzin, a z powrotem zamknąć przy ≤ 24 °C i ≤ 75%. Zalecenie
+  po „za zimno / za sucho” zostaje zamknięte, z zapasem wraca tylko powód. Stan „szpara/siewki” sprzed
+  9.12 traktowany jak brak poprzedniego — przejście na „zamknięta” bez powiadomienia, bo szyba i tak
+  stoi zamknięta.
+- **Sprawdzone na danych:** ten sam algorytm puszczony co godzinę po odczytach 4–9.12 mówi przez cały
+  czas „zamknięta”, a jedyne powiadomienie to „za sucho” 6.12 o 18:01 (zamiast trzech: zamknij, za
+  sucho, uchyl).
+- „Jak dbać” na stronie też bierze rośliny zaznaczone w „Co rośnie” (jak rady w `szklarnia.py` od
+  6.12) — przy niewłączonym „Wzeszło” całej szklarni dalej radziło folię na doniczki.
+
+---
+
 ## 6.12 — szklarnia: przednia szyba — zamknięta, na patyczkach czy otwarta
 
 Właściciel: „musi być info, czy uchylać, czy zamykać, jako powiadomienie”, a potem: „jak uchylę, zrobi

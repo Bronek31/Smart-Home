@@ -30,16 +30,21 @@ Uwagi na karcie (każda z własnym rodzajem, żeby strona mogła dobrać ikonę)
   czujnik   — brak odczytu od CISZA_EKRANU_MS (jak „Czujnik milczy” na ekranie, D5).
 Przednia szyba (od 6.12, właściciel: „muszę mieć jasne info, czy ma być otwarte, zamknięte czy
 uchylone na patyczkach” — otwarcie wychładza i suszy) — zalecenie `szyba`, jedna z trzech pozycji:
-  zamknieta — do wschodów (trzyma ciepło i wilgoć) albo po wschodach, gdy za zimno / za sucho;
-  szpara    — uchylona na patyczkach, 1–2 cm: punkt wyjścia po pierwszych wschodach;
-  otwarta   — na podpórce, szeroko: gdy za ciepło / za wilgotno.
-Czujnika szyby nie ma, ale czujnik widzi skutek: po wschodach zalecenie przesuwa się o jedną
-pozycję w stronę zamkniętej, gdy od godziny < SZYBA_ZIMNO_C albo od 2 godzin < SZYBA_SUCHO,
-a w stronę otwartej, gdy od godziny > SZYBA_CIEPLO_C albo od 2 godzin ≥ SZYBA_WILGOTNO — i wraca
-na patyczki, gdy wartość wróci z zapasem (SZYBA_POWROT). Między zmianami co najmniej SZYBA_MIN_MS,
-żeby szklarnia zdążyła zareagować na poprzednią. Każda zmiana to uwaga przez SZYBA_KOMUNIKAT_MS
-i powiadomienie (zamknij / uchyl / otworz); przy alarmie (za zimno, za gorąco, za sucho, za
-wilgotno) uwagi szyby nie ma — tekst alarmu mówi, co zrobić z szybą.
+  zamknieta — punkt spoczynku, przed wschodami i po nich;
+  szpara    — uchylona na patyczkach, 1–2 cm: gdy zamknięta robi się za ciepło / za wilgotno;
+  otwarta   — na podpórce, szeroko: gdy szpara nie wystarcza.
+Dlaczego po wschodach zamknięta (9.12, po danych z 6–9.12): szklarnia jest nieszczelna — zamknięta
+ma wilgotność tylko 2–8 pkt wyższą niż kuchnia i w nocy jej temperaturę, więc wietrzy się sama
+(19–22 °C, 50–80%). Szeroko otwarta 6.12 miała 23–24 °C i 37–40% — o 4 °C cieplej i o 11 pkt
+suszej niż w kuchni — najpewniej wpada do niej ciepłe, suche powietrze znad kaloryfera. Do 9.12
+punktem wyjścia po wschodach była szpara; właściciel trzymał zamkniętą i odczyty były dobre.
+Czujnika szyby nie ma, ale czujnik widzi skutek: zalecenie przesuwa się o jedną pozycję w stronę
+otwartej, gdy od godziny > SZYBA_CIEPLO_C albo od 2 godzin ≥ SZYBA_WILGOTNO, a w stronę zamkniętej,
+gdy od godziny < SZYBA_ZIMNO_C albo od 2 godzin < SZYBA_SUCHO — albo gdy wartość wróci z zapasem
+(SZYBA_POWROT). Między zmianami co najmniej SZYBA_MIN_MS, żeby szklarnia zdążyła zareagować na
+poprzednią. Każda zmiana to uwaga przez SZYBA_KOMUNIKAT_MS i powiadomienie (zamknij / uchyl /
+otworz); przy alarmie (za zimno, za gorąco, za sucho, za wilgotno) uwagi szyby nie ma — tekst
+alarmu mówi, co zrobić z szybą.
 Na telefon (zaplanuj_powiadomienia) idą tylko ALARMY — z tą samą treścią co na karcie (D1).
 Do watchdoga (`do_zgloszenia`) idą tylko cisza od CISZA_ZGLOSZENIA_MS i słaba bateria.
 """
@@ -77,7 +82,8 @@ SZYBA_ZIMNO_C = 17.0          # od godziny poniżej — bliżej zamkniętej
 SZYBA_SUCHO = 40.0            # od 2 godzin poniżej — bliżej zamkniętej
 SZYBA_CIEPLO_C = 26.0         # od godziny powyżej — bardziej otwarta
 SZYBA_WILGOTNO = 85.0         # od 2 godzin co najmniej — bardziej otwarta
-SZYBA_POWROT = {"zimno": 18.0, "sucho": 50.0, "cieplo": 24.0, "wilgotno": 75.0}
+SZYBA_POWROT = {"zimno": 18.0, "sucho": 50.0,          # po zamknięciu: powód wraca do zwykłego
+                "cieplo": 24.0, "wilgotno": 75.0}      # o pozycję w stronę zamkniętej
 SZYBA_MIN_MS = GODZ
 SZYBA_KOMUNIKAT_MS = 3 * GODZ
 
@@ -255,11 +261,12 @@ def _liczba_pl(x: float) -> str:
 def _szyba(etap: str, rosl: list[dict], t: list[tuple[int, float]], w: list[tuple[int, float]],
            teraz_ms: int, poprz: dict | None, z_odczytem: bool) -> dict:
     """Zalecenie dla przedniej szyby: {"stan", "kod"} — stan z SZYBA_POZYCJE, kod to powód
-    (kielkowanie, siewki, zimno, sucho, cieplo, wilgotno). „od” i teksty dokleja stan_szklarni."""
+    (kielkowanie, siewki, zimno, sucho, cieplo, wilgotno, powrot). „od” i teksty dokleja stan_szklarni.
+    Punkt spoczynku to zamknięta — także po wschodach (od 9.12, patrz SZYBA_POWROT)."""
     if etap != "siewki" and not any(r.get("wzeszlo") for r in rosl):
         return {"stan": "zamknieta", "kod": "kielkowanie"}
     if poprz is None or poprz.get("kod") == "kielkowanie":
-        return {"stan": "szpara", "kod": "siewki"}
+        return {"stan": "zamknieta", "kod": "siewki"}
     stan, kod = poprz["stan"], poprz.get("kod") or "siewki"
     if not z_odczytem or not t or not w or teraz_ms - (_ms(poprz.get("od")) or 0) < SZYBA_MIN_MS:
         return {"stan": stan, "kod": kod}
@@ -273,10 +280,14 @@ def _szyba(etap: str, rosl: list[dict], t: list[tuple[int, float]], w: list[tupl
     if (cieplo or wilg) and not (zimno or sucho) and i < 2:
         return {"stan": SZYBA_POZYCJE[i + 1], "kod": "cieplo" if cieplo else "wilgotno"}
     tv, wv = t[-1][1], w[-1][1]
-    if stan == "zamknieta" and tv >= SZYBA_POWROT["zimno"] and wv >= SZYBA_POWROT["sucho"]:
-        return {"stan": "szpara", "kod": "siewki"}
-    if stan == "otwarta" and tv <= SZYBA_POWROT["cieplo"] and wv <= SZYBA_POWROT["wilgotno"]:
-        return {"stan": "szpara", "kod": "siewki"}
+    if stan == "zamknieta":
+        # po „za zimno / za sucho” zostaje zamknięta; z zapasem tylko powód wraca do zwykłego
+        if kod in ("zimno", "sucho") and tv >= SZYBA_POWROT["zimno"] and wv >= SZYBA_POWROT["sucho"]:
+            return {"stan": "zamknieta", "kod": "siewki"}
+        return {"stan": stan, "kod": kod}
+    if tv <= SZYBA_POWROT["cieplo"] and wv <= SZYBA_POWROT["wilgotno"]:
+        return ({"stan": "szpara", "kod": "powrot"} if stan == "otwarta"
+                else {"stan": "zamknieta", "kod": "siewki"})
     return {"stan": stan, "kod": kod}
 
 
@@ -289,37 +300,38 @@ def _szyba_teksty(szyba: dict, poprz: dict | None, tv: float | None, wv: float |
                  "sucho": f"wilgotność {w}, od 2 godzin poniżej {SZYBA_SUCHO:.0f}%",
                  "cieplo": f"{t}, od godziny powyżej {SZYBA_CIEPLO_C:.0f} °C",
                  "wilgotno": f"wilgotność {w}, od 2 godzin co najmniej {SZYBA_WILGOTNO:.0f}%"}.get(kod)
+    zamknij_przy = f"{SZYBA_POWROT['cieplo']:.0f} °C i {SZYBA_POWROT['wilgotno']:.0f}%"
     if stan == "zamknieta" and kod == "kielkowanie":
         strona = "Zamknięta — do wschodów trzyma ciepło i wilgoć."
+    elif stan == "zamknieta" and przyczyna:
+        strona = f"Zamknięta — {przyczyna}."
     elif stan == "zamknieta":
-        strona = (f"Zamknięta — {przyczyna}. Na patyczki wróci, gdy będzie co najmniej "
-                  f"{SZYBA_POWROT['zimno']:.0f} °C i {SZYBA_POWROT['sucho']:.0f}%; dam znać.")
+        strona = ("Zamknięta — szklarnia jest nieszczelna, więc i tak się wietrzy, a otwarta wpuszcza ciepłe, "
+                  f"suche powietrze znad kaloryfera. Uchylić trzeba dopiero przy zaduchu (od {SZYBA_WILGOTNO:.0f}%) "
+                  f"albo upale (od {SZYBA_CIEPLO_C:.0f} °C).")
     elif stan == "otwarta":
-        strona = (f"Otwarta na podpórce — {przyczyna}. Na patyczki wróci, gdy spadnie do "
-                  f"{SZYBA_POWROT['cieplo']:.0f} °C i {SZYBA_POWROT['wilgotno']:.0f}%; dam znać.")
+        strona = (f"Otwarta na podpórce — {przyczyna}. Na patyczki wróci, gdy spadnie do {zamknij_przy}; dam znać.")
+    elif kod in ("cieplo", "wilgotno"):
+        strona = (f"Uchylona na patyczkach, szpara 1–2 cm — {przyczyna}. "
+                  f"Zamkniesz, gdy spadnie do {zamknij_przy}; dam znać.")
     elif przyczyna:
         strona = f"Uchylona na patyczkach, szpara 1–2 cm — {przyczyna}, więc szeroko otwarta byłaby za bardzo."
     else:
-        strona = ("Uchylona na patyczkach, szpara 1–2 cm — siewki mają ruch powietrza, a w środku zostaje "
-                  "ciepło i wilgoć. Szeroko otwarta wychłodziłaby i wysuszyła szklarnię.")
-    if poprz is None or (poprz["stan"] == stan and poprz.get("kod") == kod) or poprz["stan"] == stan:
+        strona = ("Uchylona na patyczkach, szpara 1–2 cm — po szeroko otwartej. "
+                  "Za godzinę sprawdzę, czy można już zamknąć; dam znać.")
+    if poprz is None or poprz["stan"] == stan:
         return strona, None
+    duza = f"{przyczyna[0].upper()}{przyczyna[1:]}" if przyczyna else None
     if stan == "zamknieta":
-        uwaga = f"{przyczyna[0].upper()}{przyczyna[1:]}. Zamknij przednią szybę — dam znać, gdy będzie można ją znowu uchylić."
+        uwaga = f"{duza}. Zamknij przednią szybę." if duza else f"Znowu {t} i {w}. Zamknij przednią szybę."
     elif stan == "otwarta":
-        uwaga = f"{przyczyna[0].upper()}{przyczyna[1:]}. Otwórz przednią szybę na podpórce — dam znać, gdy wystarczy szpara."
+        uwaga = f"{duza}. Otwórz przednią szybę na podpórce — dam znać, gdy wystarczy szpara."
+    elif poprz["stan"] == "zamknieta":
+        uwaga = f"{duza}. Uchyl przednią szybę na patyczkach — szpara 1–2 cm. Dam znać, kiedy zamknąć."
+    elif duza:
+        uwaga = f"{duza}. Opuść przednią szybę na patyczki — szpara 1–2 cm."
     else:
-        z_zamknietej = poprz["stan"] == "zamknieta"
-        czynnosc = ("Uchyl przednią szybę na patyczkach — szpara 1–2 cm." if z_zamknietej
-                    else "Opuść przednią szybę na patyczki — szpara 1–2 cm.")
-        if poprz.get("kod") == "kielkowanie":
-            uwaga = f"Wzeszły pierwsze rośliny. {czynnosc[:-1]}, żeby siewki miały ruch powietrza."
-        elif przyczyna:
-            uwaga = f"{przyczyna[0].upper()}{przyczyna[1:]}. {czynnosc}"
-        elif z_zamknietej:
-            uwaga = f"Znowu {t} i {w}. {czynnosc}"
-        else:
-            uwaga = f"{t} i {w} — wystarczy szpara. {czynnosc}"
+        uwaga = f"{t} i {w} — wystarczy szpara. Opuść przednią szybę na patyczki — szpara 1–2 cm."
     return strona, uwaga
 
 
@@ -384,6 +396,8 @@ def stan_szklarni(konf: dict, wiersze: list[dict], teraz_ms: int, wzeszlo: str |
                                    "gdy rośliny wzejdą, aplikacja powie, jak uchylić szybę."})
     poprz = (poprzednia_szyba if isinstance(poprzednia_szyba, dict) and poprzednia_szyba.get("stan") in SZYBA_POZYCJE
              else None)        # dawne stany (uchylona, wietrz sprzed 6.12) — jak brak poprzedniego
+    if poprz and (poprz["stan"], poprz.get("kod")) == ("szpara", "siewki"):
+        poprz = None           # 6–9.12 punkt wyjścia po wschodach; szyba i tak stała zamknięta — bez powiadomienia
     szyba = _szyba(etap, rosl, pkt["temp"], pkt["wilg"], teraz_ms, poprz, not cisza)
     zmiana = poprz is None or poprz["stan"] != szyba["stan"] or poprz.get("kod") != szyba["kod"]
     od = None if zmiana else _ms(poprz.get("od"))
