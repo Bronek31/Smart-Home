@@ -3,18 +3,6 @@
  "wlaczone_od": "2026-10-11T16:24:46Z",
  "historia": [
   {
-   "id": "20261011T162446Z-wlaczone",
-   "ts": "2026-10-11T16:24:46Z",
-   "przebieg": "38155341006-1",
-   "regula": "wlaczone",
-   "rosliny": [],
-   "tytul": "Powiadomienia włączone",
-   "tresc": "Teraz nic nie wymaga uwagi.",
-   "tag": "wlaczone",
-   "url": "rosliny.html",
-   "na_sucho": false
-  },
-  {
    "id": "20261012T220119Z-przestaw",
    "ts": "2026-10-12T22:01:19Z",
    "przebieg": "38314187700-1",
