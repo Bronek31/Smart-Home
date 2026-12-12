@@ -1813,6 +1813,25 @@
    "telefony": [
     "android"
    ]
+  },
+  {
+   "id": "20261212T160124Z-przewietrz",
+   "ts": "2026-12-12T16:01:24Z",
+   "przebieg": "48994907727-1",
+   "regula": "przewietrz",
+   "pokoje": [
+    "Kuchnia",
+    "Salon"
+   ],
+   "tytul": "Przewietrz: kuchnia, salon",
+   "tresc": "Kuchnia: 62% od 2 godz., za wilgotno powyżej 60%.\nSalon: 64% od 3 godz., za wilgotno powyżej 60%.",
+   "tag": "przewietrz-kuchnia-salon",
+   "url": "#dom",
+   "na_sucho": false,
+   "telefony": [
+    "android",
+    "iphone"
+   ]
   }
  ],
  "stan_regul": {
@@ -1827,12 +1846,20 @@
    "czujniki": {}
   },
   "bf5741c97c96fa85b1d7do": {
-   "przewietrz": null,
+   "przewietrz": {
+    "od": "2026-12-12T16:01:24Z",
+    "wyslano": "2026-12-12T16:01:24Z",
+    "na_sucho": null
+   },
    "okno": null,
    "czujniki": {}
   },
   "bf43cf664d6644420axva3": {
-   "przewietrz": null,
+   "przewietrz": {
+    "od": "2026-12-12T16:01:24Z",
+    "wyslano": "2026-12-12T16:01:24Z",
+    "na_sucho": null
+   },
    "okno": null,
    "czujniki": {}
   }
