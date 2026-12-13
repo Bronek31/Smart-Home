@@ -3,24 +3,6 @@
  "wlaczone_od": "2026-10-11T16:24:46Z",
  "historia": [
   {
-   "id": "20261014T060118Z-przestaw",
-   "ts": "2026-10-14T06:01:18Z",
-   "przebieg": "38519786743-1",
-   "regula": "przestaw",
-   "rosliny": [
-    "Skrzydłokwiat"
-   ],
-   "tytul": "Skrzydłokwiat: przestaw bliżej okna",
-   "tresc": "Ostatnie 3 doby: średnio 32% potrzebnego światła.",
-   "tag": "przestaw-skrzydlokwiat",
-   "url": "#skrzydlokwiat",
-   "na_sucho": false,
-   "telefony": [
-    "iphone"
-   ],
-   "odlozone": true
-  },
-  {
    "id": "20261017T080115Z-podlej",
    "ts": "2026-10-17T08:01:15Z",
    "przebieg": "39015782315-1",
