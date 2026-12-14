@@ -1796,6 +1796,24 @@
     "android",
     "iphone"
    ]
+  },
+  {
+   "id": "20261214T110145Z-okno",
+   "ts": "2026-12-14T11:01:45Z",
+   "przebieg": "49271008329-1",
+   "regula": "okno",
+   "pokoje": [
+    "Sypialnia"
+   ],
+   "tytul": "Zamknij okno w sypialni?",
+   "tresc": "Od 10:28 spadło 1,5° (z 21,6 do 20,1°).",
+   "tag": "okno-sypialnia",
+   "url": "#sypialnia",
+   "na_sucho": false,
+   "telefony": [
+    "android",
+    "iphone"
+   ]
   }
  ],
  "stan_regul": {
@@ -1806,7 +1824,11 @@
   },
   "bf7e2a70935af7de78mjqt": {
    "przewietrz": null,
-   "okno": null,
+   "okno": {
+    "od": "2026-12-14T11:01:45Z",
+    "wyslano": "2026-12-14T11:01:45Z",
+    "na_sucho": null
+   },
    "czujniki": {}
   },
   "bf5741c97c96fa85b1d7do": {
