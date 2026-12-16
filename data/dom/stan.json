@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T15:01:39Z",
+ "updated": "2026-12-16T16:01:39Z",
  "pokoje": {
   "bfd6f4f87fea9d866dvpve": {
    "przewietrz": null,
@@ -7,7 +7,7 @@
    "noc": {
     "noc": "2026-12-16",
     "t_min": 1.6,
-    "granica": 62.5,
+    "granica": 62.7,
     "zwykle": 59.4,
     "ostrz": false
    },
@@ -19,13 +19,13 @@
    "okno": {
     "od": "2026-12-16T10:33:13Z",
     "przed": 22.1,
-    "teraz": 19.2,
-    "spadek": 2.9
+    "teraz": 19.0,
+    "spadek": 3.1
    },
    "noc": {
     "noc": "2026-12-16",
     "t_min": 1.6,
-    "granica": 62.2,
+    "granica": 62.4,
     "zwykle": 52.0,
     "ostrz": false
    },
@@ -38,7 +38,7 @@
    "noc": {
     "noc": "2026-12-16",
     "t_min": 1.6,
-    "granica": 62.0,
+    "granica": 61.9,
     "zwykle": 53.1,
     "ostrz": false
    },
@@ -51,7 +51,7 @@
    "noc": {
     "noc": "2026-12-16",
     "t_min": 1.6,
-    "granica": 62.0,
+    "granica": 61.9,
     "zwykle": 51.3,
     "ostrz": false
    },
