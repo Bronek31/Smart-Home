@@ -3,23 +3,6 @@
  "wlaczone_od": "2026-10-11T20:33:12Z",
  "historia": [
   {
-   "id": "20261017T210120Z-przewietrz",
-   "ts": "2026-10-17T21:01:20Z",
-   "przebieg": "39069140893-1",
-   "regula": "przewietrz",
-   "pokoje": [
-    "Łazienka"
-   ],
-   "tytul": "Przewietrz łazienkę",
-   "tresc": "Łazienka: 68% od 2 godz., za wilgotno powyżej 65%.",
-   "tag": "przewietrz-lazienka",
-   "url": "#lazienka",
-   "na_sucho": false,
-   "telefony": [
-    "android"
-   ]
-  },
-  {
    "id": "20261018T170120Z-przed-snem",
    "ts": "2026-10-18T17:01:20Z",
    "przebieg": "39147632214-1",
