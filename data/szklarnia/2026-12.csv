@@ -1098,3 +1098,10 @@ ts,device_id,code,value
 2026-12-17T09:04:41Z,bfbb623d82db387c16tzrt,va_temperature,21
 2026-12-17T09:34:39Z,bfbb623d82db387c16tzrt,va_humidity,57
 2026-12-17T09:59:37Z,bfbb623d82db387c16tzrt,va_humidity,59
+2026-12-17T10:04:37Z,bfbb623d82db387c16tzrt,va_temperature,21.3
+2026-12-17T10:28:35Z,bfbb623d82db387c16tzrt,va_humidity,66
+2026-12-17T10:29:35Z,bfbb623d82db387c16tzrt,va_humidity,75
+2026-12-17T10:32:35Z,bfbb623d82db387c16tzrt,va_humidity,81
+2026-12-17T10:32:35Z,bfbb623d82db387c16tzrt,va_temperature,21
+2026-12-17T10:34:35Z,bfbb623d82db387c16tzrt,va_humidity,83
+2026-12-17T10:39:34Z,bfbb623d82db387c16tzrt,va_humidity,86
