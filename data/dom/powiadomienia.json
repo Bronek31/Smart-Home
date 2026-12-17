@@ -3,23 +3,6 @@
  "wlaczone_od": "2026-10-11T20:33:12Z",
  "historia": [
   {
-   "id": "20261018T220123Z-przewietrz",
-   "ts": "2026-10-18T22:01:23Z",
-   "przebieg": "39170365854-1",
-   "regula": "przewietrz",
-   "pokoje": [
-    "Kuchnia"
-   ],
-   "tytul": "Przewietrz kuchnię",
-   "tresc": "Kuchnia: 64% od 3 godz., za wilgotno powyżej 63%.",
-   "tag": "przewietrz-kuchnia",
-   "url": "#kuchnia",
-   "na_sucho": false,
-   "telefony": [
-    "android"
-   ]
-  },
-  {
    "id": "20261019T060130Z-przewietrz",
    "ts": "2026-10-19T06:01:30Z",
    "przebieg": "39207529302-1",
