@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T02:01:23Z",
+  "updated": "2026-12-19T02:14:32Z",
   "current": {
     "time": "2026-12-19T03:00",
     "interval": 900,
@@ -18,7 +18,7 @@
     "weather_code": [
       3,
       3,
-      80
+      81
     ],
     "temperature_2m_max": [
       9.8,
@@ -38,7 +38,7 @@
     "precipitation_sum": [
       0.0,
       0.0,
-      13.1
+      15.62
     ]
   },
   "hourly": {
