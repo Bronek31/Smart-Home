@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19T14:01:34Z",
+  "updated": "2026-12-19T14:14:18Z",
   "current": {
     "time": "2026-12-19T15:00",
     "interval": 900,
@@ -28,7 +28,7 @@
     "temperature_2m_min": [
       6.2,
       5.2,
-      4.8
+      5.4
     ],
     "precipitation_probability_max": [
       2,
