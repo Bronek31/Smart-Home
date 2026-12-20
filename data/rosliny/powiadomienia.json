@@ -3,24 +3,6 @@
  "wlaczone_od": "2026-10-11T16:24:46Z",
  "historia": [
   {
-   "id": "20261021T060120Z-podlej",
-   "ts": "2026-10-21T06:01:20Z",
-   "przebieg": "39552871620-1",
-   "regula": "podlej",
-   "rosliny": [
-    "Azalia"
-   ],
-   "tytul": "Podlej: azalia",
-   "tresc": "Azalia: gleba 46% (podlewaj przy ok. 47%).",
-   "tag": "podlej-azalia",
-   "url": "#azalia",
-   "na_sucho": false,
-   "telefony": [
-    "iphone"
-   ],
-   "odlozone": true
-  },
-  {
    "id": "20261021T120120Z-podlej",
    "ts": "2026-10-21T12:01:20Z",
    "przebieg": "39596296799-1",
@@ -511,6 +493,24 @@
    "telefony": [
     "android"
    ]
+  },
+  {
+   "id": "20261220T060122Z-podlej",
+   "ts": "2026-12-20T06:01:22Z",
+   "przebieg": "50588829235-1",
+   "regula": "podlej",
+   "rosliny": [
+    "Skrzydłokwiat"
+   ],
+   "tytul": "Podlej: skrzydłokwiat",
+   "tresc": "Skrzydłokwiat: gleba 56% (podlewaj przy ok. 57%).",
+   "tag": "podlej-skrzydlokwiat",
+   "url": "#skrzydlokwiat",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
   }
  ],
  "stan_regul": {
@@ -528,7 +528,10 @@
    ],
    "na_sucho": [],
    "czujnik": {},
-   "noc": []
+   "noc": [],
+   "podlej_dla": {
+    "iphone": "2026-12-20T06:01:22Z"
+   }
   },
   "Azalia": {
    "ponizej_od": null,
@@ -544,14 +547,7 @@
    "odlozone": []
   },
   "iphone": {
-   "odlozone": [
-    {
-     "regula": "podlej",
-     "obiekt": "Skrzydłokwiat",
-     "ts": "2026-12-20T04:01:18Z",
-     "ponizej_od": "2026-12-20T02:01:18Z"
-    }
-   ]
+   "odlozone": []
   }
  }
 }
