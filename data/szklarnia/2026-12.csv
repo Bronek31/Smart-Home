@@ -1291,3 +1291,5 @@ ts,device_id,code,value
 2026-12-20T12:53:42Z,bfbb623d82db387c16tzrt,va_temperature,22.2
 2026-12-20T12:59:42Z,bfbb623d82db387c16tzrt,va_humidity,71
 2026-12-20T13:16:41Z,bfbb623d82db387c16tzrt,va_temperature,22.7
+2026-12-20T13:51:38Z,bfbb623d82db387c16tzrt,va_humidity,67
+2026-12-20T13:59:38Z,bfbb623d82db387c16tzrt,va_humidity,65
