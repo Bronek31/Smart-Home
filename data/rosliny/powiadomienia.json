@@ -3,23 +3,6 @@
  "wlaczone_od": "2026-10-11T16:24:46Z",
  "historia": [
   {
-   "id": "20261021T120120Z-podlej",
-   "ts": "2026-10-21T12:01:20Z",
-   "przebieg": "39596296799-1",
-   "regula": "podlej",
-   "rosliny": [
-    "Azalia"
-   ],
-   "tytul": "Podlej: azalia",
-   "tresc": "Azalia: gleba 45% (podlewaj przy ok. 47%).",
-   "tag": "podlej-azalia",
-   "url": "#azalia",
-   "na_sucho": false,
-   "telefony": [
-    "android"
-   ]
-  },
-  {
    "id": "20261025T090115Z-podsumowanie",
    "ts": "2026-10-25T09:01:15Z",
    "przebieg": "40178917711-1",
