@@ -1293,9 +1293,9 @@ date,device_id,code,min,avg,max,n
 2026-12-21,bf43cf664d6644420axva3,va_temperature,20.1,20.23,20.4,3
 2026-12-21,bf5741c97c96fa85b1d7do,va_humidity,57,57.67,58,3
 2026-12-21,bf5741c97c96fa85b1d7do,va_temperature,20.1,20.13,20.2,3
-2026-12-21,bf7e2a70935af7de78mjqt,va_humidity,56,56.33,57,3
-2026-12-21,bf7e2a70935af7de78mjqt,va_temperature,20.1,20.27,20.4,3
-2026-12-21,bfd6f4f87fea9d866dvpve,va_humidity,60,61.00,62,3
-2026-12-21,bfd6f4f87fea9d866dvpve,va_temperature,20,20.30,20.7,3
+2026-12-21,bf7e2a70935af7de78mjqt,va_humidity,56,56.50,57,4
+2026-12-21,bf7e2a70935af7de78mjqt,va_temperature,20.1,20.33,20.5,4
+2026-12-21,bfd6f4f87fea9d866dvpve,va_humidity,60,60.75,62,4
+2026-12-21,bfd6f4f87fea9d866dvpve,va_temperature,20,20.23,20.7,4
 2026-12-21,zewnatrz,va_humidity,80,81.25,82,4
 2026-12-21,zewnatrz,va_temperature,9.1,9.50,9.9,4
