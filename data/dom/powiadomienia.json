@@ -1433,11 +1433,7 @@
    "czujniki": {}
   },
   "bf43cf664d6644420axva3": {
-   "przewietrz": {
-    "od": "2026-12-22T14:01:26Z",
-    "wyslano": "2026-12-22T14:01:26Z",
-    "na_sucho": null
-   },
+   "przewietrz": null,
    "okno": null,
    "czujniki": {}
   }
