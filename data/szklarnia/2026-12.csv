@@ -1443,3 +1443,8 @@ ts,device_id,code,value
 2026-12-23T06:55:39Z,bfbb623d82db387c16tzrt,battery_percentage,100
 2026-12-23T07:25:37Z,bfbb623d82db387c16tzrt,va_temperature,20
 2026-12-23T07:55:36Z,bfbb623d82db387c16tzrt,va_humidity,63
+2026-12-23T08:12:35Z,bfbb623d82db387c16tzrt,va_temperature,20.6
+2026-12-23T08:25:34Z,bfbb623d82db387c16tzrt,va_temperature,21.1
+2026-12-23T08:25:35Z,bfbb623d82db387c16tzrt,va_humidity,65
+2026-12-23T08:55:33Z,bfbb623d82db387c16tzrt,va_humidity,67
+2026-12-23T08:55:33Z,bfbb623d82db387c16tzrt,va_temperature,21.4
