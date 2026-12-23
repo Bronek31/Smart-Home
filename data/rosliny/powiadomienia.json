@@ -601,6 +601,24 @@
    "telefony": [
     "android"
    ]
+  },
+  {
+   "id": "20261223T060122Z-przestaw",
+   "ts": "2026-12-23T06:01:22Z",
+   "przebieg": "51261587715-1",
+   "regula": "przestaw",
+   "rosliny": [
+    "Azalia"
+   ],
+   "tytul": "Azalia: przestaw bliżej okna",
+   "tresc": "Ostatnie 3 doby: średnio 29% potrzebnego światła.",
+   "tag": "przestaw-azalia",
+   "url": "#azalia",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
   }
  ],
  "stan_regul": {
@@ -637,14 +655,7 @@
    "odlozone": []
   },
   "iphone": {
-   "odlozone": [
-    {
-     "regula": "przestaw",
-     "obiekt": "Azalia",
-     "ts": "2026-12-22T23:01:22Z",
-     "kierunek": "jasniej"
-    }
-   ]
+   "odlozone": []
   }
  }
 }
