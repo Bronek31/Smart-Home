@@ -1329,3 +1329,7 @@ date,device_id,code,min,avg,max,n
 2026-12-24,bfd6f4f87fea9d866dvpve,va_temperature,19.8,19.85,19.9,25
 2026-12-24,zewnatrz,va_humidity,83,89.33,92,24
 2026-12-24,zewnatrz,va_temperature,3.2,4.00,5.3,24
+2026-12-25,bf43cf664d6644420axva3,va_humidity,48,48.00,48,1
+2026-12-25,bf43cf664d6644420axva3,va_temperature,20.4,20.40,20.4,1
+2026-12-25,zewnatrz,va_humidity,93,93.00,93,1
+2026-12-25,zewnatrz,va_temperature,5.4,5.40,5.4,1
