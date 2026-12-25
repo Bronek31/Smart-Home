@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T03:01:20Z",
+  "updated": "2026-12-25T03:09:56Z",
   "current": {
     "time": "2026-12-25T04:00",
     "interval": 900,
@@ -31,9 +31,9 @@
       -1.0
     ],
     "precipitation_probability_max": [
-      100,
-      5,
-      14
+      96,
+      3,
+      18
     ],
     "precipitation_sum": [
       3.5,
