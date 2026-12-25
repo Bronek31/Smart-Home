@@ -8044,3 +8044,11 @@ ts,device_id,code,value
 2026-12-25T17:00:42Z,bfa2be765aa6176805rhly,env_humidity,58
 2026-12-25T17:00:42Z,bfa2be765aa6176805rhly,humidity,72
 2026-12-25T17:00:43Z,bfa2be765aa6176805rhly,battery_state,high
+2026-12-25T17:18:14Z,bfe5bdf2b91c53dfd1eaiy,illumiance,0
+2026-12-25T17:18:14Z,bfe5bdf2b91c53dfd1eaiy,temp_current,19.3
+2026-12-25T17:20:05Z,bfa2be765aa6176805rhly,temp_current,19.1
+2026-12-25T17:20:06Z,bfa2be765aa6176805rhly,illumiance,56
+2026-12-25T17:36:52Z,bf262a90fc72e1aef65arq,illumiance,0
+2026-12-25T17:38:56Z,bfe5bdf2b91c53dfd1eaiy,battery_state,high
+2026-12-25T17:38:56Z,bfe5bdf2b91c53dfd1eaiy,env_humidity,51
+2026-12-25T17:38:56Z,bfe5bdf2b91c53dfd1eaiy,humidity,100
