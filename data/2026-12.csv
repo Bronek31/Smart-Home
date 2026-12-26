@@ -10204,3 +10204,17 @@ ts,device_id,code,value
 2026-12-26T03:50:10Z,bfd6f4f87fea9d866dvpve,battery_state,middle
 2026-12-26T04:00:00Z,zewnatrz,va_humidity,92
 2026-12-26T04:00:00Z,zewnatrz,va_temperature,3.4
+2026-12-26T04:13:24Z,bf7e2a70935af7de78mjqt,battery_state,middle
+2026-12-26T04:13:24Z,bf7e2a70935af7de78mjqt,va_humidity,48
+2026-12-26T04:13:24Z,bf7e2a70935af7de78mjqt,va_temperature,19.8
+2026-12-26T04:27:02Z,bf5741c97c96fa85b1d7do,va_humidity,50
+2026-12-26T04:27:02Z,bf5741c97c96fa85b1d7do,va_temperature,20.1
+2026-12-26T04:27:03Z,bf5741c97c96fa85b1d7do,battery_state,middle
+2026-12-26T04:43:41Z,bf43cf664d6644420axva3,va_humidity,47
+2026-12-26T04:43:41Z,bf43cf664d6644420axva3,va_temperature,20.1
+2026-12-26T04:43:42Z,bf43cf664d6644420axva3,battery_state,middle
+2026-12-26T04:49:53Z,bfd6f4f87fea9d866dvpve,battery_state,middle
+2026-12-26T04:49:53Z,bfd6f4f87fea9d866dvpve,va_humidity,52
+2026-12-26T04:49:53Z,bfd6f4f87fea9d866dvpve,va_temperature,19.5
+2026-12-26T05:00:00Z,zewnatrz,va_humidity,91
+2026-12-26T05:00:00Z,zewnatrz,va_temperature,3.5
