@@ -3,25 +3,6 @@
  "wlaczone_od": "2026-10-11T20:33:12Z",
  "historia": [
   {
-   "id": "20261027T070132Z-przewietrz",
-   "ts": "2026-10-27T07:01:32Z",
-   "przebieg": "40464562482-1",
-   "regula": "przewietrz",
-   "pokoje": [
-    "Kuchnia",
-    "Sypialnia"
-   ],
-   "tytul": "Przewietrz: kuchnia, sypialnia",
-   "tresc": "Kuchnia: 62% od 12 godz., za wilgotno powyżej 60%.\nSypialnia: 59% od 7 godz., za wilgotno powyżej 58%.",
-   "tag": "przewietrz-kuchnia-sypialnia",
-   "url": "#dom",
-   "na_sucho": false,
-   "telefony": [
-    "iphone"
-   ],
-   "odlozone": true
-  },
-  {
    "id": "20261027T150134Z-przewietrz",
    "ts": "2026-10-27T15:01:34Z",
    "przebieg": "40526799845-1",
