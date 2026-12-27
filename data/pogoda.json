@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-27T19:01:21Z",
+  "updated": "2026-12-27T19:49:33Z",
   "current": {
-    "time": "2026-12-27T20:00",
+    "time": "2026-12-27T20:45",
     "interval": 900,
-    "temperature_2m": 4.5,
-    "relative_humidity_2m": 93,
-    "apparent_temperature": 1.6,
+    "temperature_2m": 4.7,
+    "relative_humidity_2m": 90,
+    "apparent_temperature": 1.3,
     "weather_code": 3,
-    "wind_speed_10m": 9.7
+    "wind_speed_10m": 12.6
   },
   "daily": {
     "time": [
