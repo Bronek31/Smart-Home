@@ -653,6 +653,24 @@
    "telefony": [
     "android"
    ]
+  },
+  {
+   "id": "20261228T060121Z-podlej",
+   "ts": "2026-12-28T06:01:21Z",
+   "przebieg": "52236010744-1",
+   "regula": "podlej",
+   "rosliny": [
+    "Skrzydłokwiat"
+   ],
+   "tytul": "Podlej: skrzydłokwiat",
+   "tresc": "Skrzydłokwiat: gleba 25% (podlewaj przy ok. 57%).",
+   "tag": "podlej-skrzydlokwiat",
+   "url": "#skrzydlokwiat",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
   }
  ],
  "stan_regul": {
@@ -675,7 +693,10 @@
    ],
    "na_sucho": [],
    "czujnik": {},
-   "noc": []
+   "noc": [],
+   "podlej_dla": {
+    "iphone": "2026-12-28T06:01:21Z"
+   }
   },
   "Azalia": {
    "ponizej_od": null,
@@ -696,14 +717,7 @@
    "odlozone": []
   },
   "iphone": {
-   "odlozone": [
-    {
-     "regula": "podlej",
-     "obiekt": "Skrzydłokwiat",
-     "ts": "2026-12-27T23:01:19Z",
-     "ponizej_od": "2026-12-27T21:01:12Z"
-    }
-   ]
+   "odlozone": []
   }
  }
 }
