@@ -3,26 +3,6 @@
  "wlaczone_od": "2026-10-11T20:33:12Z",
  "historia": [
   {
-   "id": "20261029T180127Z-przed-snem",
-   "ts": "2026-10-29T18:01:27Z",
-   "przebieg": "40926814979-1",
-   "regula": "przed-snem",
-   "pokoje": [
-    "Sypialnia",
-    "Kuchnia",
-    "Salon"
-   ],
-   "tytul": "Przewietrz przed snem: sypialnia, kuchnia, salon",
-   "tresc": "Sypialnia: w nocy za wilgotno od ok. 61%, zwykle masz do 60%.\nKuchnia: w nocy za wilgotno od ok. 61%, zwykle masz do 63%.\nSalon: w nocy za wilgotno od ok. 61%, zwykle masz do 60%.",
-   "tag": "przed-snem",
-   "url": "#dom",
-   "na_sucho": false,
-   "telefony": [
-    "android",
-    "iphone"
-   ]
-  },
-  {
    "id": "20261030T020120Z-przewietrz",
    "ts": "2026-10-30T02:01:20Z",
    "przebieg": "40989198602-1",
