@@ -119,6 +119,59 @@ na podstawkach. Nie pryskać czujnika.
 
 ---
 
+## Automatyczne podlewanie (RainPoint IK149)
+
+**Stan na 28.12:** zestaw wybrany, jeszcze niezamontowany. Dawki i ilość wody niżej są policzone
+z danych producenta, a nie zmierzone — po próbie wpisz tu prawdziwe.
+
+Pompka z prostym programatorem: co ile podlewa (6, 8, 12 h albo 1–14 dni) i jak długo (od 15 s).
+Nie ma zegara, Wi-Fi ani aplikacji. Do zestawu trzeba dołożyć zasilacz USB 5 V/1 A i wiaderko ok. 5 l.
+
+### Montaż
+
+1. **Wiaderko** stoi po prawej stronie szklarni, przykryte, a **pompka** wisi na haku na jego krawędzi.
+   Żeby woda nie spływała sama do doniczek, pompka ma być zawsze nad wodą, a woda niżej niż
+   kroplowniki (ok. 14 cm nad parapetem — zmierz). 3 l w wiaderku to ok. 11 cm wody; w wysokiej
+   butelce stałaby wyżej niż ziemia w doniczkach.
+2. **Filtr** leży na dnie wiaderka. Tuż za pompką **zaworek antysyfonowy**, za nim wężyk główny.
+3. **Wężyk** wchodzi tylnym prawym rogiem, obok kabla lampy, i leży między rzędami doniczek.
+4. **Kroplowniki** (8 z 10) na trójnikach: bazylia i pomidor po 2, reszta po 1. Wbij je przy brzegu
+   doniczki, z dala od łodyżek; producent każe ok. 7,5 cm w głąb.
+5. Ustaw HOW LONG na 15s (przy OFF pompka nie ruszy) i naciśnij MANUAL. **Korek** załóż dopiero, gdy
+   z końca wężyka poleci woda bez powietrza. Sprawdź, czy połączenia nie ciekną. Wężyk wchodzi łatwiej
+   po 10 s w gorącej wodzie.
+
+### Ustawienie i woda
+
+- **HOW OFTEN: 12h, HOW LONG: 15s** — naciskaj przycisk, aż zaświeci się właściwe pole. Zielone światło
+  mignie trzy razy na potwierdzenie. MANUAL podlewa od ręki, przez czas z HOW LONG.
+- Ustaw to **ok. 7:00 albo 19:00**. Instrukcja nie mówi, kiedy rusza pierwsze podlewanie — sprawdź
+  to w próbie.
+- **Zanik prądu kasuje program** (tak pisze producent). Ustaw go wtedy od nowa, a przed wyjazdem nie
+  wyłączaj bezpiecznika tego gniazdka.
+
+| Ustawienie | Zużycie na dobę | Zużycie w 7 dni | Ile wlać na 7 dni |
+|---|---|---|---|
+| **15 s co 12 h** (na start) | 250 ml | 1,75 l | **3 l** |
+| 15 s co 8 h | 375 ml | 2,6 l | 4 l |
+| 30 s co 12 h | 500 ml | 3,5 l | 5 l |
+
+Rachunek: wydajność 30 l/h to 125 ml w 15 s, czyli ok. 16 ml na kroplownik. Do zużycia dolicz co
+najmniej 1,25 l, bo filtr musi być cały czas pod wodą. Od 4 l weź szersze wiadro, żeby woda dalej
+stała niżej niż kroplowniki.
+
+### Próba: tydzień w domu
+
+1. **Zmierz dawkę:** kroplowniki do kubków, MANUAL przy 15 s, kilka godzin po poprzednim podlaniu
+   (wężyk może się opróżnić i skrócić dawkę). Wynik × liczba podlań + 1,25 l = ile wlać.
+2. **Po 2–3 dniach dotknij ziemi.** Sucho w jednej doniczce: dołóż kroplownik. Sucho wszędzie: 8h
+   zamiast 12h, a gdy to za mało, 30s. Mokro: 1d.
+3. Woda nie może stać w osłonkach ani na metalowej tacy.
+4. **Sprawdź wykres wilgotności w aplikacji.** Ręczne podlanie widać jako skok, zwykle o 15–30 punktów
+   (listopad i grudzień). Jeśli kroplowniki też go dają, w aplikacji widać, czy pompka działa.
+
+---
+
 ## Czujnik
 
 Sparowany 28.11 w Smart Life z bramką Zigbee jako „szklarnia”. Kolektor zbiera go **osobnym

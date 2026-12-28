@@ -41,6 +41,22 @@ do Actions.
 
 ---
 
+## 28.12 — szklarnia: automatyczne podlewanie, na razie bez kodu
+
+Małe doniczki pod lampą nie wytrzymują kilku dób bez wody. Właściciel chce prosto i tanio: ta sama
+dawka rano i wieczorem. Montaż, dawki i próba: `SZKLARNIA.md`; co potem w aplikacji: `TODO.md`.
+
+- **RainPoint IK149**, bo ma cykl 15 s i odstęp 12 h. Sprawdzone tańsze zestawy z 8 kroplownikami
+  podlewają najwyżej raz na dobę.
+- **Wiaderko, nie butelka:** w wysokiej butelce woda stoi wyżej niż kroplowniki i po wyłączeniu pompki
+  może dalej płynąć. Zaworek antysyfonowy to drugie zabezpieczenie, nie jedyne.
+- **Dawki są policzone z 30 l/h, nie zmierzone.** Prawdziwy przepływ przez 8 kroplowników może być inny,
+  dlatego harmonogram trafi do aplikacji dopiero po próbie.
+- **Nie proponować ponownie:** powiadomienia „Szklarnia: chyba dawno niepodlewana” (właściciel: nie).
+  Sterownik na ESP32 z czujnikami ziemi odpadł na rzecz stałej dawki.
+
+---
+
 ## 9.12 — szklarnia: po wschodach szyba zostaje zamknięta
 
 Właściciel: „cały czas szyba jest zamknięta” — po powiadomieniu z 6.12 19:01 („uchyl na patyczkach”) nie

@@ -27,6 +27,15 @@ zmienne w Actions, bez tego klucza), trzecie zgłoszeniem „Kolektor stoi" z ko
 
 ## W przygotowaniu
 
+**Automatyczne podlewanie szklarni, RainPoint IK149** (28.12) — zestaw wybrany, czeka na montaż
+i tydzień próby (`SZKLARNIA.md`, „Automatyczne podlewanie”). Do aplikacji dopiero ze zmierzoną dawką:
+
+- `podlewanie` w `szklarnia.json` obok `lampa`: od której godziny, co ile godzin, ile ml na raz;
+  sprawdzanie w `szklarnia.py` i testy jak przy lampie;
+- sekcja „Podlewanie” pod „Lampa” na stronie szklarni, z dopiskiem „według harmonogramu” — pompka nie
+  ma łączności, więc to nie pomiar;
+- bez trybu „wyjazd” i bez dat: repozytorium i strona są publiczne.
+
 **Token Tuya pobierany kilka razy w przebiegu** (9.10) — zwykle 1, ale o 02:01 i 04:01
 UTC 3 i 4 razy („w tym o token" w podsumowaniu przebiegu); 8.10 o 17:01 pewnie to samo.
 Kilka zapytań na dobę z pakietu — znaleźć, która ścieżka w `Tuya.get()` /
