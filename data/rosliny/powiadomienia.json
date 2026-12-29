@@ -699,10 +699,8 @@
    "noc": []
   },
   "Skrzydłokwiat": {
-   "ponizej_od": "2026-12-28T22:01:20Z",
-   "wyslano": [
-    "2026-12-29T00:01:27Z"
-   ],
+   "ponizej_od": null,
+   "wyslano": [],
    "na_sucho": [],
    "czujnik": {},
    "noc": []
