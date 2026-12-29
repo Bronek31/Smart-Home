@@ -1059,6 +1059,23 @@
     "android",
     "iphone"
    ]
+  },
+  {
+   "id": "20261229T210125Z-przewietrz",
+   "ts": "2026-12-29T21:01:25Z",
+   "przebieg": "52612870854-1",
+   "regula": "przewietrz",
+   "pokoje": [
+    "Kuchnia"
+   ],
+   "tytul": "Przewietrz kuchnię",
+   "tresc": "Kuchnia: 75% od 2 godz., za wilgotno powyżej 64%.",
+   "tag": "przewietrz-kuchnia",
+   "url": "#kuchnia",
+   "na_sucho": false,
+   "telefony": [
+    "android"
+   ]
   }
  ],
  "stan_regul": {
@@ -1073,7 +1090,11 @@
    "czujniki": {}
   },
   "bf5741c97c96fa85b1d7do": {
-   "przewietrz": null,
+   "przewietrz": {
+    "od": "2026-12-29T21:01:25Z",
+    "wyslano": "2026-12-29T21:01:25Z",
+    "na_sucho": null
+   },
    "okno": null,
    "czujniki": {}
   },
@@ -1089,7 +1110,13 @@
    "przed_snem": "2026-11-29"
   },
   "iphone": {
-   "odlozone": [],
+   "odlozone": [
+    {
+     "regula": "przewietrz",
+     "obiekt": "bf5741c97c96fa85b1d7do",
+     "ts": "2026-12-29T21:01:25Z"
+    }
+   ],
    "przed_snem": "2026-11-07"
   }
  }
