@@ -1,13 +1,13 @@
 {
-  "updated": "2026-12-29T23:01:33Z",
+  "updated": "2026-12-29T23:41:27Z",
   "current": {
-    "time": "2026-12-30T00:00",
+    "time": "2026-12-30T00:30",
     "interval": 900,
-    "temperature_2m": 5.2,
-    "relative_humidity_2m": 83,
-    "apparent_temperature": 1.3,
+    "temperature_2m": 5.3,
+    "relative_humidity_2m": 82,
+    "apparent_temperature": 1.2,
     "weather_code": 3,
-    "wind_speed_10m": 14.8
+    "wind_speed_10m": 16.2
   },
   "daily": {
     "time": [
@@ -31,9 +31,9 @@
       -0.1
     ],
     "precipitation_probability_max": [
-      8,
+      7,
       88,
-      48
+      36
     ],
     "precipitation_sum": [
       0.2,
