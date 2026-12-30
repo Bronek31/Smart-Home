@@ -3,24 +3,6 @@
  "wlaczone_od": "2026-10-11T20:33:12Z",
  "historia": [
   {
-   "id": "20261031T070117Z-przewietrz",
-   "ts": "2026-10-31T07:01:17Z",
-   "przebieg": "41178891875-1",
-   "regula": "przewietrz",
-   "pokoje": [
-    "Sypialnia"
-   ],
-   "tytul": "Przewietrz sypialnię",
-   "tresc": "Sypialnia: 63% od 7 godz., za wilgotno powyżej 62,7%.",
-   "tag": "przewietrz-sypialnia",
-   "url": "#sypialnia",
-   "na_sucho": false,
-   "telefony": [
-    "iphone"
-   ],
-   "odlozone": true
-  },
-  {
    "id": "20261031T140114Z-przewietrz",
    "ts": "2026-10-31T14:01:14Z",
    "przebieg": "41208152797-1",
