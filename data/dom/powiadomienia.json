@@ -1076,6 +1076,23 @@
    "telefony": [
     "android"
    ]
+  },
+  {
+   "id": "20261230T030126Z-okno",
+   "ts": "2026-12-30T03:01:26Z",
+   "przebieg": "52667458166-1",
+   "regula": "okno",
+   "pokoje": [
+    "Salon"
+   ],
+   "tytul": "Zamknij okno w salonie?",
+   "tresc": "Od 23:10 spadło 2,6° (z 23,5 do 20,9°).",
+   "tag": "okno-salon",
+   "url": "#salon",
+   "na_sucho": false,
+   "telefony": [
+    "android"
+   ]
   }
  ],
  "stan_regul": {
@@ -1090,17 +1107,17 @@
    "czujniki": {}
   },
   "bf5741c97c96fa85b1d7do": {
-   "przewietrz": {
-    "od": "2026-12-29T21:01:25Z",
-    "wyslano": "2026-12-29T21:01:25Z",
-    "na_sucho": null
-   },
+   "przewietrz": null,
    "okno": null,
    "czujniki": {}
   },
   "bf43cf664d6644420axva3": {
    "przewietrz": null,
-   "okno": null,
+   "okno": {
+    "od": "2026-12-30T03:01:26Z",
+    "wyslano": "2026-12-30T03:01:26Z",
+    "na_sucho": null
+   },
    "czujniki": {}
   }
  },
