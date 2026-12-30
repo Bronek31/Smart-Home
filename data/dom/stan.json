@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T15:01:48Z",
+ "updated": "2026-12-30T15:14:06Z",
  "pokoje": {
   "bfd6f4f87fea9d866dvpve": {
    "przewietrz": null,
@@ -19,13 +19,13 @@
    "okno": {
     "od": "2026-12-30T10:13:51Z",
     "przed": 22.4,
-    "teraz": 19.8,
-    "spadek": 2.6
+    "teraz": 19.9,
+    "spadek": 2.5
    },
    "noc": {
     "noc": "2026-12-30",
     "t_min": 4.6,
-    "granica": 65.0,
+    "granica": 64.9,
     "zwykle": 53.1,
     "ostrz": false
    },
