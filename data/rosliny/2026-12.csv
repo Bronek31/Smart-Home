@@ -9707,3 +9707,11 @@ ts,device_id,code,value
 2026-12-30T18:55:19Z,bfa2be765aa6176805rhly,battery_state,high
 2026-12-30T18:55:19Z,bfa2be765aa6176805rhly,illumiance,10
 2026-12-30T19:01:14Z,bf262a90fc72e1aef65arq,battery_state,high
+2026-12-30T19:24:15Z,bfe5bdf2b91c53dfd1eaiy,env_humidity,61
+2026-12-30T19:41:55Z,bf262a90fc72e1aef65arq,env_humidity,70
+2026-12-30T19:41:55Z,bf262a90fc72e1aef65arq,humidity,95
+2026-12-30T19:41:55Z,bf262a90fc72e1aef65arq,illumiance,24
+2026-12-30T19:41:55Z,bf262a90fc72e1aef65arq,temp_current,19.6
+2026-12-30T19:44:57Z,bfe5bdf2b91c53dfd1eaiy,humidity,98
+2026-12-30T19:44:58Z,bfe5bdf2b91c53dfd1eaiy,battery_state,high
+2026-12-30T19:44:58Z,bfe5bdf2b91c53dfd1eaiy,illumiance,60
