@@ -1113,11 +1113,7 @@
   },
   "bf43cf664d6644420axva3": {
    "przewietrz": null,
-   "okno": {
-    "od": "2026-12-30T03:01:26Z",
-    "wyslano": "2026-12-30T03:01:26Z",
-    "na_sucho": null
-   },
+   "okno": null,
    "czujniki": {}
   }
  },
