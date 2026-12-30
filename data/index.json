@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30T14:01:32Z",
+  "updated": "2026-12-30T15:01:48Z",
   "months": [
     "2026-08",
     "2026-09",
@@ -10,7 +10,7 @@
   "daily": "dzienne.csv",
   "weather": "pogoda.json",
   "alerty": [
-    "**Kuchnia** — wilgotność powyżej progu pleśni przez 43% doby (przy obecnej pogodzie to ok. 67%), przewietrz albo osusz.",
+    "**Kuchnia** — wilgotność powyżej progu pleśni przez 37% doby (przy obecnej pogodzie to ok. 66%), przewietrz albo osusz.",
     "**Łazienka** — wilgotność powyżej progu pleśni przez 62% doby (przy obecnej pogodzie to ok. 67%), przewietrz albo osusz."
   ],
   "artefakty": [
@@ -65,7 +65,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2026-12-30T14:01:24Z"
+      "pobrane_do": "2026-12-30T15:01:41Z"
     },
     "bf7e2a70935af7de78mjqt": {
       "name": "Sypialnia",
@@ -86,7 +86,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2026-12-30T14:01:24Z"
+      "pobrane_do": "2026-12-30T15:01:41Z"
     },
     "bf5741c97c96fa85b1d7do": {
       "name": "Kuchnia",
@@ -107,7 +107,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2026-12-30T14:01:24Z"
+      "pobrane_do": "2026-12-30T15:01:41Z"
     },
     "bf43cf664d6644420axva3": {
       "name": "Salon",
@@ -128,7 +128,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2026-12-30T14:01:24Z"
+      "pobrane_do": "2026-12-30T15:01:41Z"
     },
     "zewnatrz": {
       "name": "Na zewnątrz",
