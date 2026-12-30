@@ -3,24 +3,6 @@
  "wlaczone_od": "2026-10-11T20:33:12Z",
  "historia": [
   {
-   "id": "20261031T140114Z-przewietrz",
-   "ts": "2026-10-31T14:01:14Z",
-   "przebieg": "41208152797-1",
-   "regula": "przewietrz",
-   "pokoje": [
-    "Salon"
-   ],
-   "tytul": "Przewietrz salon",
-   "tresc": "Salon: 67% od 2 godz., za wilgotno powyżej 64%.",
-   "tag": "przewietrz-salon",
-   "url": "#salon",
-   "na_sucho": false,
-   "telefony": [
-    "android",
-    "iphone"
-   ]
-  },
-  {
    "id": "20261031T160119Z-przewietrz",
    "ts": "2026-10-31T16:01:19Z",
    "przebieg": "41217590531-1",
