@@ -1123,18 +1123,7 @@
    "przed_snem": "2026-11-29"
   },
   "iphone": {
-   "odlozone": [
-    {
-     "regula": "przewietrz",
-     "obiekt": "bf5741c97c96fa85b1d7do",
-     "ts": "2026-12-29T21:01:25Z"
-    },
-    {
-     "regula": "przewietrz",
-     "obiekt": "bf43cf664d6644420axva3",
-     "ts": "2026-12-29T23:01:34Z"
-    }
-   ],
+   "odlozone": [],
    "przed_snem": "2026-11-07"
   }
  }
