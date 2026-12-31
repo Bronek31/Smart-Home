@@ -9991,3 +9991,12 @@ ts,device_id,code,value
 2026-12-31T17:44:37Z,bf262a90fc72e1aef65arq,temp_current,20.1
 2026-12-31T17:51:39Z,bfa2be765aa6176805rhly,temp_current,20.4
 2026-12-31T17:51:40Z,bfa2be765aa6176805rhly,illumiance,35
+2026-12-31T18:04:57Z,bf262a90fc72e1aef65arq,illumiance,42
+2026-12-31T18:10:14Z,bfe5bdf2b91c53dfd1eaiy,battery_state,high
+2026-12-31T18:25:18Z,bf262a90fc72e1aef65arq,env_humidity,76
+2026-12-31T18:25:18Z,bf262a90fc72e1aef65arq,humidity,94
+2026-12-31T18:25:19Z,bf262a90fc72e1aef65arq,battery_state,high
+2026-12-31T18:30:55Z,bfe5bdf2b91c53dfd1eaiy,temp_current,20.9
+2026-12-31T18:30:56Z,bfe5bdf2b91c53dfd1eaiy,env_humidity,64
+2026-12-31T18:30:56Z,bfe5bdf2b91c53dfd1eaiy,humidity,98
+2026-12-31T18:30:56Z,bfe5bdf2b91c53dfd1eaiy,illumiance,46
