@@ -57,3 +57,17 @@ ts,device_id,code,value
 2027-01-01T03:56:46Z,bfd6f4f87fea9d866dvpve,va_temperature,20
 2027-01-01T04:00:00Z,zewnatrz,va_humidity,80
 2027-01-01T04:00:00Z,zewnatrz,va_temperature,4.2
+2027-01-01T04:09:29Z,bf5741c97c96fa85b1d7do,battery_state,middle
+2027-01-01T04:09:29Z,bf5741c97c96fa85b1d7do,va_humidity,64
+2027-01-01T04:09:29Z,bf5741c97c96fa85b1d7do,va_temperature,20.8
+2027-01-01T04:30:27Z,bf43cf664d6644420axva3,battery_state,middle
+2027-01-01T04:30:27Z,bf43cf664d6644420axva3,va_humidity,59
+2027-01-01T04:30:27Z,bf43cf664d6644420axva3,va_temperature,20.8
+2027-01-01T04:38:07Z,bf7e2a70935af7de78mjqt,va_temperature,20.7
+2027-01-01T04:38:08Z,bf7e2a70935af7de78mjqt,battery_state,middle
+2027-01-01T04:38:08Z,bf7e2a70935af7de78mjqt,va_humidity,62
+2027-01-01T04:56:30Z,bfd6f4f87fea9d866dvpve,battery_state,middle
+2027-01-01T04:56:30Z,bfd6f4f87fea9d866dvpve,va_humidity,67
+2027-01-01T04:56:30Z,bfd6f4f87fea9d866dvpve,va_temperature,19.9
+2027-01-01T05:00:00Z,zewnatrz,va_humidity,77
+2027-01-01T05:00:00Z,zewnatrz,va_temperature,3.8
