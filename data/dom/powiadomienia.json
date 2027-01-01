@@ -1050,13 +1050,38 @@
     "android",
     "iphone"
    ]
+  },
+  {
+   "id": "20270101T200123Z-czujniki",
+   "ts": "2027-01-01T20:01:23Z",
+   "przebieg": "53191831288-1",
+   "regula": "czujniki",
+   "pokoje": [
+    "Łazienka",
+    "Kuchnia",
+    "Salon"
+   ],
+   "tytul": "Czujniki: łazienka, kuchnia, salon",
+   "tresc": "Łazienka: ostatni odczyt 1.01 o 14:06.\nKuchnia: ostatni odczyt 1.01 o 14:02.\nSalon: ostatni odczyt 1.01 o 14:10.",
+   "tag": "czujniki-lazienka-kuchnia-salon",
+   "url": "#dom",
+   "na_sucho": false,
+   "telefony": [
+    "android"
+   ]
   }
  ],
  "stan_regul": {
   "bfd6f4f87fea9d866dvpve": {
    "przewietrz": null,
    "okno": null,
-   "czujniki": {}
+   "czujniki": {
+    "cisza": {
+     "od": "2027-01-01T13:06:39Z",
+     "wyslano": "2027-01-01T20:01:23Z",
+     "na_sucho": null
+    }
+   }
   },
   "bf7e2a70935af7de78mjqt": {
    "przewietrz": null,
@@ -1072,12 +1097,24 @@
   "bf5741c97c96fa85b1d7do": {
    "przewietrz": null,
    "okno": null,
-   "czujniki": {}
+   "czujniki": {
+    "cisza": {
+     "od": "2027-01-01T13:02:47Z",
+     "wyslano": "2027-01-01T20:01:23Z",
+     "na_sucho": null
+    }
+   }
   },
   "bf43cf664d6644420axva3": {
    "przewietrz": null,
    "okno": null,
-   "czujniki": {}
+   "czujniki": {
+    "cisza": {
+     "od": "2027-01-01T13:10:51Z",
+     "wyslano": "2027-01-01T20:01:23Z",
+     "na_sucho": null
+    }
+   }
   }
  },
  "telefony": {
@@ -1086,7 +1123,32 @@
    "przed_snem": "2026-11-29"
   },
   "iphone": {
-   "odlozone": [],
+   "odlozone": [
+    {
+     "regula": "czujniki",
+     "obiekt": "bfd6f4f87fea9d866dvpve",
+     "ts": "2027-01-01T20:01:23Z",
+     "powody": [
+      "cisza"
+     ]
+    },
+    {
+     "regula": "czujniki",
+     "obiekt": "bf5741c97c96fa85b1d7do",
+     "ts": "2027-01-01T20:01:23Z",
+     "powody": [
+      "cisza"
+     ]
+    },
+    {
+     "regula": "czujniki",
+     "obiekt": "bf43cf664d6644420axva3",
+     "ts": "2027-01-01T20:01:23Z",
+     "powody": [
+      "cisza"
+     ]
+    }
+   ],
    "przed_snem": "2026-11-07"
   }
  }

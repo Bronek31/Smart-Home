@@ -1,11 +1,11 @@
 {
- "updated": "2027-01-01T19:01:24Z",
+ "updated": "2027-01-01T20:01:23Z",
  "pokoje": {
   "bfd6f4f87fea9d866dvpve": {
    "przewietrz": null,
    "okno": null,
    "noc": null,
-   "milczy_od": null,
+   "milczy_od": "2027-01-01T13:06:39Z",
    "bateria": "middle"
   },
   "bf7e2a70935af7de78mjqt": {
@@ -19,14 +19,14 @@
    "przewietrz": null,
    "okno": null,
    "noc": null,
-   "milczy_od": null,
+   "milczy_od": "2027-01-01T13:02:47Z",
    "bateria": "middle"
   },
   "bf43cf664d6644420axva3": {
    "przewietrz": null,
    "okno": null,
    "noc": null,
-   "milczy_od": null,
+   "milczy_od": "2027-01-01T13:10:51Z",
    "bateria": "middle"
   }
  }

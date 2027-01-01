@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T19:01:24Z",
+  "updated": "2027-01-01T20:01:23Z",
   "months": [
     "2026-08",
     "2026-09",
@@ -11,9 +11,12 @@
   "daily": "dzienne.csv",
   "weather": "pogoda.json",
   "alerty": [
-    "**Kuchnia** — wilgotność powyżej progu pleśni przez 51% doby (przy obecnej pogodzie to ok. 65%), przewietrz albo osusz.",
-    "**Sypialnia** — ostatni raport 7.4 godz. temu, czujnik milczy.",
-    "**Łazienka** — wilgotność powyżej progu pleśni przez 87% doby (przy obecnej pogodzie to ok. 65%), przewietrz albo osusz."
+    "**Kuchnia** — ostatni raport 7.0 godz. temu, czujnik milczy.",
+    "**Kuchnia** — wilgotność powyżej progu pleśni przez 55% doby (przy obecnej pogodzie to ok. 65%), przewietrz albo osusz.",
+    "**Salon** — ostatni raport 6.8 godz. temu, czujnik milczy.",
+    "**Sypialnia** — ostatni raport 8.4 godz. temu, czujnik milczy.",
+    "**Łazienka** — ostatni raport 6.9 godz. temu, czujnik milczy.",
+    "**Łazienka** — wilgotność powyżej progu pleśni przez 86% doby (przy obecnej pogodzie to ok. 65%), przewietrz albo osusz."
   ],
   "artefakty": [
     {
@@ -67,7 +70,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2027-01-01T19:01:17Z"
+      "pobrane_do": "2027-01-01T20:01:16Z"
     },
     "bf7e2a70935af7de78mjqt": {
       "name": "Sypialnia",
@@ -88,7 +91,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2027-01-01T19:01:17Z"
+      "pobrane_do": "2027-01-01T20:01:16Z"
     },
     "bf5741c97c96fa85b1d7do": {
       "name": "Kuchnia",
@@ -109,7 +112,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2027-01-01T19:01:17Z"
+      "pobrane_do": "2027-01-01T20:01:16Z"
     },
     "bf43cf664d6644420axva3": {
       "name": "Salon",
@@ -130,7 +133,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2027-01-01T19:01:17Z"
+      "pobrane_do": "2027-01-01T20:01:16Z"
     },
     "zewnatrz": {
       "name": "Na zewnątrz",
