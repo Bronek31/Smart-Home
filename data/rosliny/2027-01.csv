@@ -8,3 +8,4 @@ ts,device_id,code,value
 2027-01-01T00:22:47Z,bfe5bdf2b91c53dfd1eaiy,humidity,97
 2027-01-01T00:31:37Z,bf262a90fc72e1aef65arq,illumiance,42
 2027-01-01T00:31:37Z,bf262a90fc72e1aef65arq,temp_current,21.8
+2027-01-01T00:43:29Z,bfe5bdf2b91c53dfd1eaiy,temp_current,22
