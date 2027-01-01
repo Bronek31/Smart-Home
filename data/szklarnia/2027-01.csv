@@ -8,3 +8,5 @@ ts,device_id,code,value
 2027-01-01T03:16:35Z,bfbb623d82db387c16tzrt,va_temperature,20.8
 2027-01-01T04:46:31Z,bfbb623d82db387c16tzrt,va_humidity,62
 2027-01-01T04:46:31Z,bfbb623d82db387c16tzrt,va_temperature,20.7
+2027-01-01T06:16:27Z,bfbb623d82db387c16tzrt,va_humidity,62
+2027-01-01T06:16:27Z,bfbb623d82db387c16tzrt,va_temperature,20.6
