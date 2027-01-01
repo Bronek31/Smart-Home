@@ -1048,11 +1048,7 @@
    "czujniki": {}
   },
   "bf5741c97c96fa85b1d7do": {
-   "przewietrz": {
-    "od": "2027-01-01T00:01:26Z",
-    "wyslano": "2027-01-01T00:01:26Z",
-    "na_sucho": null
-   },
+   "przewietrz": null,
    "okno": null,
    "czujniki": {}
   },
@@ -1068,13 +1064,7 @@
    "przed_snem": "2026-11-29"
   },
   "iphone": {
-   "odlozone": [
-    {
-     "regula": "przewietrz",
-     "obiekt": "bf5741c97c96fa85b1d7do",
-     "ts": "2027-01-01T00:01:26Z"
-    }
-   ],
+   "odlozone": [],
    "przed_snem": "2026-11-07"
   }
  }
