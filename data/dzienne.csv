@@ -1409,5 +1409,5 @@ date,device_id,code,min,avg,max,n
 2027-01-01,bfd6f4f87fea9d866dvpve,va_temperature,19.8,20.22,21,16
 2027-01-01,zewnatrz,va_humidity,66,75.04,89,24
 2027-01-01,zewnatrz,va_temperature,2.7,4.33,6,24
-2027-01-02,zewnatrz,va_humidity,66,72.86,80,7
-2027-01-02,zewnatrz,va_temperature,3.3,4.87,5.5,7
+2027-01-02,zewnatrz,va_humidity,66,72.88,80,8
+2027-01-02,zewnatrz,va_temperature,3.3,5.00,5.9,8

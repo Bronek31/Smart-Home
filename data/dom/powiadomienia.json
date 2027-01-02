@@ -1052,6 +1052,26 @@
    "telefony": [
     "android"
    ]
+  },
+  {
+   "id": "20270102T060119Z-czujniki",
+   "ts": "2027-01-02T06:01:19Z",
+   "przebieg": "53257424785-1",
+   "regula": "czujniki",
+   "pokoje": [
+    "Łazienka",
+    "Kuchnia",
+    "Salon"
+   ],
+   "tytul": "Czujniki: łazienka, kuchnia, salon",
+   "tresc": "Łazienka: ostatni odczyt 1.01 o 14:06.\nKuchnia: ostatni odczyt 1.01 o 14:02.\nSalon: ostatni odczyt 1.01 o 14:10.",
+   "tag": "czujniki-lazienka-kuchnia-salon",
+   "url": "#dom",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
   }
  ],
  "stan_regul": {
@@ -1106,32 +1126,7 @@
    "przed_snem": "2026-11-29"
   },
   "iphone": {
-   "odlozone": [
-    {
-     "regula": "czujniki",
-     "obiekt": "bfd6f4f87fea9d866dvpve",
-     "ts": "2027-01-01T20:01:23Z",
-     "powody": [
-      "cisza"
-     ]
-    },
-    {
-     "regula": "czujniki",
-     "obiekt": "bf5741c97c96fa85b1d7do",
-     "ts": "2027-01-01T20:01:23Z",
-     "powody": [
-      "cisza"
-     ]
-    },
-    {
-     "regula": "czujniki",
-     "obiekt": "bf43cf664d6644420axva3",
-     "ts": "2027-01-01T20:01:23Z",
-     "powody": [
-      "cisza"
-     ]
-    }
-   ],
+   "odlozone": [],
    "przed_snem": "2026-11-07"
   }
  }

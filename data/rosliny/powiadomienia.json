@@ -739,6 +739,26 @@
    "telefony": [
     "android"
    ]
+  },
+  {
+   "id": "20270102T060112Z-czujnik",
+   "ts": "2027-01-02T06:01:12Z",
+   "przebieg": "53257424785-1",
+   "regula": "czujnik",
+   "rosliny": [
+    "Azalia",
+    "Fikus",
+    "Skrzydłokwiat"
+   ],
+   "tytul": "Czujnik: azalia, fikus, skrzydłokwiat",
+   "tresc": "Azalia: w nocy (02.01 02:01) gleba nie przychodzi od 12 godz. Do rana minęło.\nAzalia: czujnik milczy od 17 godz.\nFikus: czujnik milczy od 17 godz.\nSkrzydłokwiat: czujnik milczy od 17 godz.",
+   "tag": "czujnik-azalia-fikus-skrzydlokwi",
+   "url": "#rosliny",
+   "na_sucho": false,
+   "telefony": [
+    "iphone"
+   ],
+   "odlozone": true
   }
  ],
  "stan_regul": {
@@ -792,52 +812,7 @@
    "odlozone": []
   },
   "iphone": {
-   "odlozone": [
-    {
-     "regula": "czujnik",
-     "obiekt": "Azalia",
-     "ts": "2027-01-02T01:01:12Z",
-     "powody": [
-      {
-       "powod": "gleba",
-       "tekst": "Gleba nie przychodzi od 12 godz.",
-       "ts": "2027-01-02T01:01:12Z"
-      },
-      {
-       "powod": "cisza",
-       "tekst": "Czujnik milczy od 13 godz.",
-       "ts": "2027-01-02T02:01:08Z"
-      }
-     ],
-     "minione": []
-    },
-    {
-     "regula": "czujnik",
-     "obiekt": "Fikus",
-     "ts": "2027-01-02T02:01:08Z",
-     "powody": [
-      {
-       "powod": "cisza",
-       "tekst": "Czujnik milczy od 13 godz.",
-       "ts": "2027-01-02T02:01:08Z"
-      }
-     ],
-     "minione": []
-    },
-    {
-     "regula": "czujnik",
-     "obiekt": "Skrzydłokwiat",
-     "ts": "2027-01-02T02:01:08Z",
-     "powody": [
-      {
-       "powod": "cisza",
-       "tekst": "Czujnik milczy od 13 godz.",
-       "ts": "2027-01-02T02:01:08Z"
-      }
-     ],
-     "minione": []
-    }
-   ]
+   "odlozone": []
   }
  }
 }
