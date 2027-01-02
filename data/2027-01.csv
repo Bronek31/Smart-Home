@@ -239,3 +239,5 @@ ts,device_id,code,value
 2027-01-01T23:00:00Z,zewnatrz,va_temperature,3.3
 2027-01-02T00:00:00Z,zewnatrz,va_humidity,66
 2027-01-02T00:00:00Z,zewnatrz,va_temperature,4.6
+2027-01-02T01:00:00Z,zewnatrz,va_humidity,72
+2027-01-02T01:00:00Z,zewnatrz,va_temperature,5.1
