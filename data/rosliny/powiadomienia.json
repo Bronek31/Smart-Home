@@ -720,6 +720,25 @@
    "telefony": [
     "android"
    ]
+  },
+  {
+   "id": "20270102T020108Z-czujnik",
+   "ts": "2027-01-02T02:01:08Z",
+   "przebieg": "53232977545-1",
+   "regula": "czujnik",
+   "rosliny": [
+    "Fikus",
+    "Skrzydłokwiat",
+    "Azalia"
+   ],
+   "tytul": "Czujnik: fikus, skrzydłokwiat, azalia",
+   "tresc": "Fikus: czujnik milczy od 13 godz.\nSkrzydłokwiat: czujnik milczy od 13 godz.\nAzalia: czujnik milczy od 13 godz.",
+   "tag": "czujnik-fikus-skrzydlokwiat-azal",
+   "url": "#rosliny",
+   "na_sucho": false,
+   "telefony": [
+    "android"
+   ]
   }
  ],
  "stan_regul": {
@@ -727,14 +746,22 @@
    "ponizej_od": null,
    "wyslano": [],
    "na_sucho": [],
-   "czujnik": {},
+   "czujnik": {
+    "cisza": {
+     "wyslano": "2027-01-02T02:01:08Z"
+    }
+   },
    "noc": []
   },
   "Skrzydłokwiat": {
    "ponizej_od": null,
    "wyslano": [],
    "na_sucho": [],
-   "czujnik": {},
+   "czujnik": {
+    "cisza": {
+     "wyslano": "2027-01-02T02:01:08Z"
+    }
+   },
    "noc": [],
    "przestaw": {
     "kierunek": "jasniej",
@@ -747,8 +774,8 @@
    "wyslano": [],
    "na_sucho": [],
    "czujnik": {
-    "gleba": {
-     "wyslano": "2027-01-02T01:01:12Z"
+    "cisza": {
+     "wyslano": "2027-01-02T02:01:08Z"
     }
    },
    "noc": [],
@@ -775,6 +802,37 @@
        "powod": "gleba",
        "tekst": "Gleba nie przychodzi od 12 godz.",
        "ts": "2027-01-02T01:01:12Z"
+      },
+      {
+       "powod": "cisza",
+       "tekst": "Czujnik milczy od 13 godz.",
+       "ts": "2027-01-02T02:01:08Z"
+      }
+     ],
+     "minione": []
+    },
+    {
+     "regula": "czujnik",
+     "obiekt": "Fikus",
+     "ts": "2027-01-02T02:01:08Z",
+     "powody": [
+      {
+       "powod": "cisza",
+       "tekst": "Czujnik milczy od 13 godz.",
+       "ts": "2027-01-02T02:01:08Z"
+      }
+     ],
+     "minione": []
+    },
+    {
+     "regula": "czujnik",
+     "obiekt": "Skrzydłokwiat",
+     "ts": "2027-01-02T02:01:08Z",
+     "powody": [
+      {
+       "powod": "cisza",
+       "tekst": "Czujnik milczy od 13 godz.",
+       "ts": "2027-01-02T02:01:08Z"
       }
      ],
      "minione": []

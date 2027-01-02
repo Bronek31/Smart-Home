@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-02T01:01:19Z",
+  "updated": "2027-01-02T02:01:15Z",
   "months": [
     "2026-08",
     "2026-09",
@@ -11,12 +11,12 @@
   "daily": "dzienne.csv",
   "weather": "pogoda.json",
   "alerty": [
-    "**Kuchnia** — ostatni raport 12.0 godz. temu, czujnik milczy.",
-    "**Kuchnia** — wilgotność powyżej progu pleśni przez 38% doby (przy obecnej pogodzie to ok. 65%), przewietrz albo osusz.",
-    "**Salon** — ostatni raport 11.8 godz. temu, czujnik milczy.",
-    "**Sypialnia** — ostatni raport 13.4 godz. temu, czujnik milczy.",
-    "**Łazienka** — ostatni raport 11.9 godz. temu, czujnik milczy.",
-    "**Łazienka** — wilgotność powyżej progu pleśni przez 80% doby (przy obecnej pogodzie to ok. 65%), przewietrz albo osusz."
+    "**Kuchnia** — ostatni raport 13.0 godz. temu, czujnik milczy.",
+    "**Kuchnia** — wilgotność powyżej progu pleśni przez 32% doby (przy obecnej pogodzie to ok. 65%), przewietrz albo osusz.",
+    "**Salon** — ostatni raport 12.8 godz. temu, czujnik milczy.",
+    "**Sypialnia** — ostatni raport 14.4 godz. temu, czujnik milczy.",
+    "**Łazienka** — ostatni raport 12.9 godz. temu, czujnik milczy.",
+    "**Łazienka** — wilgotność powyżej progu pleśni przez 78% doby (przy obecnej pogodzie to ok. 65%), przewietrz albo osusz."
   ],
   "artefakty": [
     {
@@ -70,7 +70,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2027-01-02T01:01:12Z"
+      "pobrane_do": "2027-01-02T02:01:08Z"
     },
     "bf7e2a70935af7de78mjqt": {
       "name": "Sypialnia",
@@ -91,7 +91,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2027-01-02T01:01:12Z"
+      "pobrane_do": "2027-01-02T02:01:08Z"
     },
     "bf5741c97c96fa85b1d7do": {
       "name": "Kuchnia",
@@ -112,7 +112,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2027-01-02T01:01:12Z"
+      "pobrane_do": "2027-01-02T02:01:08Z"
     },
     "bf43cf664d6644420axva3": {
       "name": "Salon",
@@ -133,7 +133,7 @@
           "scale": 0
         }
       },
-      "pobrane_do": "2027-01-02T01:01:12Z"
+      "pobrane_do": "2027-01-02T02:01:08Z"
     },
     "zewnatrz": {
       "name": "Na zewnątrz",
